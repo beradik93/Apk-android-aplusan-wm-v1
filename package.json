@@ -1,0 +1,19 @@
+{
+  "name": "aplusan-warung-madura",
+  "version": "1.0.0",
+  "description": "Aplusan Warung Madura - Created by Ahmad KH",
+  "main": "www/index.html",
+  "scripts": {
+    "cap:init": "npx cap init \"Aplusan Warung Madura\" \"com.ahmadkh.aplusanwm\" --web-dir www",
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/android": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}
