@@ -36,7 +36,7 @@ jobs:
       - name: Pasang icon aplikasi Android
         run: |
           sudo apt-get update && sudo apt-get install -y imagemagick
-          convert icon-512.png -gravity center -crop 78%x78%+0+0 +repage -resize 512x512! icon-ready.png
+          convert icon-512.png -resize 380x380 -gravity center -background "#0f5132" -extent 512x512 icon-ready.png
           find android/app/src/main/res -type f \( -name "ic_launcher*.xml" -o -name "ic_launcher_background.*" -o -name "ic_launcher_foreground.xml" \) -delete
           for dir in android/app/src/main/res/mipmap-* android/app/src/main/res/drawable*; do
             if [ -d "$dir" ]; then
