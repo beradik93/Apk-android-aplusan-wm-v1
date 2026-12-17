@@ -256,41 +256,32 @@ jobs:
           set -e
           python3 -m pip install --quiet pillow
           python3 - << 'EOF'
-          import os, glob, shutil
-          from PIL import Image, ImageDraw, ImageFont
+          import os, glob
+          from PIL import Image, ImageDraw
 
           W = H = 512
           GREEN_BG = (13, 92, 46, 255)      # #0D5C2E
-          GREEN_ACCENT = (30, 132, 73, 255) # #1E8449
+          GREEN_BORDER = (34, 153, 84, 255) # #229954
           WHITE = (255, 255, 255, 255)
 
           img = Image.new("RGBA", (W, H), GREEN_BG)
           draw = ImageDraw.Draw(img)
 
-          # Bingkai garis tipis di bagian dalam agar rapi di semua bentuk ikon HP
-          draw.rounded_rectangle([36, 36, W - 36, H - 36], radius=56, outline=GREEN_ACCENT, width=8)
+          # Bingkai tipis di dalam agar aman dari crop launcher
+          draw.rounded_rectangle([42, 42, W - 42, H - 42], radius=52, outline=GREEN_BORDER, width=8)
 
-          # Cari font sistem jika tersedia, lalu fallback ke default besar
-          font = None
-          for font_candidate in [
-              "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-              "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-          ]:
-              if os.path.exists(font_candidate):
-                  font = ImageFont.truetype(font_candidate, size=176)
-                  break
-          if font is None:
-              font = ImageFont.load_default(size=176)
+          # Huruf "W" (kiri: x dari 76 sampai 244, y dari 168 sampai 344)
+          t = 22
+          draw.polygon([(76, 168), (102, 168), (134, 344), (108, 344)], fill=WHITE)
+          draw.polygon([(108, 344), (134, 344), (164, 226), (146, 226)], fill=WHITE)
+          draw.polygon([(146, 226), (174, 226), (196, 314), (176, 314)], fill=WHITE)
+          draw.polygon([(218, 168), (244, 168), (206, 344), (182, 344)], fill=WHITE)
 
-          text = "WM"
-          bbox = draw.textbbox((0, 0), text, font=font)
-          tw = bbox[2] - bbox[0]
-          th = bbox[3] - bbox[1]
-          tx = (W - tw) // 2 - bbox[0]
-          ty = (H - th) // 2 - bbox[1]
-          draw.text((tx, ty), text, fill=WHITE, font=font)
-
-          img.save("icon-wm.png", "PNG")
+          # Huruf "M" (kanan: x dari 268 sampai 436, y dari 168 sampai 344)
+          draw.rectangle([268, 168, 268 + t, 344], fill=WHITE)
+          draw.polygon([(268, 168), (294, 168), (352, 276), (336, 292)], fill=WHITE)
+          draw.polygon([(410, 168), (436, 168), (368, 292), (352, 276)], fill=WHITE)
+          draw.rectangle([436 - t, 168, 436, 344], fill=WHITE)
 
           for xml_path in [
               "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
@@ -317,7 +308,7 @@ jobs:
               for fname in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
                   resized.save(os.path.join(mip_dir, fname), "PNG")
 
-          print("Ikon tulisan WM berlatar hijau berhasil dipasang.")
+          print("Ikon geometris WM berlatar hijau berhasil dipasang.")
           EOF
 
       - name: Build APK di Gradle
