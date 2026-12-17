@@ -29,7 +29,6 @@ jobs:
       - name: Install dependencies & siapkan Capacitor Android
         run: |
           npm install
-          npm install -D typescript
           npx cap add android
           npx cap sync android
 
