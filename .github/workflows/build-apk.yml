@@ -2,15 +2,17 @@ name: Build APK Aplusan Warung Madura
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
     steps:
       - name: Checkout kode
         uses: actions/checkout@v4
@@ -39,8 +41,8 @@ jobs:
           python3 - << 'EOF'
           import os, re, glob
 
-          # 1. Tambah izin Bluetooth ke AndroidManifest.xml
           manifest_path = "android/app/src/main/AndroidManifest.xml"
+
           with open(manifest_path, "r", encoding="utf-8") as f:
               manifest = f.read()
 
@@ -51,14 +53,20 @@ jobs:
 
           if "BLUETOOTH_CONNECT" not in manifest:
               manifest = manifest.replace("<application", bt_perms + "\n\n    <application", 1)
+
               with open(manifest_path, "w", encoding="utf-8") as f:
                   f.write(manifest)
+
           print("Manifest updated:", manifest_path)
 
-          # 2. Cari MainActivity.java
-          java_files = glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True)
+          java_files = glob.glob(
+              "android/app/src/main/java/**/MainActivity.java",
+              recursive=True
+          )
+
           if not java_files:
               raise FileNotFoundError("MainActivity.java tidak ditemukan")
+
           main_activity_path = java_files[0]
           pkg_dir = os.path.dirname(main_activity_path)
 
@@ -68,7 +76,6 @@ jobs:
           pkg_match = re.search(r"package\s+([\w\.]+);", main_code)
           pkg_name = pkg_match.group(1) if pkg_match else "com.aplusan.warungmadura"
 
-          # 3. Buat BluetoothBridge.java (Universal ESC/POS SPP)
           bridge_code = f"""package {pkg_name};
 
           import android.Manifest;
@@ -90,7 +97,9 @@ jobs:
 
           public class BluetoothBridge {{
               private final Activity activity;
-              private static final UUID SPP_UUID = UUID.fromString("00001101-0000-1000-8000-00805f9b34fb");
+
+              private static final UUID SPP_UUID =
+                  UUID.fromString("00001101-0000-1000-8000-00805f9b34fb");
 
               public BluetoothBridge(Activity activity) {{
                   this.activity = activity;
@@ -98,8 +107,10 @@ jobs:
 
               private boolean hasBtPermission() {{
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {{
-                      return ContextCompat.checkSelfPermission(activity, Manifest.permission.BLUETOOTH_CONNECT)
-                              == PackageManager.PERMISSION_GRANTED;
+                      return ContextCompat.checkSelfPermission(
+                          activity,
+                          Manifest.permission.BLUETOOTH_CONNECT
+                      ) == PackageManager.PERMISSION_GRANTED;
                   }}
                   return true;
               }}
@@ -108,24 +119,32 @@ jobs:
               public String getPairedDevices() {{
                   try {{
                       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !hasBtPermission()) {{
-                          ActivityCompat.requestPermissions(activity,
-                                  new String[]{{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN}},
-                                  101);
+                          ActivityCompat.requestPermissions(
+                              activity,
+                              new String[]{{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN}},
+                              101
+                          );
                           return "[]";
                       }}
+
                       BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
+
                       if (adapter == null || !adapter.isEnabled()) {{
                           return "[]";
                       }}
+
                       Set<BluetoothDevice> paired = adapter.getBondedDevices();
                       JSONArray arr = new JSONArray();
+
                       for (BluetoothDevice dev : paired) {{
                           JSONObject obj = new JSONObject();
                           obj.put("name", dev.getName() != null ? dev.getName() : "Printer BT");
                           obj.put("address", dev.getAddress());
                           arr.put(obj);
                       }}
+
                       return arr.toString();
+
                   }} catch (Exception e) {{
                       return "[]";
                   }}
@@ -133,53 +152,80 @@ jobs:
 
               @JavascriptInterface
               public String printText(String macAddress, String text) {{
+
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !hasBtPermission()) {{
-                      ActivityCompat.requestPermissions(activity,
-                              new String[]{{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN}},
-                              101);
+                      ActivityCompat.requestPermissions(
+                          activity,
+                          new String[]{{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN}},
+                          101
+                      );
+
                       return "Izinkan akses Bluetooth / Perangkat Terdekat dulu, lalu klik Print lagi.";
                   }}
+
                   BluetoothSocket socket = null;
+
                   try {{
                       BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
+
                       if (adapter == null) return "HP tidak mendukung Bluetooth.";
-                      if (!adapter.isEnabled()) return "Nyalakan Bluetooth di HP terlebih dahulu.";
+
+                      if (!adapter.isEnabled()) {
+                          return "Nyalakan Bluetooth di HP terlebih dahulu.";
+                      }
 
                       BluetoothDevice device = adapter.getRemoteDevice(macAddress);
+
                       adapter.cancelDiscovery();
+
                       try {{
                           socket = device.createRfcommSocketToServiceRecord(SPP_UUID);
                           socket.connect();
+
                       }} catch (Exception fallbackEx) {{
                           socket = (BluetoothSocket) device.getClass()
-                                  .getMethod("createRfcommSocket", int.class)
-                                  .invoke(device, 1);
+                              .getMethod("createRfcommSocket", int.class)
+                              .invoke(device, 1);
+
                           socket.connect();
                       }}
 
                       OutputStream out = socket.getOutputStream();
-                      // ESC @ (Init printer)
+
                       out.write(new byte[]{{0x1B, 0x40}});
-                      // Teks struk (CP437/ISO-8859-1 aman untuk semua thermal printer)
+
                       out.write(text.getBytes(Charset.forName("ISO-8859-1")));
-                      // Feed 3 baris & reset
+
                       out.write(new byte[]{{0x0A, 0x0A, 0x0A}});
+
                       out.flush();
+
                       Thread.sleep(250);
+
                       socket.close();
+
                       return "OK";
+
                   }} catch (Exception e) {{
-                      try {{ if (socket != null) socket.close(); }} catch (Exception ignored) {{}}
+                      try {{
+                          if (socket != null) socket.close();
+                      }} catch (Exception ignored) {{}}
+
                       return "Koneksi printer gagal: " + e.getMessage();
                   }}
               }}
           }}
           """
-          with open(os.path.join(pkg_dir, "BluetoothBridge.java"), "w", encoding="utf-8") as f:
-              f.write(bridge_code)
-          print("BluetoothBridge.java created at:", pkg_dir)
 
-          # 4. Daftarkan BluetoothBridge sebagai AndroidBtPrinter di MainActivity.java
+          with open(
+              os.path.join(pkg_dir, "BluetoothBridge.java"),
+              "w",
+              encoding="utf-8"
+          ) as f:
+              f.write(bridge_code)
+
+          print("BluetoothBridge.java created:", pkg_dir)
+
           new_main_code = f"""package {pkg_name};
 
           import android.Manifest;
@@ -192,6 +238,7 @@ jobs:
           import com.getcapacitor.BridgeActivity;
 
           public class MainActivity extends BridgeActivity {{
+
               @Override
               protected void onCreate(Bundle savedInstanceState) {{
                   super.onCreate(savedInstanceState);
@@ -201,13 +248,17 @@ jobs:
                           Manifest.permission.BLUETOOTH_CONNECT,
                           Manifest.permission.BLUETOOTH_SCAN
                       }};
+
                       boolean needReq = false;
+
                       for (String p : perms) {{
-                          if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) {{
+                          if (ContextCompat.checkSelfPermission(this, p)
+                              != PackageManager.PERMISSION_GRANTED) {{
                               needReq = true;
                               break;
                           }}
                       }}
+
                       if (needReq) {{
                           ActivityCompat.requestPermissions(this, perms, 1001);
                       }}
@@ -220,109 +271,199 @@ jobs:
                       );
                   }}
 
-                  getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {{
-                      @Override
-                      public void handleOnBackPressed() {{
-                          if (MainActivity.this.bridge != null && MainActivity.this.bridge.getWebView() != null) {{
-                              MainActivity.this.bridge.getWebView().evaluateJavascript(
-                                  "(function(){{ try {{ return (typeof handleAndroidBackAction === 'function') ? handleAndroidBackAction(null) : 'exit'; }} catch(e) {{ return 'exit'; }} }})()",
-                                  value -> {{
-                                      if (value != null && value.contains("exit")) {{
-                                          runOnUiThread(() -> {{
-                                              setEnabled(false);
-                                              getOnBackPressedDispatcher().onBackPressed();
-                                              setEnabled(true);
-                                          }});
+                  getOnBackPressedDispatcher().addCallback(
+                      this,
+                      new OnBackPressedCallback(true) {{
+
+                          @Override
+                          public void handleOnBackPressed() {{
+
+                              if (MainActivity.this.bridge != null &&
+                                  MainActivity.this.bridge.getWebView() != null) {{
+
+                                  MainActivity.this.bridge.getWebView().evaluateJavascript(
+                                      "(function(){{ try {{ return (typeof handleAndroidBackAction === 'function') ? handleAndroidBackAction(null) : 'exit'; }} catch(e) {{ return 'exit'; }} }})()",
+
+                                      value -> {{
+                                          if (value != null && value.contains("exit")) {{
+                                              runOnUiThread(() -> {{
+                                                  setEnabled(false);
+                                                  getOnBackPressedDispatcher().onBackPressed();
+                                                  setEnabled(true);
+                                              }});
+                                          }}
                                       }}
-                                  }}
-                              );
-                          }} else {{
-                              setEnabled(false);
-                              getOnBackPressedDispatcher().onBackPressed();
-                              setEnabled(true);
+                                  );
+
+                              }} else {{
+                                  setEnabled(false);
+                                  getOnBackPressedDispatcher().onBackPressed();
+                                  setEnabled(true);
+                              }}
                           }}
                       }}
-                  }});
+                  );
               }}
           }}
           """
+
           with open(main_activity_path, "w", encoding="utf-8") as f:
               f.write(new_main_code)
+
           print("MainActivity.java updated:", main_activity_path)
           EOF
 
-      - name: Pasang icon aplikasi Android (Tulisan WM Hijau)
+      - name: Pasang icon aplikasi Android
         run: |
           set -e
-          python3 -m pip install --quiet pillow
-          python3 - << 'EOF'
-          import os, glob
-          from PIL import Image, ImageDraw
 
-          W = H = 512
-          GREEN_BG = (13, 92, 46, 255)      # #0D5C2E
-          GREEN_BORDER = (34, 153, 84, 255) # #229954
-          WHITE = (255, 255, 255, 255)
+          sudo apt-get update
+          sudo apt-get install -y python3-pil
 
-          img = Image.new("RGBA", (W, H), GREEN_BG)
-          draw = ImageDraw.Draw(img)
+          python3 - << 'PY'
+          from PIL import Image
+          import os
 
-          # Bingkai tipis di dalam agar aman dari crop launcher
-          draw.rounded_rectangle([42, 42, W - 42, H - 42], radius=52, outline=GREEN_BORDER, width=8)
+          source = "icon-512.png"
 
-          # Huruf "W" (kiri: x dari 76 sampai 244, y dari 168 sampai 344)
-          t = 22
-          draw.polygon([(76, 168), (102, 168), (134, 344), (108, 344)], fill=WHITE)
-          draw.polygon([(108, 344), (134, 344), (164, 226), (146, 226)], fill=WHITE)
-          draw.polygon([(146, 226), (174, 226), (196, 314), (176, 314)], fill=WHITE)
-          draw.polygon([(218, 168), (244, 168), (206, 344), (182, 344)], fill=WHITE)
+          if not os.path.isfile(source):
+              raise FileNotFoundError(
+                  "icon-512.png tidak ditemukan di folder utama repository!"
+              )
 
-          # Huruf "M" (kanan: x dari 268 sampai 436, y dari 168 sampai 344)
-          draw.rectangle([268, 168, 268 + t, 344], fill=WHITE)
-          draw.polygon([(268, 168), (294, 168), (352, 276), (336, 292)], fill=WHITE)
-          draw.polygon([(410, 168), (436, 168), (368, 292), (352, 276)], fill=WHITE)
-          draw.rectangle([436 - t, 168, 436, 344], fill=WHITE)
+          original = Image.open(source).convert("RGBA")
 
-          for xml_path in [
-              "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
-              "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
-              "android/app/src/main/res/values/ic_launcher_background.xml",
-          ]:
-              if os.path.exists(xml_path):
-                  os.remove(xml_path)
-
+          # Ikon lama: ukuran standar Android.
           sizes = {
-              "mipmap-mdpi": 48,
-              "mipmap-hdpi": 72,
-              "mipmap-xhdpi": 96,
-              "mipmap-xxhdpi": 144,
-              "mipmap-xxxhdpi": 192,
+              "mdpi": 48,
+              "hdpi": 72,
+              "xhdpi": 96,
+              "xxhdpi": 144,
+              "xxxhdpi": 192
           }
 
-          for mip_dir in glob.glob("android/app/src/main/res/mipmap-*"):
-              if not os.path.isdir(mip_dir):
-                  continue
-              base_name = os.path.basename(mip_dir)
-              px = sizes.get(base_name, 192)
-              resized = img.resize((px, px), Image.Resampling.LANCZOS)
-              for fname in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
-                  resized.save(os.path.join(mip_dir, fname), "PNG")
+          # Adaptive foreground.
+          # Beri ruang aman agar logo tidak terpotong.
+          canvas_size = 432
+          safe_size = 380
 
-          print("Ikon geometris WM berlatar hijau berhasil dipasang.")
-          EOF
+          foreground = Image.new(
+              "RGBA",
+              (canvas_size, canvas_size),
+              (0, 0, 0, 0)
+          )
+
+          fitted = original.copy()
+          fitted.thumbnail(
+              (safe_size, safe_size),
+              Image.Resampling.LANCZOS
+          )
+
+          x = (canvas_size - fitted.width) // 2
+          y = (canvas_size - fitted.height) // 2
+
+          foreground.alpha_composite(fitted, (x, y))
+
+          foreground_sizes = {
+              "mdpi": 108,
+              "hdpi": 162,
+              "xhdpi": 216,
+              "xxhdpi": 324,
+              "xxxhdpi": 432
+          }
+
+          for density, size in sizes.items():
+
+              folder = (
+                  f"android/app/src/main/res/mipmap-{density}"
+              )
+
+              os.makedirs(folder, exist_ok=True)
+
+              # Ikon standar untuk Android lama.
+              icon = original.resize(
+                  (size, size),
+                  Image.Resampling.LANCZOS
+              )
+
+              icon.save(f"{folder}/ic_launcher.png")
+              icon.save(f"{folder}/ic_launcher_round.png")
+
+              # Foreground untuk Adaptive Icon.
+              fg_size = foreground_sizes[density]
+
+              fg = foreground.resize(
+                  (fg_size, fg_size),
+                  Image.Resampling.LANCZOS
+              )
+
+              fg.save(
+                  f"{folder}/ic_launcher_foreground.png"
+              )
+
+          # Warna background Adaptive Icon.
+          values_dir = "android/app/src/main/res/values"
+          os.makedirs(values_dir, exist_ok=True)
+
+          with open(
+              f"{values_dir}/ic_launcher_background.xml",
+              "w",
+              encoding="utf-8"
+          ) as f:
+
+              f.write('''<?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ic_launcher_background">#F2F7F4</color>
+          </resources>
+          ''')
+
+          # Buat konfigurasi Adaptive Icon Android 8+.
+          adaptive_dir = (
+              "android/app/src/main/res/mipmap-anydpi-v26"
+          )
+
+          os.makedirs(adaptive_dir, exist_ok=True)
+
+          adaptive_xml = '''<?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
+          '''
+
+          for name in [
+              "ic_launcher.xml",
+              "ic_launcher_round.xml"
+          ]:
+
+              with open(
+                  f"{adaptive_dir}/{name}",
+                  "w",
+                  encoding="utf-8"
+              ) as f:
+                  f.write(adaptive_xml)
+
+          print("BERHASIL: Ikon Android selesai dibuat.")
+          print("Logo asli digunakan tanpa crop.")
+          print("Adaptive Icon berhasil diaktifkan.")
+          PY
 
       - name: Build APK di Gradle
         run: |
           set -e
+
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
           cd ..
+
           APK_FILE="android/app/build/outputs/apk/debug/app-debug.apk"
+
           if [ ! -s "$APK_FILE" ]; then
             echo "ERROR: File APK tidak ditemukan atau berukuran 0 byte!"
             exit 1
           fi
+
           ls -lh "$APK_FILE"
 
       - name: Upload hasil APK sebagai Artifact
