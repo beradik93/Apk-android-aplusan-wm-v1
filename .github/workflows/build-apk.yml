@@ -254,27 +254,87 @@ jobs:
       - name: Pasang icon aplikasi Android
         run: |
           set -e
-          sudo apt-get update && sudo apt-get install -y imagemagick
-          TOOL="convert"
-          command -v magick >/dev/null 2>&1 && TOOL="magick"
+          python3 - << 'EOF'
+          import os, glob, struct, zlib, shutil
 
-          if [ -f "icon-512.png" ] && $TOOL identify "icon-512.png" >/dev/null 2>&1; then
-            echo "Menggunakan icon-512.png dari repositori..."
-            $TOOL "icon-512.png[0]" -alpha off -resize 340x340 -gravity center -background "#0d5c2e" -extent 512x512 icon-padded.png
-          else
-            echo "icon-512.png tidak valid, membuat ikon hijau WM by ahmad..."
-            $TOOL -size 512x512 xc:"#0d5c2e" \
-              -fill "#f2f7f4" -draw "roundrectangle 116,90 396,265 24,24" \
-              -fill "#1e8449" -draw "rectangle 136,112 376,154" \
-              -fill "#0d5c2e" -draw "rectangle 166,174 346,192" -draw "rectangle 166,208 310,226" \
-              -fill "#f2f7f4" -gravity south -pointsize 44 -annotate +0+64 "WM by ahmad" \
-              icon-padded.png
-          fi
+          def make_png(width, height, rgba_bytes):
+              def chunk(tag, data):
+                  crc = zlib.crc32(tag + data) & 0xffffffff
+                  return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", crc)
+              raw = bytearray()
+              row_len = width * 4
+              for y in range(height):
+                  raw.append(0)
+                  start = y * row_len
+                  raw.extend(rgba_bytes[start:start + row_len])
+              ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
+              idat = zlib.compress(bytes(raw), level=6)
+              return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", idat) + chunk(b"IEND", b"")
 
-          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
-          for dir in android/app/src/main/res/mipmap-*; do
-            [ -d "$dir" ] && cp icon-padded.png "$dir/ic_launcher.png" && cp icon-padded.png "$dir/ic_launcher_round.png" && cp icon-padded.png "$dir/ic_launcher_foreground.png"
-          done
+          W = H = 512
+          buf = bytearray(W * H * 4)
+
+          def fill_rect(x0, y0, x1, y1, col):
+              x0 = max(0, int(x0)); y0 = max(0, int(y0))
+              x1 = min(W, int(x1)); y1 = min(H, int(y1))
+              r, g, b, a = col
+              for y in range(y0, y1):
+                  idx = (y * W + x0) * 4
+                  for _ in range(x1 - x0):
+                      buf[idx] = r; buf[idx+1] = g; buf[idx+2] = b; buf[idx+3] = a
+                      idx += 4
+
+          BG_DARK = (13, 92, 46, 255)      # #0D5C2E
+          GREEN_MID = (30, 132, 73, 255)   # #1E8449
+          CREAM = (242, 247, 244, 255)     # #F2F7F4
+
+          # Latar hijau penuh
+          fill_rect(0, 0, W, H, BG_DARK)
+
+          # Kanopi warung bergaris hijau & krem di bagian atas
+          stripe_w = 56
+          start_x = 88
+          for i in range(6):
+              sx = start_x + i * stripe_w
+              fill_rect(sx, 86, sx + stripe_w - 6, 178, CREAM if i % 2 == 1 else GREEN_MID)
+
+          # Lis bawah kanopi
+          fill_rect(80, 178, 432, 206, CREAM)
+
+          # Badan warung & struk/tas belanja di tengah
+          fill_rect(112, 206, 400, 366, CREAM)
+          fill_rect(136, 226, 376, 346, BG_DARK)
+
+          # Kartu struk putih di tengah warung
+          fill_rect(184, 244, 328, 396, CREAM)
+          # Garis-garis teks pada struk
+          fill_rect(206, 274, 306, 290, BG_DARK)
+          fill_rect(206, 308, 306, 324, BG_DARK)
+          fill_rect(206, 342, 276, 358, BG_DARK)
+
+          # Blok aksen hijau & krem di bagian bawah sebagai penanda "WM by ahmad"
+          fill_rect(96, 416, 416, 462, CREAM)
+          fill_rect(116, 428, 210, 450, BG_DARK)
+          fill_rect(226, 428, 396, 450, GREEN_MID)
+
+          png_data = make_png(W, H, bytes(buf))
+          with open("icon-padded.png", "wb") as f:
+              f.write(png_data)
+
+          for xml_path in [
+              "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+              "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+              "android/app/src/main/res/values/ic_launcher_background.xml",
+          ]:
+              if os.path.exists(xml_path):
+                  os.remove(xml_path)
+
+          for mip_dir in glob.glob("android/app/src/main/res/mipmap-*"):
+              if os.path.isdir(mip_dir):
+                  for fname in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
+                      shutil.copyfile("icon-padded.png", os.path.join(mip_dir, fname))
+          print("Berhasil memasang ikon 512x512 ke seluruh folder mipmap-*")
+          EOF
 
       - name: Build APK di Gradle
         run: |
