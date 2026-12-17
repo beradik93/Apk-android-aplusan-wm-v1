@@ -3577,8 +3577,57 @@
             if (laciInput) laciInput.value = appState.laciQrisTotal > 0 ? formatDots(appState.laciQrisTotal) : '';
         }
 
+        // Handler Tombol Kembali (Back) Android & Browser WebView
+        function handleAndroidBackAction(e) {
+            const modalIds = [
+                'modal-print',
+                'modal-online-sync',
+                'modal-profile',
+                'modal-add-item',
+                'modal-edit-batch',
+                'modal-edit-item',
+                'modal-merge-friend',
+                'modal-scan-agen',
+                'modal-backup'
+            ];
+
+            for (const id of modalIds) {
+                const el = document.getElementById(id);
+                if (el && !el.classList.contains('hidden')) {
+                    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+                    el.classList.add('hidden');
+                    if (id === 'modal-print') {
+                        renderItemsList();
+                        renderBatchesList();
+                        updateSummaryUI();
+                    }
+                    return 'handled';
+                }
+            }
+
+            if (currentMainTab !== 'items') {
+                if (e && typeof e.preventDefault === 'function') e.preventDefault();
+                switchMainTab('items');
+                return 'handled';
+            }
+
+            return 'exit';
+        }
+
+        document.addEventListener('backbutton', (e) => {
+            handleAndroidBackAction(e);
+        }, false);
+
+        window.addEventListener('popstate', () => {
+            const result = handleAndroidBackAction(null);
+            if (result === 'handled') {
+                history.pushState({ appView: 'active' }, '');
+            }
+        });
+
         // Inisialisasi Saat Halaman Dibuka
         window.addEventListener('DOMContentLoaded', () => {
+            history.pushState({ appView: 'active' }, '');
             loadState();
             renderHeaderProfile();
             syncInputsFromState();
