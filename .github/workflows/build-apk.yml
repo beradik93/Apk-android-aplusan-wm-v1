@@ -29,6 +29,7 @@ jobs:
       - name: Install dependencies & siapkan Capacitor Android
         run: |
           npm install
+          mkdir -p www
           cp index.html www/index.html
           npx cap add android
           npx cap sync android
@@ -252,23 +253,36 @@ jobs:
 
       - name: Pasang icon aplikasi Android
         run: |
+          set -e
           sudo apt-get update && sudo apt-get install -y imagemagick
-          convert icon-512.png -resize 330x330 -gravity center -background "#0d5c2e" -extent 512x512 icon-padded.png
+          if [ ! -f "icon-512.png" ] || ! identify "icon-512.png" >/dev/null 2>&1; then
+            echo "icon-512.png tidak valid atau tidak ditemukan, membuat ikon cadangan hijau..."
+            convert -size 512x512 xc:"#0d5c2e" -fill "#f2f7f4" -gravity center -pointsize 96 -annotate 0 "WM" icon-512.png
+          fi
+          convert "icon-512.png[0]" -resize 330x330 -gravity center -background "#0d5c2e" -extent 512x512 icon-padded.png
           rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           for dir in android/app/src/main/res/mipmap-*; do
             [ -d "$dir" ] && cp icon-padded.png "$dir/ic_launcher.png" && cp icon-padded.png "$dir/ic_launcher_round.png" && cp icon-padded.png "$dir/ic_launcher_foreground.png"
           done
-          
+
       - name: Build APK di Gradle
         run: |
+          set -e
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
           cd ..
-          find android/app/build/outputs -type f -name "*.apk" -exec ls -lh {} +
+          APK_FILE="android/app/build/outputs/apk/debug/app-debug.apk"
+          if [ ! -s "$APK_FILE" ]; then
+            echo "ERROR: File APK tidak ditemukan atau berukuran 0 byte!"
+            exit 1
+          fi
+          ls -lh "$APK_FILE"
 
       - name: Upload hasil APK sebagai Artifact
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: aplusan-wm-apk
-          path: android/app/build/outputs/apk/
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
