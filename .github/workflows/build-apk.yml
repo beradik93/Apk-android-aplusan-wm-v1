@@ -196,57 +196,57 @@ jobs:
                   super.onCreate(savedInstanceState);
 
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {{
-                    String[] perms = new String[]{{
-                        Manifest.permission.BLUETOOTH_CONNECT,
-                        Manifest.permission.BLUETOOTH_SCAN
-                    }};
-                    boolean needReq = false;
-                    for (String p : perms) {{
-                        if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) {{
-                            needReq = true;
-                            break;
-                        }}
-                    }}
-                    if (needReq) {{
-                        ActivityCompat.requestPermissions(this, perms, 1001);
-                    }}
-                }}
+                      String[] perms = new String[]{{
+                          Manifest.permission.BLUETOOTH_CONNECT,
+                          Manifest.permission.BLUETOOTH_SCAN
+                      }};
+                      boolean needReq = false;
+                      for (String p : perms) {{
+                          if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) {{
+                              needReq = true;
+                              break;
+                          }}
+                      }}
+                      if (needReq) {{
+                          ActivityCompat.requestPermissions(this, perms, 1001);
+                      }}
+                  }}
 
-                if (this.bridge != null && this.bridge.getWebView() != null) {{
-                    this.bridge.getWebView().addJavascriptInterface(
-                        new BluetoothBridge(this),
-                        "AndroidBtPrinter"
-                    );
-                }}
+                  if (this.bridge != null && this.bridge.getWebView() != null) {{
+                      this.bridge.getWebView().addJavascriptInterface(
+                          new BluetoothBridge(this),
+                          "AndroidBtPrinter"
+                      );
+                  }}
 
-                getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {{
-                    @Override
-                    public void handleOnBackPressed() {{
-                        if (MainActivity.this.bridge != null && MainActivity.this.bridge.getWebView() != null) {{
-                            MainActivity.this.bridge.getWebView().evaluateJavascript(
-                                "(function(){{ try {{ return (typeof handleAndroidBackAction === 'function') ? handleAndroidBackAction(null) : 'exit'; }} catch(e) {{ return 'exit'; }} }})()",
-                                value -> {{
-                                    if (value != null && value.contains("exit")) {{
-                                        runOnUiThread(() -> {{
-                                            setEnabled(false);
-                                            getOnBackPressedDispatcher().onBackPressed();
-                                            setEnabled(true);
-                                        }});
-                                    }}
-                                }}
-                            );
-                        }} else {{
-                            setEnabled(false);
-                            getOnBackPressedDispatcher().onBackPressed();
-                            setEnabled(true);
-                        }}
-                    }}
-                }});
-            }}
-         }}
-         """
-         with open(main_activity_path, "w", encoding="utf-8") as f:
-            f.write(new_main_code)
+                  getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {{
+                      @Override
+                      public void handleOnBackPressed() {{
+                          if (MainActivity.this.bridge != null && MainActivity.this.bridge.getWebView() != null) {{
+                              MainActivity.this.bridge.getWebView().evaluateJavascript(
+                                  "(function(){{ try {{ return (typeof handleAndroidBackAction === 'function') ? handleAndroidBackAction(null) : 'exit'; }} catch(e) {{ return 'exit'; }} }})()",
+                                  value -> {{
+                                      if (value != null && value.contains("exit")) {{
+                                          runOnUiThread(() -> {{
+                                              setEnabled(false);
+                                              getOnBackPressedDispatcher().onBackPressed();
+                                              setEnabled(true);
+                                          }});
+                                      }}
+                                  }}
+                              );
+                          }} else {{
+                              setEnabled(false);
+                              getOnBackPressedDispatcher().onBackPressed();
+                              setEnabled(true);
+                          }}
+                      }}
+                  }});
+              }}
+          }}
+          """
+          with open(main_activity_path, "w", encoding="utf-8") as f:
+              f.write(new_main_code)
           print("MainActivity.java updated:", main_activity_path)
           EOF
 
@@ -272,4 +272,3 @@ jobs:
         with:
           name: aplusan-wm-apk
           path: android/app/build/outputs/apk/
-          
