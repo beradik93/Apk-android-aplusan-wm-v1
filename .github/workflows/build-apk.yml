@@ -1,9 +1,9 @@
-name: Build Android APK
+name: Build APK Aplusan Warung Madura
 
 on:
-  workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -33,6 +33,185 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Suntikkan Izin Bluetooth & Native Printer Bridge (ESC/POS)
+        run: |
+          python3 - << 'EOF'
+          import os, re, glob
+
+          # 1. Tambah izin Bluetooth ke AndroidManifest.xml
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest_path, "r", encoding="utf-8") as f:
+              manifest = f.read()
+
+          bt_perms = """    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+              <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+              <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+              <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />"""
+
+          if "BLUETOOTH_CONNECT" not in manifest:
+              manifest = manifest.replace("<application", bt_perms + "\n\n    <application", 1)
+              with open(manifest_path, "w", encoding="utf-8") as f:
+                  f.write(manifest)
+          print("Manifest updated:", manifest_path)
+
+          # 2. Cari MainActivity.java
+          java_files = glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True)
+          if not java_files:
+              raise FileNotFoundError("MainActivity.java tidak ditemukan")
+          main_activity_path = java_files[0]
+          pkg_dir = os.path.dirname(main_activity_path)
+
+          with open(main_activity_path, "r", encoding="utf-8") as f:
+              main_code = f.read()
+
+          pkg_match = re.search(r"package\s+([\w\.]+);", main_code)
+          pkg_name = pkg_match.group(1) if pkg_match else "com.aplusan.warungmadura"
+
+          # 3. Buat BluetoothBridge.java (Universal ESC/POS SPP)
+          bridge_code = f"""package {pkg_name};
+
+          import android.Manifest;
+          import android.app.Activity;
+          import android.bluetooth.BluetoothAdapter;
+          import android.bluetooth.BluetoothDevice;
+          import android.bluetooth.BluetoothSocket;
+          import android.content.pm.PackageManager;
+          import android.os.Build;
+          import android.webkit.JavascriptInterface;
+          import androidx.core.app.ActivityCompat;
+          import androidx.core.content.ContextCompat;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+          import java.io.OutputStream;
+          import java.nio.charset.Charset;
+          import java.util.Set;
+          import java.util.UUID;
+
+          public class BluetoothBridge {{
+              private final Activity activity;
+              private static final UUID SPP_UUID = UUID.fromString("00001101-0000-1000-8000-00805f9b34fb");
+
+              public BluetoothBridge(Activity activity) {{
+                  this.activity = activity;
+              }}
+
+              private boolean hasBtPermission() {{
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {{
+                      return ContextCompat.checkSelfPermission(activity, Manifest.permission.BLUETOOTH_CONNECT)
+                              == PackageManager.PERMISSION_GRANTED;
+                  }}
+                  return true;
+              }}
+
+              @JavascriptInterface
+              public String getPairedDevices() {{
+                  try {{
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !hasBtPermission()) {{
+                          ActivityCompat.requestPermissions(activity,
+                                  new String[]{{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN}},
+                                  101);
+                          return "[]";
+                      }}
+                      BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
+                      if (adapter == null || !adapter.isEnabled()) {{
+                          return "[]";
+                      }}
+                      Set<BluetoothDevice> paired = adapter.getBondedDevices();
+                      JSONArray arr = new JSONArray();
+                      for (BluetoothDevice dev : paired) {{
+                          JSONObject obj = new JSONObject();
+                          obj.put("name", dev.getName() != null ? dev.getName() : "Printer BT");
+                          obj.put("address", dev.getAddress());
+                          arr.put(obj);
+                      }}
+                      return arr.toString();
+                  }} catch (Exception e) {{
+                      return "[]";
+                  }}
+              }}
+
+              @JavascriptInterface
+              public String printText(String macAddress, String text) {{
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !hasBtPermission()) {{
+                      ActivityCompat.requestPermissions(activity,
+                              new String[]{{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN}},
+                              101);
+                      return "Izinkan akses Bluetooth / Perangkat Terdekat dulu, lalu klik Print lagi.";
+                  }}
+                  BluetoothSocket socket = null;
+                  try {{
+                      BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
+                      if (adapter == null) return "HP tidak mendukung Bluetooth.";
+                      if (!adapter.isEnabled()) return "Nyalakan Bluetooth di HP terlebih dahulu.";
+
+                      BluetoothDevice device = adapter.getRemoteDevice(macAddress);
+                      adapter.cancelDiscovery();
+                      try {{
+                          socket = device.createRfcommSocketToServiceRecord(SPP_UUID);
+                          socket.connect();
+                      }} catch (Exception fallbackEx) {{
+                          socket = (BluetoothSocket) device.getClass()
+                                  .getMethod("createRfcommSocket", int.class)
+                                  .invoke(device, 1);
+                          socket.connect();
+                      }}
+
+                      OutputStream out = socket.getOutputStream();
+                      // ESC @ (Init printer)
+                      out.write(new byte[]{{0x1B, 0x40}});
+                      // Teks struk (CP437/ISO-8859-1 aman untuk semua thermal printer)
+                      out.write(text.getBytes(Charset.forName("ISO-8859-1")));
+                      // Feed 3 baris & reset
+                      out.write(new byte[]{{0x0A, 0x0A, 0x0A}});
+                      out.flush();
+                      Thread.sleep(250);
+                      socket.close();
+                      return "OK";
+                  }} catch (Exception e) {{
+                      try {{ if (socket != null) socket.close(); }} catch (Exception ignored) {{}}
+                      return "Koneksi printer gagal: " + e.getMessage();
+                  }}
+              }}
+          }}
+          """
+          with open(os.path.join(pkg_dir, "BluetoothBridge.java"), "w", encoding="utf-8") as f:
+              f.write(bridge_code)
+          print("BluetoothBridge.java created at:", pkg_dir)
+
+          # 4. Daftarkan BluetoothBridge sebagai AndroidBtPrinter di MainActivity.java
+          new_main_code = f"""package {pkg_name};
+
+          import android.Manifest;
+          import android.content.pm.PackageManager;
+          import android.os.Build;
+          import android.os.Bundle;
+          import androidx.core.app.ActivityCompat;
+          import androidx.core.content.ContextCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {{
+              @Override
+              public void onCreate(Bundle savedInstanceState) {{
+                  super.onCreate(savedInstanceState);
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {{
+                      if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT)
+                              != PackageManager.PERMISSION_GRANTED) {{
+                          ActivityCompat.requestPermissions(this,
+                                  new String[]{{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN}},
+                                  101);
+                      }}
+                  }}
+                  if (this.bridge != null && this.bridge.getWebView() != null) {{
+                      this.bridge.getWebView().addJavascriptInterface(new BluetoothBridge(this), "AndroidBtPrinter");
+                  }}
+              }}
+          }}
+          """
+          with open(main_activity_path, "w", encoding="utf-8") as f:
+              f.write(new_main_code)
+          print("MainActivity.java updated:", main_activity_path)
+          EOF
+
       - name: Pasang icon aplikasi Android
         run: |
           sudo apt-get update && sudo apt-get install -y imagemagick
@@ -41,16 +220,18 @@ jobs:
           for dir in android/app/src/main/res/mipmap-*; do
             [ -d "$dir" ] && cp icon-padded.png "$dir/ic_launcher.png" && cp icon-padded.png "$dir/ic_launcher_round.png" && cp icon-padded.png "$dir/ic_launcher_foreground.png"
           done
-          ls -la android/app/src/main/res/mipmap-hdpi/
-          
+
       - name: Build APK di Gradle
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+          cd ..
+          ls -lh android/app/build/outputs/apk/debug/
 
       - name: Upload hasil APK sebagai Artifact
         uses: actions/upload-artifact@v4
         with:
           name: aplusan-wm-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/app-debug.ap
+          
