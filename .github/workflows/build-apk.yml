@@ -29,6 +29,7 @@ jobs:
       - name: Install dependencies & siapkan Capacitor Android
         run: |
           npm install
+          cp index.html www/index.html
           npx cap add android
           npx cap sync android
 
