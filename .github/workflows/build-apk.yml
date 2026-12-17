@@ -179,38 +179,77 @@ jobs:
           print("BluetoothBridge.java created at:", pkg_dir)
 
           # 4. Daftarkan BluetoothBridge sebagai AndroidBtPrinter di MainActivity.java
-          new_main_code = f"""package {pkg_name};
+                  new_main_code = f"""package {pkg_name};
 
-          import android.Manifest;
-          import android.content.pm.PackageManager;
-          import android.os.Build;
-          import android.os.Bundle;
-          import androidx.core.app.ActivityCompat;
-          import androidx.core.content.ContextCompat;
-          import com.getcapacitor.BridgeActivity;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Bundle;
+import androidx.activity.OnBackPressedCallback;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import com.getcapacitor.BridgeActivity;
 
-          public class MainActivity extends BridgeActivity {{
-              @Override
-              public void onCreate(Bundle savedInstanceState) {{
-                  super.onCreate(savedInstanceState);
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {{
-                      if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT)
-                              != PackageManager.PERMISSION_GRANTED) {{
-                          ActivityCompat.requestPermissions(this,
-                                  new String[]{{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN}},
-                                  101);
-                      }}
-                  }}
-                  if (this.bridge != null && this.bridge.getWebView() != null) {{
-                      this.bridge.getWebView().addJavascriptInterface(new BluetoothBridge(this), "AndroidBtPrinter");
-                  }}
-              }}
-          }}
-          """
-          with open(main_activity_path, "w", encoding="utf-8") as f:
-              f.write(new_main_code)
-          print("MainActivity.java updated:", main_activity_path)
-          EOF
+public class MainActivity extends BridgeActivity {{
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {{
+        super.onCreate(savedInstanceState);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {{
+            String[] perms = new String[]{{
+                Manifest.permission.BLUETOOTH_CONNECT,
+                Manifest.permission.BLUETOOTH_SCAN
+            }};
+            boolean needReq = false;
+            for (String p : perms) {{
+                if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) {{
+                    needReq = true;
+                    break;
+                }}
+            }}
+            if (needReq) {{
+                ActivityCompat.requestPermissions(this, perms, 1001);
+            }}
+        }}
+
+        if (this.bridge != null && this.bridge.getWebView() != null) {{
+            this.bridge.getWebView().addJavascriptInterface(
+                new BluetoothBridge(this),
+                "AndroidBtPrinter"
+            );
+        }}
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {{
+            @Override
+            public void handleOnBackPressed() {{
+                if (MainActivity.this.bridge != null && MainActivity.this.bridge.getWebView() != null) {{
+                    MainActivity.this.bridge.getWebView().evaluateJavascript(
+                        "(function(){{ try {{ return (typeof handleAndroidBackAction === 'function') ? handleAndroidBackAction(null) : 'exit'; }} catch(e) {{ return 'exit'; }} }})()",
+                        value -> {{
+                            if (value != null && value.contains("exit")) {{
+                                runOnUiThread(() -> {{
+                                    setEnabled(false);
+                                    getOnBackPressedDispatcher().onBackPressed();
+                                    setEnabled(true);
+                                }});
+                            }}
+                        }}
+                    );
+                }} else {{
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                    setEnabled(true);
+                }}
+            }}
+        }});
+    }}
+}}
+        """
+        with open(main_activity_path, "w", encoding="utf-8") as f:
+            f.write(new_main_code)
+        print("MainActivity.java updated:", main_activity_path)
+
+EOF
 
       - name: Pasang icon aplikasi Android
         run: |
