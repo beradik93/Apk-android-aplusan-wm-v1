@@ -179,7 +179,7 @@ jobs:
           print("BluetoothBridge.java created at:", pkg_dir)
 
           # 4. Daftarkan BluetoothBridge sebagai AndroidBtPrinter di MainActivity.java
-                  new_main_code = f"""package {pkg_name};
+          new_main_code = f"""package {pkg_name};
 
         import android.Manifest;
         import android.content.pm.PackageManager;
