@@ -745,15 +745,12 @@
                     <button type="button" onclick="printViaBluetooth()" class="w-full py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm transition">
                         Print via Bluetooth (ESC/POS)
                     </button>
-
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="testBluetoothPrinter()" class="py-2.5 px-3 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 font-extrabold text-xs transition">
-                            Tes Cetak Printer BT
-                        </button>
-                        <button type="button" onclick="resetSavedBtPrinter()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold text-xs transition">
-                            Ganti / Reset Printer
-                        </button>
-                    </div>
+                    <button type="button" onclick="shareReceiptToPrinterApp()" class="w-full py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-500 text-emerald-950 font-extrabold text-xs sm:text-sm shadow-sm transition">
+                        Bagikan ke Simple Bluetooth Printer (iOS / HP)
+                    </button>
+                    <button type="button" onclick="testBluetoothPrinter()" class="w-full py-2.5 px-4 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 font-extrabold text-xs transition">
+                        Tes Sambung &amp; Cetak Uji Printer BT
+                    </button>
                     <button type="button" onclick="sendCurrentReceiptToWa()" class="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs transition">
                         Kirim Struk Ini ke WhatsApp
                     </button>
@@ -2475,7 +2472,81 @@
             window.print();
         }
 
-        // Bluetooth ESC/POS Printer (Native Android APK - Sekali Klik)
+        // Bluetooth ESC/POS Printer (Android Chrome)
+        const BT_PRINTER_SERVICES = [
+            '000018f0-0000-1000-8000-00805f9b34fb',
+            '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+            'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+            '0000ffe0-0000-1000-8000-00805f9b34fb',
+            '0000ff00-0000-1000-8000-00805f9b34fb',
+            'bef8d6c9-9c21-4c9e-b632-bd58c1009f9f'
+        ];
+
+        async function connectBluetoothPrinter() {
+            const statusEl = document.getElementById('bt-status-text');
+            if (!navigator.bluetooth) {
+                if (statusEl) statusEl.textContent = 'Browser ini tidak mendukung Web Bluetooth (Gunakan tombol Bagikan ke Simple Bluetooth Printer).';
+                showToast('Web Bluetooth hanya di Chrome Android. Di iPhone pakai tombol Bagikan ke Simple Bluetooth Printer.');
+                return null;
+            }
+
+            try {
+                if (btCharacteristic && btDevice && btDevice.gatt && btDevice.gatt.connected) {
+                    return btCharacteristic;
+                }
+
+                if (statusEl) statusEl.textContent = 'Mencari printer thermal Bluetooth...';
+                btDevice = await navigator.bluetooth.requestDevice({
+                    acceptAllDevices: true,
+                    optionalServices: BT_PRINTER_SERVICES
+                });
+
+                if (statusEl) statusEl.textContent = `Menyambung ke ${btDevice.name || 'Printer BT'}...`;
+                const server = await btDevice.gatt.connect();
+                const services = await server.getPrimaryServices();
+
+                for (const service of services) {
+                    const chars = await service.getCharacteristics();
+                    for (const c of chars) {
+                        if (c.properties.write || c.properties.writeWithoutResponse) {
+                            btCharacteristic = c;
+                            if (statusEl) statusEl.textContent = `Terhubung: ${btDevice.name || 'Printer Thermal BT'}`;
+                            return btCharacteristic;
+                        }
+                    }
+                }
+                throw new Error('Karakteristik tulis printer tidak ditemukan.');
+            } catch (err) {
+                if (statusEl) statusEl.textContent = 'Gagal sambung BT: ' + (err.message || 'Dibatalkan');
+                showToast('Gagal menyambung ke printer Bluetooth.');
+                return null;
+            }
+        }
+
+        async function sendEscPosText(text) {
+            const char = await connectBluetoothPrinter();
+            if (!char) return false;
+
+            const encoder = new TextEncoder();
+            const initBytes = new Uint8Array([0x1B, 0x40]);
+            const bodyBytes = encoder.encode(text + '\n\n\n');
+            const fullBytes = new Uint8Array(initBytes.length + bodyBytes.length);
+            fullBytes.set(initBytes, 0);
+            fullBytes.set(bodyBytes, initBytes.length);
+
+            const chunkSize = 64;
+            for (let offset = 0; offset < fullBytes.length; offset += chunkSize) {
+                const slice = fullBytes.slice(offset, offset + chunkSize);
+                if (char.properties.writeWithoutResponse) {
+                    await char.writeValueWithoutResponse(slice);
+                } else {
+                    await char.writeValue(slice);
+                }
+                await new Promise(r => setTimeout(r, 25));
+            }
+            return true;
+        }
+
         function getSavedBtMac() {
             return localStorage.getItem('aplusan_wm_bt_mac') || '';
         }
@@ -2518,23 +2589,28 @@
             const text = buildThermalReceiptText();
             const statusEl = document.getElementById('bt-status-text');
 
-            if (!window.AndroidBtPrinter || typeof window.AndroidBtPrinter.printText !== 'function') {
-                if (statusEl) statusEl.textContent = 'Modul Bluetooth native APK belum aktif.';
-                showToast('Modul Bluetooth native APK belum terpasang di APK ini.');
+            // JALUR 1: Native Android APK (Sekali klik langsung cetak ke Pengaturan Bluetooth HP)
+            if (window.AndroidBtPrinter && typeof window.AndroidBtPrinter.printText === 'function') {
+                const mac = selectAndroidBtPrinter();
+                if (!mac) return;
+                if (statusEl) statusEl.textContent = 'Mengirim struk ke printer...';
+                const res = window.AndroidBtPrinter.printText(mac, text);
+                if (res === 'OK') {
+                    if (statusEl) statusEl.textContent = 'Berhasil dicetak via Bluetooth Android!';
+                    finalizeReceiptLockIfNeeded();
+                    showToast('Struk berhasil dicetak!');
+                } else {
+                    if (statusEl) statusEl.textContent = 'Gagal: ' + res;
+                    showToast('Gagal cetak: ' + res);
+                }
                 return;
             }
 
-            const mac = selectAndroidBtPrinter();
-            if (!mac) return;
-            if (statusEl) statusEl.textContent = 'Mengirim struk ke printer...';
-            const res = window.AndroidBtPrinter.printText(mac, text);
-            if (res === 'OK') {
-                if (statusEl) statusEl.textContent = 'Berhasil dicetak via Bluetooth Android!';
+            // JALUR 2: Fallback Web Bluetooth (Chrome Android)
+            const ok = await sendEscPosText(text);
+            if (ok) {
                 finalizeReceiptLockIfNeeded();
-                showToast('Struk berhasil dicetak!');
-            } else {
-                if (statusEl) statusEl.textContent = 'Gagal: ' + res;
-                showToast('Gagal cetak: ' + res);
+                showToast('Struk berhasil dicetak ke printer Bluetooth!');
             }
         }
 
@@ -2551,22 +2627,24 @@
             ].join('\n');
             const statusEl = document.getElementById('bt-status-text');
 
-            if (!window.AndroidBtPrinter || typeof window.AndroidBtPrinter.printText !== 'function') {
-                if (statusEl) statusEl.textContent = 'Modul Bluetooth native APK belum aktif.';
-                showToast('Modul Bluetooth native APK belum terpasang di APK ini.');
+            if (window.AndroidBtPrinter && typeof window.AndroidBtPrinter.printText === 'function') {
+                const mac = selectAndroidBtPrinter();
+                if (!mac) return;
+                if (statusEl) statusEl.textContent = 'Mengirim tes cetak ke printer...';
+                const res = window.AndroidBtPrinter.printText(mac, testStr);
+                if (res === 'OK') {
+                    if (statusEl) statusEl.textContent = 'Tes cetak Bluetooth Android berhasil!';
+                    showToast('Tes cetak printer Bluetooth berhasil!');
+                } else {
+                    if (statusEl) statusEl.textContent = 'Gagal tes cetak: ' + res;
+                    showToast('Gagal tes cetak: ' + res);
+                }
                 return;
             }
 
-            const mac = selectAndroidBtPrinter();
-            if (!mac) return;
-            if (statusEl) statusEl.textContent = 'Mengirim tes cetak ke printer...';
-            const res = window.AndroidBtPrinter.printText(mac, testStr);
-            if (res === 'OK') {
-                if (statusEl) statusEl.textContent = 'Tes cetak Bluetooth Android berhasil!';
+            const ok = await sendEscPosText(testStr);
+            if (ok) {
                 showToast('Tes cetak printer Bluetooth berhasil!');
-            } else {
-                if (statusEl) statusEl.textContent = 'Gagal tes cetak: ' + res;
-                showToast('Gagal tes cetak: ' + res);
             }
         }
 
