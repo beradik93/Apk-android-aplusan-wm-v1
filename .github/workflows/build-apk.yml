@@ -251,7 +251,7 @@ jobs:
           print("MainActivity.java updated:", main_activity_path)
           EOF
 
-      - name: Pasang icon aplikasi Android
+      - name: Pasang icon aplikasi Android (Tulisan WM Hijau)
         run: |
           set -e
           python3 -m pip install --quiet pillow
@@ -260,44 +260,37 @@ jobs:
           from PIL import Image, ImageDraw, ImageFont
 
           W = H = 512
-          BG_DARK = (13, 92, 46, 255)      # #0D5C2E
-          GREEN_MID = (30, 132, 73, 255)   # #1E8449
-          CREAM = (242, 247, 244, 255)     # #F2F7F4
+          GREEN_BG = (13, 92, 46, 255)      # #0D5C2E
+          GREEN_ACCENT = (30, 132, 73, 255) # #1E8449
+          WHITE = (255, 255, 255, 255)
 
-          img = Image.new("RGBA", (W, H), BG_DARK)
+          img = Image.new("RGBA", (W, H), GREEN_BG)
           draw = ImageDraw.Draw(img)
 
-          # Kanopi warung di bagian atas
-          stripe_w = 56
-          start_x = 88
-          for i in range(6):
-              x0 = start_x + i * stripe_w
-              x1 = x0 + stripe_w - 6
-              col = CREAM if i % 2 == 1 else GREEN_MID
-              draw.rectangle([x0, 76, x1, 166], fill=col)
+          # Bingkai garis tipis di bagian dalam agar rapi di semua bentuk ikon HP
+          draw.rounded_rectangle([36, 36, W - 36, H - 36], radius=56, outline=GREEN_ACCENT, width=8)
 
-          draw.rounded_rectangle([76, 166, 436, 194], radius=12, fill=CREAM)
+          # Cari font sistem jika tersedia, lalu fallback ke default besar
+          font = None
+          for font_candidate in [
+              "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+              "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+          ]:
+              if os.path.exists(font_candidate):
+                  font = ImageFont.truetype(font_candidate, size=176)
+                  break
+          if font is None:
+              font = ImageFont.load_default(size=176)
 
-          # Badan warung & kartu struk di tengah
-          draw.rounded_rectangle([104, 194, 408, 368], radius=20, fill=CREAM)
-          draw.rounded_rectangle([128, 214, 384, 348], radius=14, fill=BG_DARK)
-
-          draw.rounded_rectangle([176, 232, 336, 392], radius=14, fill=CREAM)
-          draw.rectangle([198, 260, 314, 276], fill=BG_DARK)
-          draw.rectangle([198, 292, 314, 308], fill=BG_DARK)
-          draw.rectangle([198, 324, 282, 340], fill=BG_DARK)
-
-          # Pita label bawah bertuliskan WM
-          draw.rounded_rectangle([92, 412, 420, 472], radius=16, fill=CREAM)
-          font = ImageFont.load_default(size=42)
-          bbox = draw.textbbox((0, 0), "WM by Ahmad", font=font)
+          text = "WM"
+          bbox = draw.textbbox((0, 0), text, font=font)
           tw = bbox[2] - bbox[0]
           th = bbox[3] - bbox[1]
           tx = (W - tw) // 2 - bbox[0]
-          ty = 412 + (60 - th) // 2 - bbox[1]
-          draw.text((tx, ty), "WM by Ahmad", fill=BG_DARK, font=font)
+          ty = (H - th) // 2 - bbox[1]
+          draw.text((tx, ty), text, fill=WHITE, font=font)
 
-          img.save("icon-padded.png", "PNG")
+          img.save("icon-wm.png", "PNG")
 
           for xml_path in [
               "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
@@ -324,7 +317,7 @@ jobs:
               for fname in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
                   resized.save(os.path.join(mip_dir, fname), "PNG")
 
-          print("Ikon Pillow berhasil dipasang ke seluruh mipmap-*")
+          print("Ikon tulisan WM berlatar hijau berhasil dipasang.")
           EOF
 
       - name: Build APK di Gradle
