@@ -255,11 +255,22 @@ jobs:
         run: |
           set -e
           sudo apt-get update && sudo apt-get install -y imagemagick
-          if [ ! -f "icon-512.png" ] || ! identify "icon-512.png" >/dev/null 2>&1; then
-            echo "icon-512.png tidak valid atau tidak ditemukan, membuat ikon cadangan hijau..."
-            convert -size 512x512 xc:"#0d5c2e" -fill "#f2f7f4" -gravity center -pointsize 96 -annotate 0 "WM" icon-512.png
+          TOOL="convert"
+          command -v magick >/dev/null 2>&1 && TOOL="magick"
+
+          if [ -f "icon-512.png" ] && $TOOL identify "icon-512.png" >/dev/null 2>&1; then
+            echo "Menggunakan icon-512.png dari repositori..."
+            $TOOL "icon-512.png[0]" -alpha off -resize 340x340 -gravity center -background "#0d5c2e" -extent 512x512 icon-padded.png
+          else
+            echo "icon-512.png tidak valid, membuat ikon hijau WM by ahmad..."
+            $TOOL -size 512x512 xc:"#0d5c2e" \
+              -fill "#f2f7f4" -draw "roundrectangle 116,90 396,265 24,24" \
+              -fill "#1e8449" -draw "rectangle 136,112 376,154" \
+              -fill "#0d5c2e" -draw "rectangle 166,174 346,192" -draw "rectangle 166,208 310,226" \
+              -fill "#f2f7f4" -gravity south -pointsize 44 -annotate +0+64 "WM by ahmad" \
+              icon-padded.png
           fi
-          convert "icon-512.png[0]" -resize 330x330 -gravity center -background "#0d5c2e" -extent 512x512 icon-padded.png
+
           rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           for dir in android/app/src/main/res/mipmap-*; do
             [ -d "$dir" ] && cp icon-padded.png "$dir/ic_launcher.png" && cp icon-padded.png "$dir/ic_launcher_round.png" && cp icon-padded.png "$dir/ic_launcher_foreground.png"
