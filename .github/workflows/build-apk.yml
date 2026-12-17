@@ -36,7 +36,7 @@ jobs:
       - name: Pasang icon aplikasi Android
         run: |
           sudo apt-get update && sudo apt-get install -y imagemagick
-          convert icon-512.png -resize 464x464 -gravity center -background "#0f172a" -extent 512x512 icon-padded.png
+          convert icon-512.png -resize 496x496 -gravity center -background "#0f5132" -extent 512x512 icon-padded.png
           rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           for dir in android/app/src/main/res/mipmap-*; do
             cp icon-padded.png "$dir/ic_launcher.png"
