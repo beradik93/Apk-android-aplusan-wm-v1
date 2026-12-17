@@ -254,72 +254,50 @@ jobs:
       - name: Pasang icon aplikasi Android
         run: |
           set -e
+          python3 -m pip install --quiet pillow
           python3 - << 'EOF'
-          import os, glob, struct, zlib, shutil
-
-          def make_png(width, height, rgba_bytes):
-              def chunk(tag, data):
-                  crc = zlib.crc32(tag + data) & 0xffffffff
-                  return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", crc)
-              raw = bytearray()
-              row_len = width * 4
-              for y in range(height):
-                  raw.append(0)
-                  start = y * row_len
-                  raw.extend(rgba_bytes[start:start + row_len])
-              ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
-              idat = zlib.compress(bytes(raw), level=6)
-              return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", idat) + chunk(b"IEND", b"")
+          import os, glob, shutil
+          from PIL import Image, ImageDraw, ImageFont
 
           W = H = 512
-          buf = bytearray(W * H * 4)
-
-          def fill_rect(x0, y0, x1, y1, col):
-              x0 = max(0, int(x0)); y0 = max(0, int(y0))
-              x1 = min(W, int(x1)); y1 = min(H, int(y1))
-              r, g, b, a = col
-              for y in range(y0, y1):
-                  idx = (y * W + x0) * 4
-                  for _ in range(x1 - x0):
-                      buf[idx] = r; buf[idx+1] = g; buf[idx+2] = b; buf[idx+3] = a
-                      idx += 4
-
           BG_DARK = (13, 92, 46, 255)      # #0D5C2E
           GREEN_MID = (30, 132, 73, 255)   # #1E8449
           CREAM = (242, 247, 244, 255)     # #F2F7F4
 
-          # Latar hijau penuh
-          fill_rect(0, 0, W, H, BG_DARK)
+          img = Image.new("RGBA", (W, H), BG_DARK)
+          draw = ImageDraw.Draw(img)
 
-          # Kanopi warung bergaris hijau & krem di bagian atas
+          # Kanopi warung di bagian atas
           stripe_w = 56
           start_x = 88
           for i in range(6):
-              sx = start_x + i * stripe_w
-              fill_rect(sx, 86, sx + stripe_w - 6, 178, CREAM if i % 2 == 1 else GREEN_MID)
+              x0 = start_x + i * stripe_w
+              x1 = x0 + stripe_w - 6
+              col = CREAM if i % 2 == 1 else GREEN_MID
+              draw.rectangle([x0, 76, x1, 166], fill=col)
 
-          # Lis bawah kanopi
-          fill_rect(80, 178, 432, 206, CREAM)
+          draw.rounded_rectangle([76, 166, 436, 194], radius=12, fill=CREAM)
 
-          # Badan warung & struk/tas belanja di tengah
-          fill_rect(112, 206, 400, 366, CREAM)
-          fill_rect(136, 226, 376, 346, BG_DARK)
+          # Badan warung & kartu struk di tengah
+          draw.rounded_rectangle([104, 194, 408, 368], radius=20, fill=CREAM)
+          draw.rounded_rectangle([128, 214, 384, 348], radius=14, fill=BG_DARK)
 
-          # Kartu struk putih di tengah warung
-          fill_rect(184, 244, 328, 396, CREAM)
-          # Garis-garis teks pada struk
-          fill_rect(206, 274, 306, 290, BG_DARK)
-          fill_rect(206, 308, 306, 324, BG_DARK)
-          fill_rect(206, 342, 276, 358, BG_DARK)
+          draw.rounded_rectangle([176, 232, 336, 392], radius=14, fill=CREAM)
+          draw.rectangle([198, 260, 314, 276], fill=BG_DARK)
+          draw.rectangle([198, 292, 314, 308], fill=BG_DARK)
+          draw.rectangle([198, 324, 282, 340], fill=BG_DARK)
 
-          # Blok aksen hijau & krem di bagian bawah sebagai penanda "WM by ahmad"
-          fill_rect(96, 416, 416, 462, CREAM)
-          fill_rect(116, 428, 210, 450, BG_DARK)
-          fill_rect(226, 428, 396, 450, GREEN_MID)
+          # Pita label bawah bertuliskan WM
+          draw.rounded_rectangle([92, 412, 420, 472], radius=16, fill=CREAM)
+          font = ImageFont.load_default(size=42)
+          bbox = draw.textbbox((0, 0), "WM by Ahmad", font=font)
+          tw = bbox[2] - bbox[0]
+          th = bbox[3] - bbox[1]
+          tx = (W - tw) // 2 - bbox[0]
+          ty = 412 + (60 - th) // 2 - bbox[1]
+          draw.text((tx, ty), "WM by Ahmad", fill=BG_DARK, font=font)
 
-          png_data = make_png(W, H, bytes(buf))
-          with open("icon-padded.png", "wb") as f:
-              f.write(png_data)
+          img.save("icon-padded.png", "PNG")
 
           for xml_path in [
               "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
@@ -329,11 +307,24 @@ jobs:
               if os.path.exists(xml_path):
                   os.remove(xml_path)
 
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+
           for mip_dir in glob.glob("android/app/src/main/res/mipmap-*"):
-              if os.path.isdir(mip_dir):
-                  for fname in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
-                      shutil.copyfile("icon-padded.png", os.path.join(mip_dir, fname))
-          print("Berhasil memasang ikon 512x512 ke seluruh folder mipmap-*")
+              if not os.path.isdir(mip_dir):
+                  continue
+              base_name = os.path.basename(mip_dir)
+              px = sizes.get(base_name, 192)
+              resized = img.resize((px, px), Image.Resampling.LANCZOS)
+              for fname in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
+                  resized.save(os.path.join(mip_dir, fname), "PNG")
+
+          print("Ikon Pillow berhasil dipasang ke seluruh mipmap-*")
           EOF
 
       - name: Build APK di Gradle
