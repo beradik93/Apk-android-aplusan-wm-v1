@@ -30,6 +30,7 @@ jobs:
 
       - name: Install dependencies & siapkan Capacitor Android
         run: |
+          set -e
           npm install
           mkdir -p www
           cp index.html www/index.html
@@ -38,8 +39,11 @@ jobs:
 
       - name: Suntikkan Izin Bluetooth & Native Printer Bridge (ESC/POS)
         run: |
+          set -e
           python3 - << 'EOF'
-          import os, re, glob
+          import os
+          import re
+          import glob
 
           manifest_path = "android/app/src/main/AndroidManifest.xml"
 
@@ -52,12 +56,16 @@ jobs:
               <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />"""
 
           if "BLUETOOTH_CONNECT" not in manifest:
-              manifest = manifest.replace("<application", bt_perms + "\n\n    <application", 1)
+              manifest = manifest.replace(
+                  "<application",
+                  bt_perms + "\n\n    <application",
+                  1
+              )
 
               with open(manifest_path, "w", encoding="utf-8") as f:
                   f.write(manifest)
 
-          print("Manifest updated:", manifest_path)
+          print("Manifest updated")
 
           java_files = glob.glob(
               "android/app/src/main/java/**/MainActivity.java",
@@ -74,9 +82,14 @@ jobs:
               main_code = f.read()
 
           pkg_match = re.search(r"package\s+([\w\.]+);", main_code)
-          pkg_name = pkg_match.group(1) if pkg_match else "com.aplusan.warungmadura"
 
-          bridge_code = f"""package {pkg_name};
+          if not pkg_match:
+              raise RuntimeError("Package MainActivity tidak ditemukan")
+
+          pkg_name = pkg_match.group(1)
+
+          bridge_code = r"""
+          package __PACKAGE__;
 
           import android.Manifest;
           import android.app.Activity;
@@ -95,108 +108,146 @@ jobs:
           import java.util.Set;
           import java.util.UUID;
 
-          public class BluetoothBridge {{
+          public class BluetoothBridge {
+
               private final Activity activity;
 
               private static final UUID SPP_UUID =
                   UUID.fromString("00001101-0000-1000-8000-00805f9b34fb");
 
-              public BluetoothBridge(Activity activity) {{
+              public BluetoothBridge(Activity activity) {
                   this.activity = activity;
-              }}
+              }
 
-              private boolean hasBtPermission() {{
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {{
+              private boolean hasBtPermission() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                       return ContextCompat.checkSelfPermission(
                           activity,
                           Manifest.permission.BLUETOOTH_CONNECT
                       ) == PackageManager.PERMISSION_GRANTED;
-                  }}
+                  }
                   return true;
-              }}
+              }
 
               @JavascriptInterface
-              public String getPairedDevices() {{
-                  try {{
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !hasBtPermission()) {{
+              public String getPairedDevices() {
+                  try {
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                          && !hasBtPermission()) {
+
                           ActivityCompat.requestPermissions(
                               activity,
-                              new String[]{{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN}},
+                              new String[]{
+                                  Manifest.permission.BLUETOOTH_CONNECT,
+                                  Manifest.permission.BLUETOOTH_SCAN
+                              },
                               101
                           );
+
                           return "[]";
-                      }}
+                      }
 
-                      BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
+                      BluetoothAdapter adapter =
+                          BluetoothAdapter.getDefaultAdapter();
 
-                      if (adapter == null || !adapter.isEnabled()) {{
+                      if (adapter == null || !adapter.isEnabled()) {
                           return "[]";
-                      }}
+                      }
 
-                      Set<BluetoothDevice> paired = adapter.getBondedDevices();
+                      Set<BluetoothDevice> paired =
+                          adapter.getBondedDevices();
+
                       JSONArray arr = new JSONArray();
 
-                      for (BluetoothDevice dev : paired) {{
+                      for (BluetoothDevice dev : paired) {
                           JSONObject obj = new JSONObject();
-                          obj.put("name", dev.getName() != null ? dev.getName() : "Printer BT");
+
+                          obj.put(
+                              "name",
+                              dev.getName() != null
+                                  ? dev.getName()
+                                  : "Printer BT"
+                          );
+
                           obj.put("address", dev.getAddress());
                           arr.put(obj);
-                      }}
+                      }
 
                       return arr.toString();
 
-                  }} catch (Exception e) {{
+                  } catch (Exception e) {
                       return "[]";
-                  }}
-              }}
+                  }
+              }
 
               @JavascriptInterface
-              public String printText(String macAddress, String text) {{
+              public String printText(String macAddress, String text) {
 
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !hasBtPermission()) {{
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                      && !hasBtPermission()) {
+
                       ActivityCompat.requestPermissions(
                           activity,
-                          new String[]{{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN}},
+                          new String[]{
+                              Manifest.permission.BLUETOOTH_CONNECT,
+                              Manifest.permission.BLUETOOTH_SCAN
+                          },
                           101
                       );
 
                       return "Izinkan akses Bluetooth / Perangkat Terdekat dulu, lalu klik Print lagi.";
-                  }}
+                  }
 
                   BluetoothSocket socket = null;
 
-                  try {{
-                      BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
+                  try {
+                      BluetoothAdapter adapter =
+                          BluetoothAdapter.getDefaultAdapter();
 
-                      if (adapter == null) return "HP tidak mendukung Bluetooth.";
+                      if (adapter == null) {
+                          return "HP tidak mendukung Bluetooth.";
+                      }
 
                       if (!adapter.isEnabled()) {
                           return "Nyalakan Bluetooth di HP terlebih dahulu.";
                       }
 
-                      BluetoothDevice device = adapter.getRemoteDevice(macAddress);
+                      BluetoothDevice device =
+                          adapter.getRemoteDevice(macAddress);
 
                       adapter.cancelDiscovery();
 
-                      try {{
-                          socket = device.createRfcommSocketToServiceRecord(SPP_UUID);
+                      try {
+                          socket =
+                              device.createRfcommSocketToServiceRecord(
+                                  SPP_UUID
+                              );
+
                           socket.connect();
 
-                      }} catch (Exception fallbackEx) {{
+                      } catch (Exception fallbackEx) {
+
                           socket = (BluetoothSocket) device.getClass()
                               .getMethod("createRfcommSocket", int.class)
                               .invoke(device, 1);
 
                           socket.connect();
-                      }}
+                      }
 
                       OutputStream out = socket.getOutputStream();
 
-                      out.write(new byte[]{{0x1B, 0x40}});
+                      // Initialize printer
+                      out.write(new byte[]{0x1B, 0x40});
 
-                      out.write(text.getBytes(Charset.forName("ISO-8859-1")));
+                      // Print receipt text
+                      out.write(
+                          text.getBytes(
+                              Charset.forName("ISO-8859-1")
+                          )
+                      );
 
-                      out.write(new byte[]{{0x0A, 0x0A, 0x0A}});
+                      // Feed paper
+                      out.write(new byte[]{0x0A, 0x0A, 0x0A});
 
                       out.flush();
 
@@ -206,27 +257,37 @@ jobs:
 
                       return "OK";
 
-                  }} catch (Exception e) {{
-                      try {{
-                          if (socket != null) socket.close();
-                      }} catch (Exception ignored) {{}}
+                  } catch (Exception e) {
+
+                      try {
+                          if (socket != null) {
+                              socket.close();
+                          }
+                      } catch (Exception ignored) {}
 
                       return "Koneksi printer gagal: " + e.getMessage();
-                  }}
-              }}
-          }}
+                  }
+              }
+          }
           """
 
-          with open(
-              os.path.join(pkg_dir, "BluetoothBridge.java"),
-              "w",
-              encoding="utf-8"
-          ) as f:
+          bridge_code = bridge_code.replace(
+              "__PACKAGE__",
+              pkg_name
+          )
+
+          bridge_path = os.path.join(
+              pkg_dir,
+              "BluetoothBridge.java"
+          )
+
+          with open(bridge_path, "w", encoding="utf-8") as f:
               f.write(bridge_code)
 
-          print("BluetoothBridge.java created:", pkg_dir)
+          print("BluetoothBridge.java created")
 
-          new_main_code = f"""package {pkg_name};
+          main_template = r"""
+          package __PACKAGE__;
 
           import android.Manifest;
           import android.content.pm.PackageManager;
@@ -237,80 +298,97 @@ jobs:
           import androidx.core.content.ContextCompat;
           import com.getcapacitor.BridgeActivity;
 
-          public class MainActivity extends BridgeActivity {{
+          public class MainActivity extends BridgeActivity {
 
               @Override
-              protected void onCreate(Bundle savedInstanceState) {{
+              protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
 
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {{
-                      String[] perms = new String[]{{
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+
+                      String[] perms = new String[]{
                           Manifest.permission.BLUETOOTH_CONNECT,
                           Manifest.permission.BLUETOOTH_SCAN
-                      }};
+                      };
 
                       boolean needReq = false;
 
-                      for (String p : perms) {{
-                          if (ContextCompat.checkSelfPermission(this, p)
-                              != PackageManager.PERMISSION_GRANTED) {{
+                      for (String p : perms) {
+                          if (ContextCompat.checkSelfPermission(
+                              this, p
+                          ) != PackageManager.PERMISSION_GRANTED) {
                               needReq = true;
                               break;
-                          }}
-                      }}
+                          }
+                      }
 
-                      if (needReq) {{
-                          ActivityCompat.requestPermissions(this, perms, 1001);
-                      }}
-                  }}
+                      if (needReq) {
+                          ActivityCompat.requestPermissions(
+                              this, perms, 1001
+                          );
+                      }
+                  }
 
-                  if (this.bridge != null && this.bridge.getWebView() != null) {{
+                  if (this.bridge != null &&
+                      this.bridge.getWebView() != null) {
+
                       this.bridge.getWebView().addJavascriptInterface(
                           new BluetoothBridge(this),
                           "AndroidBtPrinter"
                       );
-                  }}
+                  }
 
                   getOnBackPressedDispatcher().addCallback(
                       this,
-                      new OnBackPressedCallback(true) {{
+                      new OnBackPressedCallback(true) {
 
                           @Override
-                          public void handleOnBackPressed() {{
+                          public void handleOnBackPressed() {
 
                               if (MainActivity.this.bridge != null &&
-                                  MainActivity.this.bridge.getWebView() != null) {{
+                                  MainActivity.this.bridge.getWebView() != null) {
 
-                                  MainActivity.this.bridge.getWebView().evaluateJavascript(
-                                      "(function(){{ try {{ return (typeof handleAndroidBackAction === 'function') ? handleAndroidBackAction(null) : 'exit'; }} catch(e) {{ return 'exit'; }} }})()",
+                                  MainActivity.this.bridge.getWebView()
+                                      .evaluateJavascript(
+                                          "(function(){ try { return (typeof handleAndroidBackAction === 'function') ? handleAndroidBackAction(null) : 'exit'; } catch(e) { return 'exit'; } })()",
 
-                                      value -> {{
-                                          if (value != null && value.contains("exit")) {{
-                                              runOnUiThread(() -> {{
-                                                  setEnabled(false);
-                                                  getOnBackPressedDispatcher().onBackPressed();
-                                                  setEnabled(true);
-                                              }});
-                                          }}
-                                      }}
-                                  );
+                                          value -> {
+                                              if (value != null &&
+                                                  value.contains("exit")) {
 
-                              }} else {{
+                                                  runOnUiThread(() -> {
+                                                      setEnabled(false);
+                                                      getOnBackPressedDispatcher()
+                                                          .onBackPressed();
+                                                      setEnabled(true);
+                                                  });
+                                              }
+                                          }
+                                      );
+
+                              } else {
+
                                   setEnabled(false);
-                                  getOnBackPressedDispatcher().onBackPressed();
+                                  getOnBackPressedDispatcher()
+                                      .onBackPressed();
                                   setEnabled(true);
-                              }}
-                          }}
-                      }}
+                              }
+                          }
+                      }
                   );
-              }}
-          }}
+              }
+          }
           """
 
-          with open(main_activity_path, "w", encoding="utf-8") as f:
-              f.write(new_main_code)
+          main_code = main_template.replace(
+              "__PACKAGE__",
+              pkg_name
+          )
 
-          print("MainActivity.java updated:", main_activity_path)
+          with open(main_activity_path, "w", encoding="utf-8") as f:
+              f.write(main_code)
+
+          print("MainActivity.java updated")
           EOF
 
       - name: Pasang icon aplikasi Android
@@ -333,7 +411,7 @@ jobs:
 
           original = Image.open(source).convert("RGBA")
 
-          # Ikon lama: ukuran standar Android.
+          # Ukuran ikon Android lama
           sizes = {
               "mdpi": 48,
               "hdpi": 72,
@@ -342,10 +420,9 @@ jobs:
               "xxxhdpi": 192
           }
 
-          # Adaptive foreground.
-          # Beri ruang aman agar logo tidak terpotong.
+          # Adaptive Icon: ruang aman di tengah
           canvas_size = 432
-          safe_size = 380
+          safe_size = 264
 
           foreground = Image.new(
               "RGBA",
@@ -354,6 +431,7 @@ jobs:
           )
 
           fitted = original.copy()
+
           fitted.thumbnail(
               (safe_size, safe_size),
               Image.Resampling.LANCZOS
@@ -380,16 +458,21 @@ jobs:
 
               os.makedirs(folder, exist_ok=True)
 
-              # Ikon standar untuk Android lama.
+              # Ikon standar
               icon = original.resize(
                   (size, size),
                   Image.Resampling.LANCZOS
               )
 
-              icon.save(f"{folder}/ic_launcher.png")
-              icon.save(f"{folder}/ic_launcher_round.png")
+              icon.save(
+                  f"{folder}/ic_launcher.png"
+              )
 
-              # Foreground untuk Adaptive Icon.
+              icon.save(
+                  f"{folder}/ic_launcher_round.png"
+              )
+
+              # Adaptive foreground
               fg_size = foreground_sizes[density]
 
               fg = foreground.resize(
@@ -401,7 +484,7 @@ jobs:
                   f"{folder}/ic_launcher_foreground.png"
               )
 
-          # Warna background Adaptive Icon.
+          # Background Adaptive Icon
           values_dir = "android/app/src/main/res/values"
           os.makedirs(values_dir, exist_ok=True)
 
@@ -417,7 +500,7 @@ jobs:
           </resources>
           ''')
 
-          # Buat konfigurasi Adaptive Icon Android 8+.
+          # Adaptive Icon XML
           adaptive_dir = (
               "android/app/src/main/res/mipmap-anydpi-v26"
           )
@@ -443,9 +526,9 @@ jobs:
               ) as f:
                   f.write(adaptive_xml)
 
-          print("BERHASIL: Ikon Android selesai dibuat.")
-          print("Logo asli digunakan tanpa crop.")
-          print("Adaptive Icon berhasil diaktifkan.")
+          print("ICON BERHASIL DIPASANG")
+          print("Logo asli dipakai tanpa crop.")
+          print("Adaptive Icon berhasil dibuat.")
           PY
 
       - name: Build APK di Gradle
@@ -460,7 +543,7 @@ jobs:
           APK_FILE="android/app/build/outputs/apk/debug/app-debug.apk"
 
           if [ ! -s "$APK_FILE" ]; then
-            echo "ERROR: File APK tidak ditemukan atau berukuran 0 byte!"
+            echo "ERROR: APK tidak ditemukan atau berukuran 0 byte!"
             exit 1
           fi
 
