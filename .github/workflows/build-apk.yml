@@ -34,13 +34,15 @@ jobs:
 
       - name: Pasang icon aplikasi Android
         run: |
+          sudo apt-get update && sudo apt-get install -y imagemagick
+          convert icon-512.png -resize 332x332 -gravity center -background "#ffffff" -extent 512x512 icon-padded.png
           rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           for dir in android/app/src/main/res/mipmap-*; do
-           cp icon-512.png "$dir/ic_launcher.png"
-           cp icon-512.png "$dir/ic_launcher_round.png"
-           cp icon-512.png "$dir/ic_launcher_foreground.png"
+            cp icon-padded.png "$dir/ic_launcher.png"
+            cp icon-padded.png "$dir/ic_launcher_round.png"
+            cp icon-padded.png "$dir/ic_launcher_foreground.png"
           done
-
+          
       - name: Build APK di Gradle
         run: |
           cd android
