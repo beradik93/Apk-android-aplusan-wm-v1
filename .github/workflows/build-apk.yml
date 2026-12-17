@@ -32,6 +32,14 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Pasang icon aplikasi Android
+        run: |
+          for dir in android/app/src/main/res/mipmap-*; do
+          cp icon-512.png "$dir/ic_launcher.png"
+          cp icon-512.png "$dir/ic_launcher_round.png"
+          cp icon-512.png "$dir/ic_launcher_foreground.png"
+          done
+
       - name: Build APK di Gradle
         run: |
           cd android
