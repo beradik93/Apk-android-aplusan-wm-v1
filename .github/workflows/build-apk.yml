@@ -227,11 +227,11 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
           cd ..
-          ls -lh android/app/build/outputs/apk/debug/
+          find android/app/build/outputs -type f -name "*.apk" -exec ls -lh {} +
 
       - name: Upload hasil APK sebagai Artifact
         uses: actions/upload-artifact@v4
         with:
           name: aplusan-wm-apk
-          path: android/app/build/outputs/apk/debug/app-debug.ap
+          path: android/app/build/outputs/apk/
           
