@@ -144,12 +144,12 @@
                 <!-- Tombol Mode Online / Offline + Backup -->
                 <div class="flex items-center gap-1.5 shrink-0">
                     <button type="button" id="header-sync-btn" onclick="openOnlineSyncModal()" title="Pengaturan Mode Online Firebase & Offline"
-                        class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-extrabold flex items-center gap-1.5 shrink-0 transition">
+                        class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-extrabold flex items-center gap-1.5 shrink-0 transition cursor-pointer">
                         <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
                         <span id="header-sync-text">Offline</span>
                     </button>
 
-                    <button type="button" onclick="openBackupModal()" class="px-2.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-emerald-100 border border-emerald-700 text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
+                    <button type="button" onclick="openBackupModal()" class="px-2.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-emerald-100 border border-emerald-700 text-xs font-bold flex items-center gap-1.5 shrink-0 transition cursor-pointer">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
                         <span class="hidden xs:inline">Backup</span>
                         <span class="xs:hidden">Data</span>
@@ -164,10 +164,10 @@
                     <span id="pwa-install-sub" class="block text-[10px] font-semibold text-emerald-900 truncate">Buka layar penuh &amp; tetap jalan saat offline</span>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" id="pwa-install-action-btn" onclick="triggerPwaInstall()" class="px-2.5 py-1.5 rounded-lg bg-emerald-950 text-amber-300 font-extrabold text-[11px]">
+                    <button type="button" id="pwa-install-action-btn" onclick="triggerPwaInstall()" class="px-2.5 py-1.5 rounded-lg bg-emerald-950 text-amber-300 font-extrabold text-[11px] cursor-pointer">
                         Install
                     </button>
-                    <button type="button" onclick="dismissPwaBanner()" class="px-2 py-1.5 rounded-lg bg-amber-500/60 text-emerald-950 font-bold text-[11px]">
+                    <button type="button" onclick="dismissPwaBanner()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/60 text-emerald-950 font-bold text-[11px] cursor-pointer">
                         Tutup
                     </button>
                 </div>
@@ -199,13 +199,13 @@
 
         <!-- NAVIGASI 3 MENU UTAMA TERPISAH -->
         <nav class="grid grid-cols-3 gap-1.5 bg-slate-200/80 p-1.5 rounded-2xl">
-            <button type="button" id="tab-items-btn" onclick="switchMainTab('items')" class="py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white text-emerald-900 shadow-sm transition">
+            <button type="button" id="tab-items-btn" onclick="switchMainTab('items')" class="py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white text-emerald-900 shadow-sm transition cursor-pointer">
                 1. Bikin Struk
             </button>
-            <button type="button" id="tab-total-btn" onclick="switchMainTab('total')" class="py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition">
+            <button type="button" id="tab-total-btn" onclick="switchMainTab('total')" class="py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition cursor-pointer">
                 2. Total Struk
             </button>
-            <button type="button" id="tab-adu-btn" onclick="switchMainTab('adu')" class="py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition">
+            <button type="button" id="tab-adu-btn" onclick="switchMainTab('adu')" class="py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition cursor-pointer">
                 3. Adu Modal
             </button>
         </nav>
@@ -226,23 +226,23 @@
                         <span class="text-[11px] font-bold text-slate-500 block">Total Modal Rak Layar Ini</span>
                         <strong id="active-rack-display" class="text-lg sm:text-xl font-extrabold text-emerald-800">Rp 0</strong>
                     </div>
-                    <button type="button" onclick="lockActiveRack()" class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 font-extrabold text-xs">
+                    <button type="button" onclick="lockActiveRack()" class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 font-extrabold text-xs cursor-pointer">
                         + Kunci ke Total
                     </button>
                 </div>
 
                 <div>
-                    <button type="button" onclick="sendBarangStrukToWa()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs py-2.5 px-3 rounded-xl transition">
+                    <button type="button" onclick="sendBarangStrukToWa()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs py-2.5 px-3 rounded-xl transition cursor-pointer">
                         Struk Barang ke WA
                     </button>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <button type="button" onclick="openAddItemModal()" class="w-full py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-500 active:scale-[0.99] text-emerald-950 font-extrabold text-xs sm:text-sm shadow-sm border border-amber-500/40 transition">
+                <button type="button" onclick="openAddItemModal()" class="w-full py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-500 active:scale-[0.99] text-emerald-950 font-extrabold text-xs sm:text-sm shadow-sm border border-amber-500/40 transition cursor-pointer">
                     + Tambah Produk Baru (Manual)
                 </button>
-                <button type="button" onclick="openScanAgenModal()" class="w-full py-3 px-4 rounded-2xl bg-sky-700 hover:bg-sky-800 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-sm border border-sky-800 transition">
+                <button type="button" onclick="openScanAgenModal()" class="w-full py-3 px-4 rounded-2xl bg-sky-700 hover:bg-sky-800 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-sm border border-sky-800 transition cursor-pointer">
                     Foto / Salin Struk Agen
                 </button>
             </div>
@@ -251,7 +251,7 @@
                 <div class="flex items-center gap-2">
                     <input type="text" id="search-input" oninput="renderItemsList()" placeholder="Cari beras, rokok, promag, bodrex..."
                         class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:bg-white focus:border-emerald-600">
-                    <button type="button" id="filter-filled-btn" onclick="toggleFilterFilled()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 font-bold text-xs shrink-0">
+                    <button type="button" id="filter-filled-btn" onclick="toggleFilterFilled()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 font-bold text-xs shrink-0 cursor-pointer">
                         Hanya Yg Diisi
                     </button>
                 </div>
@@ -261,7 +261,7 @@
 
             <div class="flex items-center justify-between px-1 text-xs text-slate-500">
                 <span id="items-summary-count">0 produk</span>
-                <button type="button" onclick="zeroCurrentRack()" class="text-rose-600 hover:text-rose-700 font-bold">
+                <button type="button" onclick="zeroCurrentRack()" class="text-rose-600 hover:text-rose-700 font-bold cursor-pointer">
                     Nol-kan Qty Rak Layar
                 </button>
             </div>
@@ -298,22 +298,22 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <button type="button" onclick="lockActiveRack()" class="bg-sky-700 hover:bg-sky-800 active:scale-[0.99] text-white font-bold text-xs py-2.5 px-3 rounded-xl transition">
+                    <button type="button" onclick="lockActiveRack()" class="bg-sky-700 hover:bg-sky-800 active:scale-[0.99] text-white font-bold text-xs py-2.5 px-3 rounded-xl transition cursor-pointer">
                         + Kunci Rak Aktif (Qty Jadi 0)
                     </button>
-                    <button type="button" onclick="openMergeFriendModal()" class="bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-emerald-950 font-extrabold text-xs py-2.5 px-3 rounded-xl transition">
+                    <button type="button" onclick="openMergeFriendModal()" class="bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-emerald-950 font-extrabold text-xs py-2.5 px-3 rounded-xl transition cursor-pointer">
                         + Gabung Struk Teman
                     </button>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="copyShareBatchCode()" class="flex-1 bg-white hover:bg-sky-100 text-sky-900 border border-sky-300 font-bold text-xs py-2.5 px-3 rounded-xl transition">
+                    <button type="button" onclick="copyShareBatchCode()" class="flex-1 bg-white hover:bg-sky-100 text-sky-900 border border-sky-300 font-bold text-xs py-2.5 px-3 rounded-xl transition cursor-pointer">
                         Kirim Kode Struk ke WA
                     </button>
-                    <button type="button" onclick="openPrintModal('gabungan')" class="flex-1 bg-amber-500 hover:bg-amber-600 text-emerald-950 font-extrabold text-xs py-2.5 px-3 rounded-xl transition">
+                    <button type="button" onclick="openPrintModal('gabungan')" class="flex-1 bg-amber-500 hover:bg-amber-600 text-emerald-950 font-extrabold text-xs py-2.5 px-3 rounded-xl transition cursor-pointer">
                         Print Gabungan (1 Struk)
                     </button>
-                    <button type="button" id="btn-clear-batches" onclick="clearAllBatches()" class="hidden bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold text-xs py-2.5 px-3 rounded-xl transition">
+                    <button type="button" id="btn-clear-batches" onclick="clearAllBatches()" class="hidden bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold text-xs py-2.5 px-3 rounded-xl transition cursor-pointer">
                         Hapus Semua
                     </button>
                 </div>
@@ -330,7 +330,7 @@
                         <h2 class="text-xs sm:text-sm font-extrabold text-slate-900">Menu Adu Modal &amp; Bagi Hasil</h2>
                         <p class="text-[11px] text-slate-500">Adu Modal Lama vs Total Aset Gabungan (Bagi 50:50)</p>
                     </div>
-                    <button type="button" onclick="openProfileModal()" class="text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-1.5 rounded-lg shrink-0">
+                    <button type="button" onclick="openProfileModal()" class="text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-1.5 rounded-lg shrink-0 cursor-pointer">
                         Profil &amp; Shift
                     </button>
                 </div>
@@ -349,7 +349,7 @@
                     <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5">
                         <div class="flex items-center justify-between gap-1 mb-1">
                             <label for="input-modal-baru" class="text-[11px] font-bold text-emerald-950">Modal Baru (Dari Cek Barang / Edit)</label>
-                            <button type="button" id="btn-reset-auto" onclick="setModalBaruAuto()" class="hidden text-[10px] font-extrabold bg-amber-300 hover:bg-amber-400 text-amber-950 px-2 py-0.5 rounded-md">
+                            <button type="button" id="btn-reset-auto" onclick="setModalBaruAuto()" class="hidden text-[10px] font-extrabold bg-amber-300 hover:bg-amber-400 text-amber-950 px-2 py-0.5 rounded-md cursor-pointer">
                                 Kembali Auto
                             </button>
                         </div>
@@ -368,7 +368,7 @@
                         <div class="relative">
                             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-extrabold text-amber-700">Rp</span>
                             <input type="text" inputmode="numeric" id="input-uang-simpan" oninput="onUangSimpanInput(this)" placeholder="0"
-                                class="w-full bg-white border border-amber-300 rounded-xl pl-9 pr-3 py-2 text-sm font-extrabold text-amber-950 focus:outline-none focus:border-amber-600">
+                                class="w-full bg-white border border-amber-300 rounded-xl pl-9 pr-3 py-2 text-sm font-extrabold text-amber-950 focus:outline-none focus:border-emerald-600">
                         </div>
                         <span class="block text-[10px] text-amber-800 mt-1">Uang hasil jualan yg disimpan (tidak dibelanjakan barang)</span>
                     </div>
@@ -433,10 +433,10 @@
                     </div>
 
                     <div class="pt-2 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <button type="button" onclick="openPrintModal('adu')" class="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs transition">
+                        <button type="button" onclick="openPrintModal('adu')" class="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs transition cursor-pointer">
                             Print Struk Adu Modal Saja
                         </button>
-                        <button type="button" onclick="promoteModalBaruToModalLama()" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
+                        <button type="button" onclick="promoteModalBaruToModalLama()" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer">
                             Simpan Jadi Patokan Modal Lama
                         </button>
                     </div>
@@ -449,13 +449,13 @@
     <!-- BAR TOMBOL BAWAH -->
     <div class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200">
         <div class="max-w-2xl mx-auto px-3 sm:px-4 py-2.5 flex items-center gap-2">
-            <button type="button" onclick="copyWaReport()" class="flex-1 py-3 px-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs transition">
+            <button type="button" onclick="copyWaReport()" class="flex-1 py-3 px-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs transition cursor-pointer">
                 Salin WA
             </button>
-            <button type="button" onclick="openPrintModal('barang')" class="flex-1 py-3 px-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold text-xs transition">
+            <button type="button" onclick="openPrintModal('barang')" class="flex-1 py-3 px-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold text-xs transition cursor-pointer">
                 Struk Barang
             </button>
-            <button type="button" onclick="openPrintModal('adu')" class="flex-1 py-3 px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition">
+            <button type="button" onclick="openPrintModal('adu')" class="flex-1 py-3 px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition cursor-pointer">
                 Struk Adu Modal
             </button>
         </div>
@@ -469,7 +469,7 @@
                     <h3 class="font-extrabold text-sm sm:text-base">Mode Online Permanen &amp; Offline</h3>
                     <p id="sync-modal-status-label" class="text-[11px] text-amber-300 font-bold">Status: Mode Offline (Data Tersimpan Lokal)</p>
                 </div>
-                <button type="button" onclick="closeOnlineSyncModal()" class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-xs font-bold text-emerald-100">Tutup</button>
+                <button type="button" onclick="closeOnlineSyncModal()" class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-xs font-bold text-emerald-100 cursor-pointer">Tutup</button>
             </div>
 
             <div class="p-5 space-y-3.5">
@@ -489,20 +489,20 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <button type="button" onclick="saveAndActivateOnlineMode()" class="py-3 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs transition shadow-xs">
+                    <button type="button" onclick="saveAndActivateOnlineMode()" class="py-3 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs transition shadow-xs cursor-pointer">
                         Simpan Permanen &amp; Aktifkan Online
                     </button>
-                    <button type="button" id="btn-toggle-offline-only" onclick="toggleOfflineOnlyMode()" class="py-3 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold text-xs transition">
+                    <button type="button" id="btn-toggle-offline-only" onclick="toggleOfflineOnlyMode()" class="py-3 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold text-xs transition cursor-pointer">
                         Gunakan Mode Offline Saja
                     </button>
                 </div>
 
                 <div class="pt-2 border-t border-slate-200 space-y-2">
                     <span class="block text-xs font-extrabold text-slate-900">Sinkronisasi Katalog &amp; Bagikan ke HP Teman:</span>
-                    <button type="button" onclick="uploadAllLocalItemsToFirebase()" class="w-full py-2.5 px-3 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold text-xs transition">
+                    <button type="button" onclick="uploadAllLocalItemsToFirebase()" class="w-full py-2.5 px-3 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold text-xs transition cursor-pointer">
                         Upload Semua Produk HP Ini ke Online
                     </button>
-                    <button type="button" onclick="copyOnlineShareLinkToFriend()" class="w-full py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-emerald-950 font-extrabold text-xs transition">
+                    <button type="button" onclick="copyOnlineShareLinkToFriend()" class="w-full py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-emerald-950 font-extrabold text-xs transition cursor-pointer">
                         Salin Link Sync ke HP Teman
                     </button>
                 </div>
@@ -523,7 +523,7 @@
                         <p class="text-[11px] text-amber-300 font-bold">Created by Ahmad KH</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeProfileModal()" class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-xs font-bold text-emerald-100">Tutup</button>
+                <button type="button" onclick="closeProfileModal()" class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-xs font-bold text-emerald-100 cursor-pointer">Tutup</button>
             </div>
 
             <form onsubmit="handleProfileSubmit(event)" class="p-5 space-y-3.5">
@@ -549,7 +549,7 @@
                             <li><b>1. Bikin Struk:</b> Hitung stok barang per rak, harga modal satuan &amp; obat bijian, serta scan/salin nota agen otomatis.</li>
                             <li><b>2. Total Struk:</b> Kumpulkan &amp; gabungkan seluruh struk rak maupun struk dari HP rekan kerja menjadi satu laporan.</li>
                             <li><b>3. Adu Modal:</b> Hitung selisih Modal Lama vs Total Aset Gabungan (barang + laci/QRIS + uang simpanan) dan pembagian 50:50 orang pulang &amp; bos.</li>
-                            <li><b>Struk Thermal &amp; WA:</b> Cetak struk Bluetooth ESC/POS dan kirim laporan rapi ke WhatsApp.</li>
+                            <li><b>Struk Thermal &amp; WA:</b> Cetak struk Bluetooth ESC/POS, salin struk, kirim ke aplikasi printer lain, dan kirim laporan rapi ke WhatsApp.</li>
                         </ul>
                     </div>
                 </div>
@@ -589,8 +589,8 @@
                 </div>
 
                 <div class="flex gap-2 pt-1">
-                    <button type="button" onclick="closeProfileModal()" class="flex-1 py-3 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Batal</button>
-                    <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 font-extrabold text-xs text-white">Simpan Pengaturan</button>
+                    <button type="button" onclick="closeProfileModal()" class="flex-1 py-3 rounded-xl bg-slate-100 font-bold text-xs text-slate-700 cursor-pointer">Batal</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 font-extrabold text-xs text-white cursor-pointer">Simpan Pengaturan</button>
                 </div>
             </form>
         </div>
@@ -601,7 +601,7 @@
         <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
             <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
                 <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Tambah Produk Baru</h3>
-                <button type="button" onclick="closeAddItemModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600">Tutup</button>
+                <button type="button" onclick="closeAddItemModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600 cursor-pointer">Tutup</button>
             </div>
 
             <form onsubmit="handleAddItemSubmit(event)" class="p-5 space-y-3.5">
@@ -643,7 +643,7 @@
                 <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-extrabold text-amber-950">Bantu Hitung Modal Bijian (1 Strip / Pak)</span>
-                        <button type="button" onclick="toggleBijianHelper()" class="text-[11px] font-bold text-amber-800 underline">Buka / Tutup</button>
+                        <button type="button" onclick="toggleBijianHelper()" class="text-[11px] font-bold text-amber-800 underline cursor-pointer">Buka / Tutup</button>
                     </div>
                     <div id="bijian-helper-box" class="hidden space-y-2 pt-1">
                         <div class="grid grid-cols-2 gap-2">
@@ -676,8 +676,8 @@
                 </div>
 
                 <div class="flex gap-2 pt-2">
-                    <button type="button" onclick="closeAddItemModal()" class="flex-1 py-3 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Batal</button>
-                    <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 font-extrabold text-xs text-white">Simpan Produk</button>
+                    <button type="button" onclick="closeAddItemModal()" class="flex-1 py-3 rounded-xl bg-slate-100 font-bold text-xs text-slate-700 cursor-pointer">Batal</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 font-extrabold text-xs text-white cursor-pointer">Simpan Produk</button>
                 </div>
             </form>
         </div>
@@ -689,9 +689,9 @@
             <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
                 <div>
                     <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Print Struk Bluetooth (ESC/POS)</h3>
-                    <p id="bt-status-text" class="text-[11px] text-slate-500">Siap menghubungkan ke printer thermal BT</p>
+                    <p id="bt-status-text" class="text-[11px] text-slate-500">Siap menghubungkan ke printer thermal BT / salin / share ke apk lain</p>
                 </div>
-                <button type="button" onclick="closePrintModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600">Tutup</button>
+                <button type="button" onclick="closePrintModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600 cursor-pointer">Tutup</button>
             </div>
 
             <div class="p-5 space-y-3.5">
@@ -740,22 +740,31 @@
                 </div>
 
                 <div class="space-y-2">
-                    <button type="button" onclick="printViaBluetooth()" class="w-full py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm transition">
+                    <button type="button" onclick="printViaBluetooth()" class="w-full py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm transition cursor-pointer">
                         Print via Bluetooth (ESC/POS)
                     </button>
 
                     <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="testBluetoothPrinter()" class="py-2.5 px-3 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 font-extrabold text-xs transition">
+                        <button type="button" onclick="copyCurrentReceiptText()" class="py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-emerald-950 border border-amber-500/40 font-extrabold text-xs transition cursor-pointer">
+                            Salin Struk
+                        </button>
+                        <button type="button" onclick="shareReceiptToPrinterApp()" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs transition cursor-pointer">
+                            Kirim ke Apk Lain (Printer)
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="testBluetoothPrinter()" class="py-2.5 px-3 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 font-extrabold text-xs transition cursor-pointer">
                             Tes Cetak Printer BT
                         </button>
-                        <button type="button" onclick="resetSavedBtPrinter()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold text-xs transition">
+                        <button type="button" onclick="resetSavedBtPrinter()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold text-xs transition cursor-pointer">
                             Ganti / Reset Printer
                         </button>
                     </div>
-                    <button type="button" onclick="sendCurrentReceiptToWa()" class="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs transition">
+                    <button type="button" onclick="sendCurrentReceiptToWa()" class="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs transition cursor-pointer">
                         Kirim Struk Ini ke WhatsApp
                     </button>
-                    <button type="button" onclick="printViaBrowser()" class="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold text-xs transition">
+                    <button type="button" onclick="printViaBrowser()" class="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold text-xs transition cursor-pointer">
                         Print Biasa / Simpan PDF
                     </button>
                 </div>
@@ -768,7 +777,7 @@
         <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
             <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
                 <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Backup &amp; Bagi Data Harga ke HP Lain</h3>
-                <button type="button" onclick="closeBackupModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600">Tutup</button>
+                <button type="button" onclick="closeBackupModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600 cursor-pointer">Tutup</button>
             </div>
             <div class="p-5 space-y-3.5">
                 <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 space-y-2.5">
@@ -777,10 +786,10 @@
                         <p class="text-[11px] text-sky-800 leading-snug">Kirim seluruh daftar produk &amp; harga modal terbaru ke HP rekan agar harga sama semua.</p>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="shareCatalogCodeToWa()" class="py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs">
+                        <button type="button" onclick="shareCatalogCodeToWa()" class="py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs cursor-pointer">
                             Kirim Harga ke WA
                         </button>
-                        <button type="button" onclick="copyCatalogCode()" class="py-2.5 px-3 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold text-xs">
+                        <button type="button" onclick="copyCatalogCode()" class="py-2.5 px-3 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold text-xs cursor-pointer">
                             Salin Kode Harga
                         </button>
                     </div>
@@ -788,7 +797,7 @@
                         <label class="block text-[10px] font-bold text-sky-900">Terima Data Harga dari HP Lain (Tempel Kode di Sini):</label>
                         <textarea id="import-catalog-code-input" rows="2" placeholder="Tempel pesan/kode HARGA_WM|... dari WA rekan di sini..."
                             class="w-full bg-white border border-sky-300 rounded-xl p-2 text-xs font-mono focus:outline-none focus:border-sky-600"></textarea>
-                        <button type="button" onclick="importCatalogCode()" class="w-full py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-emerald-950 font-extrabold text-xs">
+                        <button type="button" onclick="importCatalogCode()" class="w-full py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-emerald-950 font-extrabold text-xs cursor-pointer">
                             Muat Data Harga dari Kode
                         </button>
                     </div>
@@ -798,7 +807,7 @@
                     <p class="text-xs font-extrabold text-slate-900">Backup File Lengkap (JSON)</p>
                     <p class="text-[11px] text-slate-600">Simpan atau kirim file cadangan seluruh data aplikasi ke HP lain.</p>
                     <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="exportJsonFile()" class="py-2.5 px-3 rounded-xl bg-slate-900 text-white font-bold text-xs">Export File JSON</button>
+                        <button type="button" onclick="exportJsonFile()" class="py-2.5 px-3 rounded-xl bg-slate-900 text-white font-bold text-xs cursor-pointer">Export File JSON</button>
                         <label class="py-2.5 px-3 rounded-xl bg-white border border-slate-300 text-slate-800 font-bold text-xs text-center cursor-pointer">
                             Import File JSON
                             <input type="file" accept=".json" onchange="importJsonFile(event)" class="hidden">
@@ -809,7 +818,7 @@
                 <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2">
                     <p class="text-xs font-extrabold text-emerald-950">Muat Ulang 60+ Produk Bawaan Warung Madura</p>
                     <p class="text-[11px] text-emerald-800">Berisi sembako, rokok, minuman, kebutuhan harian, dan obat bijian per butir/tablet/sachet.</p>
-                    <button type="button" onclick="loadDefault60Items()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs">
+                    <button type="button" onclick="loadDefault60Items()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs cursor-pointer">
                         Muat 60+ Produk Bawaan
                     </button>
                 </div>
@@ -820,12 +829,12 @@
                         <li><b>Android (Chrome):</b> Klik menu titik tiga (<code class="font-bold">⋮</code>) di pojok kanan atas &rarr; pilih <b>Tambahkan ke Layar Utama / Install App</b>.</li>
                         <li><b>iPhone / iPad (Safari):</b> Klik tombol <b>Share</b> (<code class="font-bold">□↑</code>) di bawah &rarr; pilih <b>Add to Home Screen</b>.</li>
                     </ul>
-                    <button type="button" onclick="triggerPwaInstall()" class="w-full py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-emerald-950 font-extrabold text-xs">
+                    <button type="button" onclick="triggerPwaInstall()" class="w-full py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-emerald-950 font-extrabold text-xs cursor-pointer">
                         Pasang Aplikasi ke Layar Utama Sekarang
                     </button>
                 </div>
 
-                <button type="button" onclick="resetAllShift()" class="w-full py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs">
+                <button type="button" onclick="resetAllShift()" class="w-full py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer">
                     Reset Semua Hitungan Shift ke 0
                 </button>
             </div>
@@ -840,7 +849,7 @@
                     <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Gabung Struk dari HP Teman</h3>
                     <p class="text-[11px] text-slate-500">Kumpulkan total struk dari 2 - 4 orang ke 1 HP ini</p>
                 </div>
-                <button type="button" onclick="closeMergeFriendModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600">Tutup</button>
+                <button type="button" onclick="closeMergeFriendModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600 cursor-pointer">Tutup</button>
             </div>
 
             <div class="p-5 space-y-4">
@@ -851,7 +860,7 @@
                     </p>
                     <textarea id="merge-paste-code" rows="3" placeholder="Tempel teks laporan / kode struk dari HP teman di sini..."
                         class="w-full bg-white border border-sky-300 rounded-xl p-2.5 text-xs font-mono focus:outline-none focus:border-sky-600"></textarea>
-                    <button type="button" onclick="importFriendCode()" class="w-full py-2.5 px-3 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold text-xs transition">
+                    <button type="button" onclick="importFriendCode()" class="w-full py-2.5 px-3 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold text-xs transition cursor-pointer">
                         Gabungkan Kode Struk Teman
                     </button>
                 </div>
@@ -872,7 +881,7 @@
                         </div>
                         <span id="merge-friend-preview" class="block text-[10px] font-bold text-emerald-800 mt-1">Nominal terbaca: Rp 0</span>
                     </div>
-                    <button type="submit" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-emerald-950 font-extrabold text-xs transition">
+                    <button type="submit" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-emerald-950 font-extrabold text-xs transition cursor-pointer">
                         + Tambahkan ke Total Modal Barang
                     </button>
                 </form>
@@ -885,7 +894,7 @@
         <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200">
             <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
                 <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Edit Nama &amp; Nominal Struk</h3>
-                <button type="button" onclick="closeEditBatchModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600">Tutup</button>
+                <button type="button" onclick="closeEditBatchModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600 cursor-pointer">Tutup</button>
             </div>
             <form onsubmit="handleEditBatchSubmit(event)" class="p-5 space-y-3">
                 <input type="hidden" id="edit-batch-id">
@@ -903,8 +912,8 @@
                     </div>
                 </div>
                 <div class="flex gap-2 pt-2">
-                    <button type="button" onclick="closeEditBatchModal()" class="flex-1 py-3 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Batal</button>
-                    <button type="submit" class="flex-1 py-3 rounded-xl bg-sky-700 hover:bg-sky-800 font-extrabold text-xs text-white">Simpan Perubahan</button>
+                    <button type="button" onclick="closeEditBatchModal()" class="flex-1 py-3 rounded-xl bg-slate-100 font-bold text-xs text-slate-700 cursor-pointer">Batal</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-sky-700 hover:bg-sky-800 font-extrabold text-xs text-white cursor-pointer">Simpan Perubahan</button>
                 </div>
             </form>
         </div>
@@ -915,7 +924,7 @@
         <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200">
             <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
                 <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Edit Data Produk</h3>
-                <button type="button" onclick="closeEditItemModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600">Tutup</button>
+                <button type="button" onclick="closeEditItemModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600 cursor-pointer">Tutup</button>
             </div>
             <form onsubmit="handleEditItemSubmit(event)" class="p-5 space-y-3">
                 <input type="hidden" id="edit-item-id">
@@ -958,8 +967,8 @@
                         class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-extrabold">
                 </div>
                 <div class="flex gap-2 pt-2">
-                    <button type="button" onclick="closeEditItemModal()" class="flex-1 py-3 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Batal</button>
-                    <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 font-extrabold text-xs text-white">Simpan Produk</button>
+                    <button type="button" onclick="closeEditItemModal()" class="flex-1 py-3 rounded-xl bg-slate-100 font-bold text-xs text-slate-700 cursor-pointer">Batal</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 font-extrabold text-xs text-white cursor-pointer">Simpan Produk</button>
                 </div>
             </form>
         </div>
@@ -973,12 +982,12 @@
                     <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Import Produk dari Struk Agen</h3>
                     <p class="text-[11px] text-slate-500">Foto nota/struk agen atau tempel teks struk WA agen</p>
                 </div>
-                <button type="button" onclick="closeScanAgenModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600">Tutup</button>
+                <button type="button" onclick="closeScanAgenModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600 cursor-pointer">Tutup</button>
             </div>
 
             <div class="p-5 space-y-3.5">
                 <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 space-y-2.5">
-                    <span class="text-xs font-extrabold text-sky-950 block">Cara 1: Foto Langsung / Pilih Gambar Struk Agen</span>
+                    <span class="text-xs font-extrabold text-sky-950 block">1. Foto Struk Agen</span>
                     <p class="text-[11px] text-sky-800 leading-snug">
                         Pastikan foto struk agen terang, lurus, dan tulisan harga/qty terbaca jelas.
                     </p>
@@ -1005,20 +1014,26 @@
 
                 <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-extrabold text-slate-900">Cara 2: Teks Struk Agen (Tempel / Hasil Scan)</span>
-                        <button type="button" onclick="fillSampleAgenText()" class="text-[10px] font-bold text-sky-700 underline">Contoh Format</button>
+                        <span class="text-xs font-extrabold text-slate-900">2. Hasil Teks OCR (Otomatis dari Foto)</span>
+                        <button type="button" onclick="fillSampleAgenText()" class="text-[10px] font-bold text-sky-700 underline cursor-pointer">Contoh Format</button>
                     </div>
-                    <textarea id="agen-raw-text" rows="4" placeholder="Tempel salinan struk dari WA agen di sini, atau otomatis terisi setelah foto struk di-scan...&#10;Contoh:&#10;SAMPOERNA MILD 12&#10;1 SLOF 260,500&#10;TANDA TAMBAH GUAVA&#10;1 PAK 245,000"
+                    <p class="text-[10px] text-slate-500">Setelah foto selesai dibaca, teks nota muncul di sini dan daftar produk langsung tersusun di bawahnya. Lu bisa koreksi teks kalau ada angka atau nama yang keliru.</p>
+                    <textarea id="agen-raw-text" rows="5" placeholder="Hasil tulisan dari foto akan muncul otomatis di sini. Bisa juga tempel teks nota dari WhatsApp..."
+                        onchange="parseAgenTextToPreview()"
                         class="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs font-mono focus:outline-none focus:border-sky-600"></textarea>
-                    <button type="button" onclick="parseAgenTextToPreview()" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition">
-                        Baca &amp; Deteksi Daftar Produk
+                    <button type="button" onclick="parseAgenTextToPreview()" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition cursor-pointer">
+                        Perbarui Daftar Produk dari Teks
                     </button>
                 </div>
 
                 <div id="agen-preview-section" class="hidden space-y-2.5">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+                        <span class="block text-xs font-extrabold text-emerald-950">3. Daftar Produk Hasil Foto</span>
+                        <span class="block text-[10px] text-emerald-800 mt-0.5">Semua produk ditampilkan berurutan ke bawah. Periksa nama, jumlah, satuan, dan modal sebelum dimasukkan.</span>
+                    </div>
                     <div class="flex items-center justify-between">
                         <span id="agen-detected-count" class="text-xs font-extrabold text-emerald-900">0 produk terdeteksi</span>
-                        <button type="button" onclick="addEmptyAgenRow()" class="text-[11px] font-bold text-sky-700 hover:underline">+ Tambah Baris</button>
+                        <button type="button" onclick="addEmptyAgenRow()" class="text-[11px] font-bold text-sky-700 hover:underline cursor-pointer">+ Tambah Baris</button>
                     </div>
 
                     <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 space-y-1.5">
@@ -1037,8 +1052,8 @@
 
                     <div id="agen-parsed-list" class="space-y-2.5"></div>
 
-                    <button type="button" onclick="commitAgenItemsToApp()" class="w-full py-3.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs sm:text-sm transition shadow-sm">
-                        Masukkan Semua Produk ke Aplikasi
+                    <button type="button" onclick="commitAgenItemsToApp()" class="w-full py-3.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs sm:text-sm transition shadow-sm cursor-pointer">
+                        4. Tambahkan Semua Produk ke Aplikasi
                     </button>
                 </div>
             </div>
@@ -1057,9 +1072,6 @@
         const FIREBASE_OFFLINE_ONLY_KEY = 'aplusan_wm_firebase_offline_only_v1';
         const FIREBASE_PENDING_QUEUE_KEY = 'aplusan_wm_firebase_pending_queue_v1';
 
-        // =========================================================================
-        // HELPER KODE UNIK TERSEMBUNYI & ANTI-DUPLIKAT (UPSERT NAMA + HARGA)
-        // =========================================================================
         function normalisasiNamaProduk(nama) {
             return String(nama || '')
                 .trim()
@@ -1113,7 +1125,6 @@
         }
 
         const INITIAL_ITEMS = [
-            // Sembako (13 item)
             { id: 'wm-01', name: 'Beras Premium (per Kg)', category: 'Sembako', unit: 'kg', costPrice: 13500, qty: 0 },
             { id: 'wm-02', name: 'Beras Medium 5 Kg', category: 'Sembako', unit: 'karung', costPrice: 64000, qty: 0 },
             { id: 'wm-03', name: 'Gula Pasir Curah/Kemasan (1 Kg)', category: 'Sembako', unit: 'kg', costPrice: 16500, qty: 0 },
@@ -1127,8 +1138,6 @@
             { id: 'wm-11', name: 'Kecap Manis Bango 210ml', category: 'Sembako', unit: 'pcs', costPrice: 10500, qty: 0 },
             { id: 'wm-12', name: 'Garam Dapur Halus 250g', category: 'Sembako', unit: 'pcs', costPrice: 2500, qty: 0 },
             { id: 'wm-13', name: 'Gas LPG 3 Kg (Isi)', category: 'Sembako', unit: 'pcs', costPrice: 18500, qty: 0 },
-
-            // Rokok (12 item)
             { id: 'wm-14', name: 'Gudang Garam Surya 16', category: 'Rokok', unit: 'bungkus', costPrice: 33500, qty: 0 },
             { id: 'wm-15', name: 'Gudang Garam Surya 12', category: 'Rokok', unit: 'bungkus', costPrice: 25000, qty: 0 },
             { id: 'wm-16', name: 'Djarum Super 12', category: 'Rokok', unit: 'bungkus', costPrice: 24500, qty: 0 },
@@ -1141,8 +1150,6 @@
             { id: 'wm-23', name: 'Esse Change Juicy 20', category: 'Rokok', unit: 'bungkus', costPrice: 38000, qty: 0 },
             { id: 'wm-24', name: 'Camel Ungu / Option 20', category: 'Rokok', unit: 'bungkus', costPrice: 30500, qty: 0 },
             { id: 'wm-25', name: 'Rokok Ketengan (Batangan)', category: 'Rokok', unit: 'pcs', costPrice: 2000, qty: 0 },
-
-            // Obat Bijian (13 item)
             { id: 'wm-26', name: 'Bodrex Tablet (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 450, qty: 0 },
             { id: 'wm-27', name: 'Paramex Tablet (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 650, qty: 0 },
             { id: 'wm-28', name: 'Oskadon Tablet (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 550, qty: 0 },
@@ -1156,8 +1163,6 @@
             { id: 'wm-36', name: 'Neozep Forte (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 800, qty: 0 },
             { id: 'wm-37', name: 'Tolak Angin Cair (Sachet)', category: 'Obat Bijian', unit: 'sachet', costPrice: 3600, qty: 0 },
             { id: 'wm-38', name: 'Antangin JRG Cair (Sachet)', category: 'Obat Bijian', unit: 'sachet', costPrice: 3200, qty: 0 },
-
-            // Minuman & Kopi (12 item)
             { id: 'wm-39', name: 'Air Mineral Galon Isi Ulang', category: 'Minuman', unit: 'pcs', costPrice: 5000, qty: 0 },
             { id: 'wm-40', name: 'Aqua Galon Asli (Isi)', category: 'Minuman', unit: 'pcs', costPrice: 19500, qty: 0 },
             { id: 'wm-41', name: 'Le Minerale 600ml', category: 'Minuman', unit: 'botol', costPrice: 2800, qty: 0 },
@@ -1170,8 +1175,6 @@
             { id: 'wm-48', name: 'Kopi Good Day Mocacinno (Sachet)', category: 'Minuman', unit: 'sachet', costPrice: 1400, qty: 0 },
             { id: 'wm-49', name: 'Susu Kental Manis Frisian Flag (Sachet)', category: 'Minuman', unit: 'sachet', costPrice: 1650, qty: 0 },
             { id: 'wm-50', name: 'Energen Coklat / Vanila (Sachet)', category: 'Minuman', unit: 'sachet', costPrice: 1850, qty: 0 },
-
-            // Kebutuhan Harian (10 item)
             { id: 'wm-51', name: 'Sabun Mandi Lifebuoy Batang', category: 'Kebutuhan Harian', unit: 'pcs', costPrice: 3800, qty: 0 },
             { id: 'wm-52', name: 'Shampo Sunsilk / Clear (Sachet)', category: 'Kebutuhan Harian', unit: 'sachet', costPrice: 900, qty: 0 },
             { id: 'wm-53', name: 'Pasta Gigi Pepsodent 75g', category: 'Kebutuhan Harian', unit: 'pcs', costPrice: 4800, qty: 0 },
@@ -1212,19 +1215,15 @@
         let onlyFilledFilter = false;
         let currentMainTab = 'items';
         let toastTimer = null;
-        let btDevice = null;
-        let btCharacteristic = null;
         let deferredPwaPrompt = null;
         let agenDetectedRows = [];
 
-        // State Sinkronisasi Firebase Realtime Database (Permanen + Offline Fallback)
         let firebaseDbUrl = '';
         let isOfflineOnlyMode = false;
         let isFirebaseStreamConnected = false;
         let firebaseEventSource = null;
         let pendingSyncQueue = {};
 
-        // Format Angka Rupiah & Titik Ribuan
         function formatDots(num) {
             const val = Math.round(Number(num) || 0);
             const sign = val < 0 ? '-' : '';
@@ -1301,14 +1300,20 @@
         function shareToWhatsApp(text, fallbackToast) {
             const encoded = encodeURIComponent(text);
             const waUrl = `https://wa.me/?text=${encoded}`;
-            const win = window.open(waUrl, '_blank');
-            if (!win) {
+            try {
+                const link = document.createElement('a');
+                link.href = waUrl;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (e) {
                 window.location.href = waUrl;
             }
             if (fallbackToast) showToast(fallbackToast);
         }
 
-        // Load & Save State LocalStorage (otomatis rapi & bebas duplikat)
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
@@ -1353,7 +1358,6 @@
             }
         }
 
-        // Perhitungan Nilai Utama
         function getActiveRackTotal() {
             return appState.items.reduce((sum, item) => {
                 const qty = Number(item.qty) || 0;
@@ -1381,7 +1385,6 @@
             return getEffectiveModalBaru() + (Number(appState.laciQrisTotal) || 0) + (Number(appState.uangDisimpan) || 0);
         }
 
-        // Header Profil Terkunci Created by Ahmad KH
         function renderHeaderProfile() {
             appState.warungName = LOCKED_APP_TITLE;
             appState.ownerName = LOCKED_APP_CREATOR;
@@ -1402,7 +1405,6 @@
             document.title = `${LOCKED_APP_TITLE} - ${LOCKED_APP_CREATOR}`;
         }
 
-        // Navigasi Tab Utama
         function switchMainTab(tab) {
             currentMainTab = tab;
             const panels = {
@@ -1420,10 +1422,10 @@
                 if (!panels[key] || !btns[key]) return;
                 if (key === tab) {
                     panels[key].classList.remove('hidden');
-                    btns[key].className = 'py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white text-emerald-900 shadow-sm transition';
+                    btns[key].className = 'py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white text-emerald-900 shadow-sm transition cursor-pointer';
                 } else {
                     panels[key].classList.add('hidden');
-                    btns[key].className = 'py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition';
+                    btns[key].className = 'py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition cursor-pointer';
                 }
             });
 
@@ -1431,7 +1433,6 @@
             if (tab === 'adu') updateSummaryUI();
         }
 
-        // Kategori & Daftar Produk
         function renderCategoryBar() {
             const bar = document.getElementById('category-bar');
             if (!bar) return;
@@ -1440,7 +1441,7 @@
                 const cls = isActive
                     ? 'bg-emerald-800 text-white border-emerald-800'
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
-                return `<button type="button" onclick="selectCategory('${cat}')" class="px-3 py-1.5 rounded-xl border text-xs font-bold shrink-0 transition ${cls}">${cat}</button>`;
+                return `<button type="button" onclick="selectCategory('${cat}')" class="px-3 py-1.5 rounded-xl border text-xs font-bold shrink-0 transition cursor-pointer ${cls}">${cat}</button>`;
             }).join('');
         }
 
@@ -1455,15 +1456,77 @@
             const btn = document.getElementById('filter-filled-btn');
             if (btn) {
                 btn.className = onlyFilledFilter
-                    ? 'px-3 py-2 rounded-xl border border-emerald-700 bg-emerald-700 text-white font-bold text-xs shrink-0'
-                    : 'px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 font-bold text-xs shrink-0';
+                    ? 'px-3 py-2 rounded-xl border border-emerald-700 bg-emerald-700 text-white font-bold text-xs shrink-0 cursor-pointer'
+                    : 'px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 font-bold text-xs shrink-0 cursor-pointer';
             }
             renderItemsList();
         }
 
+        function resetAllItemFilters() {
+            activeCategory = 'Semua';
+            onlyFilledFilter = false;
+            const searchEl = document.getElementById('search-input');
+            if (searchEl) searchEl.value = '';
+            const btn = document.getElementById('filter-filled-btn');
+            if (btn) {
+                btn.className = 'px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 font-bold text-xs shrink-0 cursor-pointer';
+            }
+            renderCategoryBar();
+            renderItemsList();
+        }
+
+        function findItemCardElement(itemId) {
+            const cards = document.querySelectorAll('[data-item-card]');
+            for (let i = 0; i < cards.length; i++) {
+                if (cards[i].getAttribute('data-item-card') === String(itemId)) {
+                    return cards[i];
+                }
+            }
+            return null;
+        }
+
+        function updateItemsSummaryHeader(filteredCount) {
+            const summaryCountEl = document.getElementById('items-summary-count');
+            const filledTotalCount = appState.items.filter(i => (Number(i.qty) || 0) > 0).length;
+            if (summaryCountEl) {
+                summaryCountEl.textContent = `${filteredCount} tampil (${filledTotalCount} produk diisi)`;
+            }
+        }
+
+        function updateSingleItemCardUI(item, skipInputSync) {
+            const cardEl = findItemCardElement(item.id);
+            if (!cardEl) return;
+
+            const qty = Number(item.qty) || 0;
+            const cost = Number(item.costPrice) || 0;
+            const sub = Math.round(qty * cost);
+            const isFilled = qty > 0;
+
+            cardEl.className = `rounded-2xl border ${isFilled ? 'border-emerald-400 bg-emerald-50/40' : 'border-slate-200 bg-white'} p-3 shadow-xs transition`;
+
+            const qtyInput = cardEl.querySelector('[data-role="qty-input"]');
+            if (qtyInput && !skipInputSync && document.activeElement !== qtyInput) {
+                qtyInput.value = String(qty);
+            }
+
+            const subEl = cardEl.querySelector('[data-role="subtotal-value"]');
+            if (subEl) {
+                subEl.textContent = formatRupiah(sub);
+                subEl.className = `text-xs sm:text-sm font-extrabold ${isFilled ? 'text-emerald-800' : 'text-slate-400'}`;
+            }
+
+            const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+            const filteredCount = appState.items.filter(i => {
+                const matchCat = activeCategory === 'Semua' || i.category === activeCategory;
+                const matchQuery = !query || i.name.toLowerCase().includes(query) || i.category.toLowerCase().includes(query);
+                const matchFilled = !onlyFilledFilter || (Number(i.qty) || 0) > 0;
+                return matchCat && matchQuery && matchFilled;
+            }).length;
+            updateItemsSummaryHeader(filteredCount);
+        }
+
         function renderItemsList() {
             const container = document.getElementById('items-list');
-            const summaryCountEl = document.getElementById('items-summary-count');
             const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
             if (!container) return;
 
@@ -1474,18 +1537,19 @@
                 return matchCat && matchQuery && matchFilled;
             });
 
-            const filledTotalCount = appState.items.filter(i => (Number(i.qty) || 0) > 0).length;
-            if (summaryCountEl) {
-                summaryCountEl.textContent = `${filtered.length} tampil (${filledTotalCount} produk diisi)`;
-            }
+            updateItemsSummaryHeader(filtered.length);
 
             if (filtered.length === 0) {
+                const hasFilter = activeCategory !== 'Semua' || Boolean(query) || onlyFilledFilter;
                 container.innerHTML = `
-                    <div class="bg-white border border-slate-200 rounded-2xl p-6 text-center space-y-2">
-                        <p class="text-xs font-bold text-slate-600">Tidak ada produk yang cocok.</p>
-                        <button type="button" onclick="openAddItemModal()" class="px-3.5 py-2 rounded-xl bg-amber-400 text-emerald-950 font-extrabold text-xs">
-                            + Tambah Produk Baru
-                        </button>
+                    <div class="bg-white border border-slate-200 rounded-2xl p-6 text-center space-y-2.5">
+                        <p class="text-xs font-bold text-slate-600">Tidak ada produk yang cocok${hasFilter ? ' dengan filter aktif saat ini' : ''}.</p>
+                        <div class="flex items-center justify-center gap-2 flex-wrap">
+                            ${hasFilter ? `<button type="button" onclick="resetAllItemFilters()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs cursor-pointer">Reset Filter</button>` : ''}
+                            <button type="button" onclick="openAddItemModal()" class="px-3.5 py-2 rounded-xl bg-amber-400 text-emerald-950 font-extrabold text-xs cursor-pointer">
+                                + Tambah Produk Baru
+                            </button>
+                        </div>
                     </div>
                 `;
                 return;
@@ -1497,9 +1561,10 @@
                 const sub = Math.round(qty * cost);
                 const isFilled = qty > 0;
                 const cardBorder = isFilled ? 'border-emerald-400 bg-emerald-50/40' : 'border-slate-200 bg-white';
+                const safeId = escapeHtml(item.id);
 
                 return `
-                    <div class="rounded-2xl border ${cardBorder} p-3 shadow-xs transition">
+                    <div data-item-card="${safeId}" class="rounded-2xl border ${cardBorder} p-3 shadow-xs transition">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -1510,10 +1575,10 @@
                                 <p class="text-[11px] font-bold text-emerald-700 mt-0.5">Modal: ${formatRupiah(cost)} / ${escapeHtml(item.unit)}</p>
                             </div>
                             <div class="flex items-center gap-1 shrink-0">
-                                <button type="button" onclick="openEditItemModal('${item.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold">
+                                <button type="button" data-action="edit-item" data-id="${safeId}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold cursor-pointer">
                                     Edit
                                 </button>
-                                <button type="button" onclick="deleteItem('${item.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold">
+                                <button type="button" data-action="delete-item" data-id="${safeId}" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold cursor-pointer">
                                     Hapus
                                 </button>
                             </div>
@@ -1521,26 +1586,68 @@
 
                         <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
                             <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="changeItemQty('${item.id}', -1)" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-extrabold text-base flex items-center justify-center">
+                                <button type="button" data-action="qty-minus" data-id="${safeId}" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-extrabold text-base flex items-center justify-center cursor-pointer">
                                     -
                                 </button>
                                 <input type="number" step="any" min="0" value="${qty}"
-                                    onchange="setItemQty('${item.id}', this.value)"
-                                    onfocus="this.select()"
+                                    data-role="qty-input" data-action="qty-input" data-id="${safeId}"
                                     class="w-16 h-9 text-center bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-extrabold text-slate-900 focus:outline-none focus:border-emerald-600">
-                                <button type="button" onclick="changeItemQty('${item.id}', 1)" class="w-9 h-9 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white font-extrabold text-base flex items-center justify-center">
+                                <button type="button" data-action="qty-plus" data-id="${safeId}" class="w-9 h-9 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white font-extrabold text-base flex items-center justify-center cursor-pointer">
                                     +
                                 </button>
                             </div>
 
                             <div class="text-right">
                                 <span class="block text-[10px] text-slate-400">Subtotal</span>
-                                <strong class="text-xs sm:text-sm font-extrabold ${isFilled ? 'text-emerald-800' : 'text-slate-400'}">${formatRupiah(sub)}</strong>
+                                <strong data-role="subtotal-value" class="text-xs sm:text-sm font-extrabold ${isFilled ? 'text-emerald-800' : 'text-slate-400'}">${formatRupiah(sub)}</strong>
                             </div>
                         </div>
                     </div>
                 `;
             }).join('');
+        }
+
+        function initItemsListDelegation() {
+            const container = document.getElementById('items-list');
+            if (!container) return;
+
+            container.addEventListener('click', (e) => {
+                const target = e.target.closest('[data-action]');
+                if (!target) return;
+                const action = target.getAttribute('data-action');
+                const id = target.getAttribute('data-id');
+                if (!id) return;
+
+                if (action === 'qty-minus') {
+                    changeItemQty(id, -1);
+                } else if (action === 'qty-plus') {
+                    changeItemQty(id, 1);
+                } else if (action === 'edit-item') {
+                    openEditItemModal(id);
+                } else if (action === 'delete-item') {
+                    deleteItem(id);
+                }
+            });
+
+            container.addEventListener('focusin', (e) => {
+                if (e.target && e.target.matches('[data-role="qty-input"]')) {
+                    e.target.select();
+                }
+            });
+
+            container.addEventListener('input', (e) => {
+                if (e.target && e.target.matches('[data-role="qty-input"]')) {
+                    const id = e.target.getAttribute('data-id');
+                    if (id) setItemQty(id, e.target.value, true);
+                }
+            });
+
+            container.addEventListener('change', (e) => {
+                if (e.target && e.target.matches('[data-role="qty-input"]')) {
+                    const id = e.target.getAttribute('data-id');
+                    if (id) setItemQty(id, e.target.value, false);
+                }
+            });
         }
 
         function changeItemQty(id, delta) {
@@ -1549,17 +1656,17 @@
             const next = Math.max(0, Math.round(((Number(item.qty) || 0) + delta) * 100) / 100);
             item.qty = next;
             saveState();
-            renderItemsList();
+            updateSingleItemCardUI(item, false);
             updateSummaryUI();
         }
 
-        function setItemQty(id, rawVal) {
+        function setItemQty(id, rawVal, skipInputSync) {
             const item = appState.items.find(i => i.id === id);
             if (!item) return;
             const num = parseFloat(rawVal);
             item.qty = isNaN(num) || num < 0 ? 0 : Math.round(num * 100) / 100;
             saveState();
-            renderItemsList();
+            updateSingleItemCardUI(item, Boolean(skipInputSync));
             updateSummaryUI();
         }
 
@@ -1652,8 +1759,8 @@
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <strong class="text-xs font-extrabold text-sky-900 mr-1">${formatRupiah(b.amount)}</strong>
-                        <button type="button" onclick="openEditBatchModal('${b.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold">Edit</button>
-                        <button type="button" onclick="deleteBatch('${b.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold">Hapus</button>
+                        <button type="button" onclick="openEditBatchModal('${escapeHtml(b.id)}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold cursor-pointer">Edit</button>
+                        <button type="button" onclick="deleteBatch('${escapeHtml(b.id)}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold cursor-pointer">Hapus</button>
                     </div>
                 </div>
             `).join('');
@@ -1890,9 +1997,6 @@
             showToast(`Modal Baru (${formatRupiah(modalBaru)}) disimpan jadi patokan Modal Lama!`);
         }
 
-        // =========================================================================
-        // TAMBAH, EDIT, HAPUS PRODUK (UPSERT / TIMPA OTOMATIS TANPA DUPLIKAT)
-        // =========================================================================
         function openAddItemModal() {
             document.getElementById('add-name').value = '';
             document.getElementById('add-cost').value = '';
@@ -1956,6 +2060,11 @@
                 saveState();
                 syncCatalogItemToFirebase(existing);
                 closeAddItemModal();
+                activeCategory = 'Semua';
+                onlyFilledFilter = false;
+                const searchEl = document.getElementById('search-input');
+                if (searchEl) searchEl.value = '';
+                renderCategoryBar();
                 renderItemsList();
                 updateSummaryUI();
                 showToast(
@@ -1982,6 +2091,11 @@
             saveState();
             syncCatalogItemToFirebase(newItem);
             closeAddItemModal();
+            activeCategory = 'Semua';
+            onlyFilledFilter = false;
+            const searchEl = document.getElementById('search-input');
+            if (searchEl) searchEl.value = '';
+            renderCategoryBar();
             renderItemsList();
             updateSummaryUI();
             showToast(`Produk "${rawName}" ditambahkan!`);
@@ -2046,7 +2160,6 @@
             showToast(`"${item.name}" dihapus.`);
         }
 
-        // Edit Struk Terkunci
         function openEditBatchModal(id) {
             const batch = appState.batches.find(b => b.id === id);
             if (!batch) return;
@@ -2083,7 +2196,6 @@
             showToast('Struk diperbarui.');
         }
 
-        // Profil Modal
         function openProfileModal() {
             document.getElementById('prof-address').value = appState.warungAddress || '';
             document.getElementById('prof-phone').value = appState.warungPhone || '';
@@ -2113,7 +2225,6 @@
             showToast('Pengaturan shift & profil tersimpan.');
         }
 
-        // Gabung Struk Teman
         function openMergeFriendModal() {
             document.getElementById('merge-paste-code').value = '';
             document.getElementById('merge-friend-name').value = '';
@@ -2220,7 +2331,6 @@
             showToast(`Struk ${name} (${formatRupiah(amount)}) ditambahkan!`);
         }
 
-        // Laporan WhatsApp
         function sendBarangStrukToWa() {
             const activeTotal = getActiveRackTotal();
             const filledItems = appState.items.filter(i => (Number(i.qty) || 0) > 0);
@@ -2354,7 +2464,6 @@
             copyTextFallback(text, 'Laporan Adu Modal disalin! Siap ditempel ke WhatsApp.');
         }
 
-        // Format Teks Struk Thermal 32 / 48 Kolom
         function centerLine(text, width) {
             const str = String(text || '').slice(0, width);
             const pad = Math.max(0, Math.floor((width - str.length) / 2));
@@ -2521,14 +2630,35 @@
             const mode = document.getElementById('print-receipt-mode')?.value || 'barang';
             if (mode === 'barang' && getActiveRackTotal() > 0) {
                 const rackName = (document.getElementById('print-rack-name')?.value || appState.activeRackLabel || '').trim();
+                // Simpan snapshot hanya barang yang qty-nya terisi ke Menu 2.
+                // lockActiveRack hanya menolkan qty; katalog dan harga tetap aman.
                 lockActiveRack(rackName, true);
                 refreshReceiptPreview();
+                return true;
             }
+            return false;
+        }
+
+        function finishReceiptAndReturnToMenu1() {
+            finalizeReceiptLockIfNeeded();
+            closePrintModal();
+            switchMainTab('items');
+            renderItemsList();
+            updateSummaryUI();
+            showToast('Struk disimpan ke Menu 2. Kembali ke Menu 1 untuk input barang berikutnya.');
+        }
+
+        function copyCurrentReceiptText() {
+            const receiptText = buildThermalReceiptText();
+            const statusEl = document.getElementById('bt-status-text');
+            if (statusEl) statusEl.textContent = 'Struk disalin ke clipboard.';
+            copyTextFallback(receiptText, 'Struk disalin! Siap ditempel ke aplikasi printer atau catatan.');
+            finishReceiptAndReturnToMenu1();
         }
 
         async function shareReceiptToPrinterApp() {
             const receiptText = buildThermalReceiptText();
-            finalizeReceiptLockIfNeeded();
+            const statusEl = document.getElementById('bt-status-text');
 
             if (navigator.share) {
                 try {
@@ -2536,28 +2666,43 @@
                         title: 'Struk ' + LOCKED_APP_TITLE,
                         text: receiptText
                     });
-                    showToast('Struk dibagikan! Pilih Simple Bluetooth Printer.');
+                    if (statusEl) statusEl.textContent = 'Menu kirim ke aplikasi lain dibuka.';
+                    finishReceiptAndReturnToMenu1();
+                    showToast('Struk disimpan ke Menu 2. Pilih aplikasi printer pada menu berbagi.');
                     return;
                 } catch (err) {
                     if (err && err.name === 'AbortError') return;
                 }
             }
 
-            copyTextFallback(receiptText, 'Teks struk disalin! Tempel di aplikasi Simple Bluetooth Printer.');
+            if (statusEl) statusEl.textContent = 'Disalin otomatis untuk ditempel ke aplikasi printer.';
+            copyTextFallback(receiptText, 'Menu share tidak tersedia — struk disalin! Tempel ke aplikasi printer.');
+            finishReceiptAndReturnToMenu1();
         }
 
         function sendCurrentReceiptToWa() {
             const receiptText = buildThermalReceiptText();
-            finalizeReceiptLockIfNeeded();
             shareToWhatsApp(receiptText, 'Membuka WhatsApp untuk mengirim struk...');
+            finishReceiptAndReturnToMenu1();
         }
 
         function printViaBrowser() {
-            finalizeReceiptLockIfNeeded();
+            const modeBeforePrint = document.getElementById('print-receipt-mode')?.value || 'barang';
+            const onAfterPrint = () => {
+                window.removeEventListener('afterprint', onAfterPrint);
+                finishReceiptAndReturnToMenu1();
+            };
+            window.addEventListener('afterprint', onAfterPrint);
             window.print();
+            // Fallback untuk browser yang tidak memicu afterprint.
+            setTimeout(() => {
+                if (!document.getElementById('modal-print')?.classList.contains('hidden')) {
+                    window.removeEventListener('afterprint', onAfterPrint);
+                    finishReceiptAndReturnToMenu1();
+                }
+            }, 1000);
         }
 
-        // Bluetooth ESC/POS Printer
         function getSavedBtMac() {
             return localStorage.getItem('aplusan_wm_bt_mac') || '';
         }
@@ -2601,8 +2746,8 @@
             const statusEl = document.getElementById('bt-status-text');
 
             if (!window.AndroidBtPrinter || typeof window.AndroidBtPrinter.printText !== 'function') {
-                if (statusEl) statusEl.textContent = 'Modul Bluetooth native APK belum aktif.';
-                showToast('Modul Bluetooth native APK belum terpasang di APK ini.');
+                if (statusEl) statusEl.textContent = 'BT langsung khusus APK Android — di iOS pakai Salin Struk / Kirim ke Apk Lain.';
+                showToast('BT langsung khusus APK Android. Di iOS gunakan "Salin Struk" atau "Kirim ke Apk Lain".');
                 return;
             }
 
@@ -2612,8 +2757,8 @@
             const res = window.AndroidBtPrinter.printText(mac, text);
             if (res === 'OK') {
                 if (statusEl) statusEl.textContent = 'Berhasil dicetak via Bluetooth Android!';
-                finalizeReceiptLockIfNeeded();
-                showToast('Struk berhasil dicetak!');
+                finishReceiptAndReturnToMenu1();
+                showToast('Struk berhasil dicetak dan disimpan ke Menu 2!');
             } else {
                 if (statusEl) statusEl.textContent = 'Gagal: ' + res;
                 showToast('Gagal cetak: ' + res);
@@ -2634,8 +2779,8 @@
             const statusEl = document.getElementById('bt-status-text');
 
             if (!window.AndroidBtPrinter || typeof window.AndroidBtPrinter.printText !== 'function') {
-                if (statusEl) statusEl.textContent = 'Modul Bluetooth native APK belum aktif.';
-                showToast('Modul Bluetooth native APK belum terpasang di APK ini.');
+                if (statusEl) statusEl.textContent = 'BT langsung khusus APK Android — di iOS pakai Salin Struk / Kirim ke Apk Lain.';
+                showToast('BT langsung khusus APK Android. Di iOS gunakan "Salin Struk" atau "Kirim ke Apk Lain".');
                 return;
             }
 
@@ -2652,7 +2797,6 @@
             }
         }
 
-        // Scan Foto Struk Agen & Parser Otomatis
         function openScanAgenModal() {
             agenDetectedRows = [];
             document.getElementById('agen-raw-text').value = '';
@@ -2686,38 +2830,263 @@
             const statusLbl = document.getElementById('ocr-status-label');
             const pctLbl = document.getElementById('ocr-percent-label');
             const barEl = document.getElementById('ocr-progress-bar');
+            const rawTextEl = document.getElementById('agen-raw-text');
 
-            if (progBox) progBox.classList.remove('hidden');
-            if (statusLbl) statusLbl.textContent = 'Memproses gambar struk agen...';
-            if (pctLbl) pctLbl.textContent = '5%';
-            if (barEl) barEl.style.width = '5%';
+            const setProgress = (pct, label) => {
+                if (statusLbl) statusLbl.textContent = label;
+                if (pctLbl) pctLbl.textContent = pct + '%';
+                if (barEl) barEl.style.width = pct + '%';
+            };
 
             try {
+                if (rawTextEl) rawTextEl.value = '';
+                const previewAtStart = document.getElementById('agen-preview-section');
+                if (previewAtStart) previewAtStart.classList.add('hidden');
+                if (progBox) progBox.classList.remove('hidden');
+                setProgress(2, 'Menyiapkan foto struk...');
+                await new Promise(resolve => setTimeout(resolve, 30));
+
                 if (typeof Tesseract === 'undefined') {
-                    throw new Error('Mesin OCR belum siap, silakan tempel teks struk manual.');
+                    throw new Error('Mesin OCR belum siap. Periksa koneksi internet lalu muat ulang halaman.');
+                }
+                if (!file.type || !file.type.startsWith('image/')) {
+                    throw new Error('File yang dipilih bukan gambar. Pilih foto struk dari kamera atau galeri.');
                 }
 
-                const result = await Tesseract.recognize(file, 'ind+eng', {
-                    logger: m => {
-                        if (m && typeof m.progress === 'number') {
-                            const pct = Math.min(100, Math.round(m.progress * 100));
-                            if (statusLbl) statusLbl.textContent = m.status || 'Membaca tulisan...';
-                            if (pctLbl) pctLbl.textContent = pct + '%';
-                            if (barEl) barEl.style.width = pct + '%';
-                        }
-                    }
+                // Decode foto secara aman, lalu batasi sisi terpanjang agar HP tidak kehabisan memori.
+                setProgress(5, 'Membuka foto struk...');
+                await new Promise(resolve => setTimeout(resolve, 20));
+                const sourceImage = await new Promise((resolve, reject) => {
+                    const img = new Image();
+                    const objectUrl = URL.createObjectURL(file);
+                    img.onload = () => {
+                        URL.revokeObjectURL(objectUrl);
+                        if (!img.naturalWidth || !img.naturalHeight) reject(new Error('Ukuran foto tidak terbaca. Coba pilih foto lain.'));
+                        else resolve(img);
+                    };
+                    img.onerror = () => {
+                        URL.revokeObjectURL(objectUrl);
+                        reject(new Error('Foto tidak bisa dibuka oleh browser. Coba simpan sebagai JPG lalu pilih ulang.'));
+                    };
+                    img.src = objectUrl;
                 });
 
-                const extracted = (result && result.data && result.data.text) ? result.data.text.trim() : '';
-                document.getElementById('agen-raw-text').value = extracted;
+                setProgress(8, 'Mengoptimalkan ukuran foto...');
+                await new Promise(resolve => setTimeout(resolve, 20));
+                const longestSide = Math.max(sourceImage.naturalWidth, sourceImage.naturalHeight);
+                const scale = Math.min(1, 2200 / longestSide);
+                const width = Math.max(1, Math.round(sourceImage.naturalWidth * scale));
+                const height = Math.max(1, Math.round(sourceImage.naturalHeight * scale));
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                if (!ctx) throw new Error('Browser tidak mendukung pemrosesan foto. Coba browser lain.');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, width, height);
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(sourceImage, 0, 0, width, height);
+
+                // Buat grayscale-kontras dan hitam-putih memakai Otsu (linear, bukan loop tetangga yang berat).
+                setProgress(12, 'Memperjelas tulisan pada foto...');
+                await new Promise(resolve => setTimeout(resolve, 20));
+                const imageData = ctx.getImageData(0, 0, width, height);
+                const pixels = imageData.data;
+                const gray = new Uint8Array(width * height);
+                const histogram = new Uint32Array(256);
+                for (let i = 0, j = 0; i < pixels.length; i += 4, j++) {
+                    const lum = Math.max(0, Math.min(255, Math.round(0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2])));
+                    gray[j] = lum;
+                    histogram[lum]++;
+                    const enhanced = Math.max(0, Math.min(255, (lum - 128) * 1.45 + 138));
+                    pixels[i] = pixels[i + 1] = pixels[i + 2] = enhanced;
+                    pixels[i + 3] = 255;
+                }
+                const contrastCanvas = document.createElement('canvas');
+                contrastCanvas.width = width;
+                contrastCanvas.height = height;
+                const contrastCtx = contrastCanvas.getContext('2d');
+                if (!contrastCtx) throw new Error('Gagal menyiapkan gambar OCR.');
+                contrastCtx.putImageData(imageData, 0, 0);
+
+                // Ambang Otsu dihitung dari histogram agar proses tetap cepat untuk foto besar.
+                const total = gray.length;
+                let sumAll = 0;
+                for (let t = 0; t < 256; t++) sumAll += t * histogram[t];
+                let sumBackground = 0;
+                let weightBackground = 0;
+                let bestVariance = -1;
+                let threshold = 150;
+                for (let t = 0; t < 256; t++) {
+                    weightBackground += histogram[t];
+                    if (!weightBackground) continue;
+                    const weightForeground = total - weightBackground;
+                    if (!weightForeground) break;
+                    sumBackground += t * histogram[t];
+                    const meanBackground = sumBackground / weightBackground;
+                    const meanForeground = (sumAll - sumBackground) / weightForeground;
+                    const variance = weightBackground * weightForeground * (meanBackground - meanForeground) ** 2;
+                    if (variance > bestVariance) {
+                        bestVariance = variance;
+                        threshold = t;
+                    }
+                }
+                const bwCanvas = document.createElement('canvas');
+                bwCanvas.width = width;
+                bwCanvas.height = height;
+                const bwCtx = bwCanvas.getContext('2d');
+                if (!bwCtx) throw new Error('Gagal menyiapkan gambar hitam-putih.');
+                const bwData = bwCtx.createImageData(width, height);
+                for (let j = 0, k = 0; j < gray.length; j++, k += 4) {
+                    const value = gray[j] < threshold ? 0 : 255;
+                    bwData.data[k] = bwData.data[k + 1] = bwData.data[k + 2] = value;
+                    bwData.data[k + 3] = 255;
+                }
+                bwCtx.putImageData(bwData, 0, 0);
+
+                // Cari batas area tulisan secara otomatis, lalu potong margin kosong.
+                // Padding dipertahankan agar angka di tepi struk tidak ikut terpotong.
+                setProgress(14, 'Mencari area tulisan pada struk...');
+                const findInkBounds = () => {
+                    const rowCounts = new Uint32Array(height);
+                    const colCounts = new Uint32Array(width);
+                    const sampleStep = Math.max(1, Math.floor(Math.max(width, height) / 1800));
+                    for (let y = 0; y < height; y += sampleStep) {
+                        for (let x = 0; x < width; x += sampleStep) {
+                            if (gray[y * width + x] < 232) {
+                                rowCounts[y]++;
+                                colCounts[x]++;
+                            }
+                        }
+                    }
+                    const rowMin = Math.max(2, Math.floor(width / sampleStep * 0.0015));
+                    const colMin = Math.max(2, Math.floor(height / sampleStep * 0.001));
+                    let top = 0, bottom = height - 1, left = 0, right = width - 1;
+                    while (top < height - 1 && rowCounts[top] < rowMin) top++;
+                    while (bottom > top && rowCounts[bottom] < rowMin) bottom--;
+                    while (left < width - 1 && colCounts[left] < colMin) left++;
+                    while (right > left && colCounts[right] < colMin) right--;
+                    const padX = Math.round(width * 0.025);
+                    const padY = Math.round(height * 0.018);
+                    left = Math.max(0, left - padX);
+                    right = Math.min(width - 1, right + padX);
+                    top = Math.max(0, top - padY);
+                    bottom = Math.min(height - 1, bottom + padY);
+                    // Kalau deteksi batas terlalu sempit, gunakan foto penuh sebagai fallback.
+                    if ((right - left) < width * 0.25 || (bottom - top) < height * 0.25) {
+                        return { x: 0, y: 0, w: width, h: height };
+                    }
+                    return { x: left, y: top, w: right - left + 1, h: bottom - top + 1 };
+                };
+                const bounds = findInkBounds();
+                const makeCrop = (sourceCanvas) => {
+                    const out = document.createElement('canvas');
+                    // Perbesar teks kecil, tetapi batasi ukuran agar RAM HP tetap aman.
+                    const factor = Math.min(1.8, 2600 / Math.max(bounds.w, bounds.h));
+                    out.width = Math.max(1, Math.round(bounds.w * factor));
+                    out.height = Math.max(1, Math.round(bounds.h * factor));
+                    const outCtx = out.getContext('2d');
+                    if (!outCtx) throw new Error('Gagal memotong area tulisan struk.');
+                    outCtx.fillStyle = '#ffffff';
+                    outCtx.fillRect(0, 0, out.width, out.height);
+                    outCtx.imageSmoothingEnabled = true;
+                    outCtx.imageSmoothingQuality = 'high';
+                    outCtx.drawImage(sourceCanvas, bounds.x, bounds.y, bounds.w, bounds.h, 0, 0, out.width, out.height);
+                    return out;
+                };
+                const cropContrastCanvas = makeCrop(contrastCanvas);
+                const cropBwCanvas = makeCrop(bwCanvas);
+                const scoreOcr = (text, confidence) => {
+                    const value = String(text || '');
+                    const prices = (value.match(/\b\d{1,3}(?:[.,]\d{3})+\b/g) || []).length;
+                    const units = (value.match(/\b(?:SLOP|SLOF|PAK|PACK|BKS|PCS|DUS|BTL|KG|STRIP|STRI|KTK)\b/gi) || []).length;
+                    const words = (value.match(/[A-Za-z]{3,}/g) || []).length;
+                    const lines = value.split(/\r?\n/).filter(line => line.trim()).length;
+                    return (Number(confidence) || 0) + prices * 12 + units * 9 + Math.min(words, 40) * 0.5 + Math.min(lines, 40) * 0.3;
+                };
+                // Pakai satu worker untuk semua percobaan agar tidak memuat mesin OCR berulang.
+                // Worker disimpan di window supaya tidak ada pemanggilan nama runOcr yang tidak terdefinisi.
+                let agenOcrWorker = null;
+                let activeOcrBase = 15, activeOcrSpan = 12, activeOcrLabel = 'Menyiapkan mesin pembaca struk...';
+                const candidates = [];
+                try {
+                    agenOcrWorker = await Tesseract.createWorker('ind+eng', 1, {
+                        logger: function(message) {
+                            if (message && typeof message.progress === 'number') {
+                                const pct = Math.min(96, Math.max(activeOcrBase, Math.round(activeOcrBase + message.progress * activeOcrSpan)));
+                                setProgress(pct, activeOcrLabel);
+                            }
+                        }
+                    });
+                    window.runAgenOcr = async function(image, psm, base, span, label) {
+                        activeOcrBase = base;
+                        activeOcrSpan = span;
+                        activeOcrLabel = label;
+                        await agenOcrWorker.setParameters({
+                            tessedit_pageseg_mode: String(psm),
+                            preserve_interword_spaces: '1'
+                        });
+                        const result = await agenOcrWorker.recognize(image);
+                        return result;
+                    };
+
+                    // Coba tata-letak berbeda pada area struk yang sudah dipotong.
+                    setProgress(28, 'Membaca baris dan kolom struk...');
+                    candidates.push(await window.runAgenOcr(cropContrastCanvas, 4, 28, 20, 'Membaca susunan baris struk...'));
+                    setProgress(50, 'Memeriksa ulang susunan teks...');
+                    candidates.push(await window.runAgenOcr(cropContrastCanvas, 6, 50, 18, 'Membaca blok teks struk...'));
+                    setProgress(69, 'Mencari tulisan dan angka...');
+                    candidates.push(await window.runAgenOcr(cropBwCanvas, 11, 69, 25, 'Memeriksa tulisan dan angka...'));
+                    // Satu pembacaan foto penuh menjadi cadangan jika crop melewatkan bagian struk.
+                    setProgress(84, 'Memastikan tidak ada baris yang terlewat...');
+                    candidates.push(await window.runAgenOcr(contrastCanvas, 6, 84, 10, 'Memeriksa seluruh foto struk...'));
+                } finally {
+                    if (agenOcrWorker) {
+                        try { await agenOcrWorker.terminate(); }
+                        catch (cleanupError) { console.warn('Pembersihan worker OCR:', cleanupError); }
+                    }
+                    agenOcrWorker = null;
+                }
+
+                let best = candidates[0];
+                let bestScore = scoreOcr(best?.data?.text, best?.data?.confidence);
+                for (const candidate of candidates.slice(1)) {
+                    const candidateScore = scoreOcr(candidate?.data?.text, candidate?.data?.confidence);
+                    if (candidateScore > bestScore) {
+                        best = candidate;
+                        bestScore = candidateScore;
+                    }
+                }
+
+                const extracted = String(best?.data?.text || '').trim();
+                if (!extracted) throw new Error('Tulisan tidak terbaca. Foto ulang dengan cahaya cukup dan posisi lebih lurus.');
+                if (rawTextEl) rawTextEl.value = extracted;
                 parseAgenTextToPreview();
-                showToast('Foto struk selesai dibaca! Cek & edit bila ada angka kurang pas.');
+
+                const detectedCount = Array.isArray(agenDetectedRows) ? agenDetectedRows.length : 0;
+                setProgress(100, 'Selesai. Periksa hasil teks dan daftar produk.');
+                const previewSection = document.getElementById('agen-preview-section');
+                if (previewSection && detectedCount > 0) {
+                    setTimeout(() => previewSection.scrollIntoView({ behavior: 'smooth', block: 'start' }), 180);
+                }
+                const confidence = Number(best?.data?.confidence || 0);
+                if (detectedCount === 0) {
+                    showToast('Teks foto terbaca, tetapi daftar produk belum terdeteksi. Periksa teks OCR sebelum melanjutkan.');
+                } else if (confidence < 65) {
+                    showToast(detectedCount + ' produk terdeteksi. Periksa lagi nama dan angka sebelum disimpan.');
+                } else {
+                    showToast(detectedCount + ' produk terdeteksi. Periksa nama, Qty, dan total harga sebelum disimpan.');
+                }
             } catch (err) {
-                showToast(err.message || 'Gagal membaca foto struk.');
+                setProgress(0, 'Gagal membaca foto.');
+                showToast(err && err.message ? err.message : 'Gagal membaca foto struk.');
+            } finally {
+                if (event && event.target) event.target.value = '';
             }
         }
 
-        function guessCategoryFromName(name) {
+                function guessCategoryFromName(name) {
             const low = name.toLowerCase();
             if (/surya|mild|djarum|sampoerna|marlboro|esse|camel|magnum|rokok|kretek|dji sam soe/.test(low)) return 'Rokok';
             if (/beras|gula|minyak|telur|indomie|mie|terigu|kecap|garam|gas/.test(low)) return 'Sembako';
@@ -2739,42 +3108,49 @@
         function parseAgenTextToPreview() {
             const raw = document.getElementById('agen-raw-text')?.value || '';
             const autoSplitSlop = document.getElementById('agen-auto-split-slop')?.checked !== false;
-            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const lines = raw
+                .split(/\r?\n/)
+                .map(line => line.replace(/[✓✔☑√☒]/g, ' ').replace(/[\t|]+/g, ' ').replace(/\s+/g, ' ').trim())
+                .filter(Boolean);
             const rows = [];
-
             let pendingName = '';
+
+            const unitPattern = 'SLOP|SLOF|PAK|PACK|PAKET|BKS|BUNGKUS|PCS|DUS|RCG|RENCENG|BTL|BOTOL|KG|SACHET|BUTIR|KARUNG|LUSIN|BOX|KOTAK|KTK|KIT|STRIP|SACH|RENTENG|RIM|BAL|KRT|TOP';
+            const numberPattern = '[0-9Oo][0-9Oo.,]*';
 
             function extractPriceValue(token) {
                 if (!token) return 0;
-                const normalized = String(token)
-                    .replace(/[Oo]/g, '0')
-                    .replace(/[^\d.,]/g, '');
-                return parseCleanNumber(normalized);
+                return parseCleanNumber(String(token).replace(/[Oo]/g, '0'));
             }
 
-            function buildDetectedRow(rawName, rawQty, rawUnitToken, rawPriceNum, explicitUnitPrice) {
-                const baseQty = parseFloat(String(rawQty || '1').replace(',', '.')) || 1;
-                const unitUpper = (rawUnitToken || 'pcs').toUpperCase();
+            function cleanProductName(value) {
+                return String(value || '')
+                    .replace(/^\s*\d+[.)]\s*/, '')
+                    .replace(/\s+/g, ' ')
+                    .replace(/[|,:;\-]+$/, '')
+                    .trim();
+            }
+
+            function isReceiptMetadata(line) {
+                return /^(?:total(?:\s+(?:belanja|nota|harga|item|barang))?|sub\s*total|grand\s*total|tunai|cash|bayar|kembali(?:an)?|ppn|pajak|diskon|disc(?:ount)?|potongan|kasir|admin|tanggal|tgl\.?|jam|no\.?\s*(?:nota|faktur|struk)?|nota|faktur|invoice|supplier|agen|alamat|telp|telepon|hp|wa|npwp|terima\s+kasih|saldo|debit|kredit|voucher|ongkir|biaya\s+admin|toko|pt|cv|ud|tb|distributor|grosir|cabang|nama\s+toko)\b/i.test(line)
+                    || /^(?:www\.|https?:\/\/|\+?62\d{7,}|0\d{8,})/i.test(line);
+            }
+
+            function buildDetectedRow(rawName, rawQty, rawUnitToken, rawTotal) {
+                const cleanName = cleanProductName(rawName);
+                const baseQty = Math.max(0, parseFloat(String(rawQty || '1').replace(',', '.')) || 1);
+                const unitUpper = String(rawUnitToken || 'pcs').toUpperCase();
                 let baseUnit = normalizeAgenUnitToken(rawUnitToken);
-                let baseTotal = explicitUnitPrice > 0
-                    ? Math.round(explicitUnitPrice * baseQty)
-                    : Math.round(rawPriceNum);
+                const baseTotal = Math.round(Number(rawTotal) || 0);
+                if (!cleanName || !/[A-Za-z]{2,}/.test(cleanName) || baseTotal <= 0 || baseQty <= 0) return null;
 
                 let divisor = 1;
                 if (autoSplitSlop && /^(SLOP|SLOF|PAK|PACK)$/.test(unitUpper)) {
                     divisor = 10;
                     baseUnit = 'bungkus';
                 }
-
-                const cleanName = String(rawName || '')
-                    .replace(/^\d+[\.\)]\s*/, '')
-                    .replace(/\s+/g, ' ')
-                    .trim();
-
-                if (!cleanName || baseTotal <= 0) return null;
                 const finalQty = Math.round(baseQty * divisor * 100) / 100;
                 const unitCost = Math.round(baseTotal / finalQty);
-
                 return {
                     name: cleanName,
                     category: guessCategoryFromName(cleanName),
@@ -2787,63 +3163,90 @@
                 };
             }
 
-            for (let i = 0; i < lines.length; i++) {
-                const line = lines[i];
-                if (/^(total|sub\s*total|grand\s*total|tunai|cash|kembali|kembalian|ppn|diskon|disc|kasir|admin|tanggal|tgl|no\.|nota|faktur|terima\s*kasih|barang\s*yg)/i.test(line)) {
+            function parseDetailLine(line, nameFromLine) {
+                const unit = `(?:\\s*(${unitPattern}))?`;
+                const price = `(?:Rp\\s*)?(${numberPattern})`;
+                const qty = `(\\d+(?:[.,]\\d+)?)`;
+                let m;
+
+                // Format: NAMA BARANG | QTY SATUAN | HARGA SATUAN | TOTAL HARGA
+                // Contoh: TANDA TAMBAH GUAVA 5 BKS 25,000 125,000
+                if (nameFromLine) {
+                    m = line.match(new RegExp(`^(.+?)\\s+${qty}${unit}\\s+${price}\\s+${price}$`, 'i'));
+                    if (m) return buildDetectedRow(m[1], m[2], m[3], extractPriceValue(m[5]));
+
+                    // Format: NAMA BARANG | QTY SATUAN | TOTAL HARGA
+                    m = line.match(new RegExp(`^(.+?)\\s+${qty}${unit}\\s+${price}$`, 'i'));
+                    if (m) return buildDetectedRow(m[1], m[2], m[3], extractPriceValue(m[4]));
+
+                    // Format: NAMA BARANG | QTY SATUAN x HARGA SATUAN [= TOTAL]
+                    m = line.match(new RegExp(`^(.+?)\\s+${qty}${unit}\\s*[@xX*]\\s*${price}(?:\\s*=\\s*${price})?$`, 'i'));
+                    if (m) {
+                        const total = m[5] ? extractPriceValue(m[5]) : Math.round((parseFloat(m[2].replace(',', '.')) || 1) * extractPriceValue(m[4]));
+                        return buildDetectedRow(m[1], m[2], m[3], total);
+                    }
+                    // Format singkat: NAMA BARANG | TOTAL HARGA.
+                    // Jika Qty tidak ditulis, otomatis gunakan Qty 1 pcs.
+                    // Contoh: MAGNUM REFIL 13.000 -> MAGNUM REFIL | 1 pcs | Rp13.000.
+                    m = line.match(new RegExp(`^(.+?)\\s+(?:Rp\\s*)?(${numberPattern})$`, 'i'));
+                    if (m) {
+                        const detectedName = cleanProductName(m[1]);
+                        const detectedTotal = extractPriceValue(m[2]);
+                        if (detectedName && detectedTotal > 0) {
+                            return buildDetectedRow(detectedName, 1, 'pcs', detectedTotal);
+                        }
+                    }
+
+                    return null;
+                }
+
+                // Format dua baris: nama barang di atas, rincian qty/harga di bawah.
+                m = line.match(new RegExp(`^${qty}${unit}\\s+${price}\\s+${price}$`, 'i'));
+                if (m) return buildDetectedRow(pendingName, m[1], m[2], extractPriceValue(m[4]));
+
+                // Format dua baris tanpa harga satuan: QTY SATUAN TOTAL HARGA.
+                m = line.match(new RegExp(`^${qty}${unit}\\s+${price}$`, 'i'));
+                if (m) return buildDetectedRow(pendingName, m[1], m[2], extractPriceValue(m[3]));
+
+                // Format dua baris: QTY SATUAN x HARGA SATUAN [= TOTAL].
+                m = line.match(new RegExp(`^${qty}${unit}\\s*[@xX*]\\s*${price}(?:\\s*=\\s*${price})?$`, 'i'));
+                if (m) {
+                    const total = m[4] ? extractPriceValue(m[4]) : Math.round((parseFloat(m[1].replace(',', '.')) || 1) * extractPriceValue(m[3]));
+                    return buildDetectedRow(pendingName, m[1], m[2], total);
+                }
+                return null;
+            }
+
+            for (const line of lines) {
+                if (isReceiptMetadata(line)) {
                     pendingName = '';
                     continue;
                 }
 
-                const xFormatMatch = line.match(/^([A-Za-z0-9][A-Za-z0-9\s./()-]{2,}?)\s+(\d+(?:[.,]\d+)?)\s*(SLOP|SLOF|PAK|PACK|BKS|BUNGKUS|PCS|DUS|RCG|RENCENG|BTL|BOTOL|KG|SACHET|BUTIR|KARUNG)?\s*[@xX*]\s*(?:Rp\s*)?([0-9Oo.,]{3,})(?:\s*=?\s*(?:Rp\s*)?([0-9Oo.,]{3,}))?$/i);
-                if (xFormatMatch) {
-                    const qtyVal = parseFloat(xFormatMatch[2].replace(',', '.')) || 1;
-                    const unitPrice = extractPriceValue(xFormatMatch[4]);
-                    const lineTotal = xFormatMatch[5] ? extractPriceValue(xFormatMatch[5]) : Math.round(qtyVal * unitPrice);
-                    const row = buildDetectedRow(xFormatMatch[1], qtyVal, xFormatMatch[3], lineTotal, unitPrice);
-                    if (row) {
-                        rows.push(row);
+                // Coba format satu baris terlebih dahulu.
+                const inlineRow = /^[A-Za-z]/.test(line) ? parseDetailLine(line, true) : null;
+                if (inlineRow) {
+                    rows.push(inlineRow);
+                    pendingName = '';
+                    continue;
+                }
+
+                // Coba rincian angka yang mengikuti nama barang di baris sebelumnya.
+                if (pendingName) {
+                    const detailRow = parseDetailLine(line, false);
+                    if (detailRow) {
+                        rows.push(detailRow);
                         pendingName = '';
                         continue;
                     }
                 }
 
-                const inlineMatch = line.match(/^([A-Za-z0-9][A-Za-z0-9\s./()-]{2,}?)\s+(\d+(?:[.,]\d+)?)\s*(SLOP|SLOF|PAK|PACK|BKS|BUNGKUS|PCS|DUS|RCG|RENCENG|BTL|BOTOL|KG|SACHET|BUTIR|KARUNG)?\s+(?:Rp\s*)?([0-9Oo.,]{3,})$/i);
-                if (inlineMatch) {
-                    const totalAmount = extractPriceValue(inlineMatch[4]);
-                    const row = buildDetectedRow(inlineMatch[1], inlineMatch[2], inlineMatch[3], totalAmount, 0);
-                    if (row) {
-                        rows.push(row);
-                        pendingName = '';
-                        continue;
-                    }
-                }
-
-                const qtyXMatch = line.match(/^(\d+(?:[.,]\d+)?)\s*(SLOP|SLOF|PAK|PACK|BKS|BUNGKUS|PCS|DUS|RCG|RENCENG|BTL|BOTOL|KG|SACHET|BUTIR|KARUNG)?\s*[@xX*]\s*(?:Rp\s*)?([0-9Oo.,]{3,})(?:\s*=?\s*(?:Rp\s*)?([0-9Oo.,]{3,}))?$/i);
-                if (qtyXMatch && pendingName) {
-                    const qtyVal = parseFloat(qtyXMatch[1].replace(',', '.')) || 1;
-                    const unitPrice = extractPriceValue(qtyXMatch[3]);
-                    const lineTotal = qtyXMatch[4] ? extractPriceValue(qtyXMatch[4]) : Math.round(qtyVal * unitPrice);
-                    const row = buildDetectedRow(pendingName, qtyVal, qtyXMatch[2], lineTotal, unitPrice);
-                    if (row) {
-                        rows.push(row);
-                        pendingName = '';
-                        continue;
-                    }
-                }
-
-                const qtyPriceMatch = line.match(/^(\d+(?:[.,]\d+)?)\s*(SLOP|SLOF|PAK|PACK|BKS|BUNGKUS|PCS|DUS|RCG|RENCENG|BTL|BOTOL|KG|SACHET|BUTIR|KARUNG)?\s+(?:Rp\s*)?([0-9Oo.,]{3,})$/i);
-                if (qtyPriceMatch && pendingName) {
-                    const totalAmount = extractPriceValue(qtyPriceMatch[3]);
-                    const row = buildDetectedRow(pendingName, qtyPriceMatch[1], qtyPriceMatch[2], totalAmount, 0);
-                    if (row) {
-                        rows.push(row);
-                        pendingName = '';
-                        continue;
-                    }
-                }
-
-                if (/[A-Za-z]{2,}/.test(line)) {
-                    pendingName = line.replace(/\s+/g, ' ').trim();
+                // Baris teks biasa hanya disimpan sebagai calon nama barang.
+                // Baris ini baru dianggap nama produk jika diikuti baris qty + total harga.
+                if (/[A-Za-z]{2,}/.test(line) && !/^\d/.test(line)) {
+                    pendingName = cleanProductName(line);
+                } else {
+                    pendingName = '';
                 }
             }
 
@@ -2921,7 +3324,7 @@
                             onchange="updateAgenRowField(${idx}, 'name', this.value)"
                             placeholder="Nama produk"
                             class="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs font-extrabold text-slate-900">
-                        <button type="button" onclick="removeAgenRow(${idx})" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-bold">
+                        <button type="button" onclick="removeAgenRow(${idx})" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-bold cursor-pointer">
                             Hapus
                         </button>
                     </div>
@@ -3052,14 +3455,16 @@
 
             saveState();
             closeScanAgenModal();
+            activeCategory = 'Semua';
+            onlyFilledFilter = false;
+            const searchEl = document.getElementById('search-input');
+            if (searchEl) searchEl.value = '';
+            renderCategoryBar();
             renderItemsList();
             updateSummaryUI();
             showToast(`Selesai! ${addedCount} produk baru & ${updatedCount} harga diperbarui.`);
         }
 
-        // =========================================================================
-        // MODE ONLINE PERMANEN (FIREBASE REALTIME DATABASE) & OFFLINE FALLBACK
-        // =========================================================================
         function normalizeFirebaseDbUrl(rawInput) {
             const raw = String(rawInput || '').trim();
             if (!raw) return '';
@@ -3094,25 +3499,25 @@
             if (toggleOfflineBtn) {
                 if (isOfflineOnlyMode) {
                     toggleOfflineBtn.textContent = 'Aktifkan Mode Online';
-                    toggleOfflineBtn.className = 'py-3 px-3 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold text-xs transition';
+                    toggleOfflineBtn.className = 'py-3 px-3 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold text-xs transition cursor-pointer';
                 } else {
                     toggleOfflineBtn.textContent = 'Gunakan Mode Offline Saja';
-                    toggleOfflineBtn.className = 'py-3 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold text-xs transition';
+                    toggleOfflineBtn.className = 'py-3 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold text-xs transition cursor-pointer';
                 }
             }
 
             if (firebaseDbUrl && !isOfflineOnlyMode && isFirebaseStreamConnected) {
-                if (btn) btn.className = 'px-2.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 border border-emerald-300 text-xs font-extrabold flex items-center gap-1.5 shrink-0 transition shadow-xs';
+                if (btn) btn.className = 'px-2.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 border border-emerald-300 text-xs font-extrabold flex items-center gap-1.5 shrink-0 transition shadow-xs cursor-pointer';
                 if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-950 animate-pulse';
                 if (txt) txt.textContent = 'Online';
                 if (modalLbl) modalLbl.textContent = 'Status: Online Terhubung Permanen ke Firebase';
             } else if (firebaseDbUrl && isOfflineOnlyMode) {
-                if (btn) btn.className = 'px-2.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 border border-amber-300 text-xs font-extrabold flex items-center gap-1.5 shrink-0 transition';
+                if (btn) btn.className = 'px-2.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 border border-amber-300 text-xs font-extrabold flex items-center gap-1.5 shrink-0 transition cursor-pointer';
                 if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-950';
                 if (txt) txt.textContent = queueCount > 0 ? `Offline (${queueCount})` : 'Offline';
                 if (modalLbl) modalLbl.textContent = 'Status: Mode Offline Saja (Link Firebase tetap tersimpan permanen)';
             } else {
-                if (btn) btn.className = 'px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-extrabold flex items-center gap-1.5 shrink-0 transition';
+                if (btn) btn.className = 'px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-extrabold flex items-center gap-1.5 shrink-0 transition cursor-pointer';
                 if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-400';
                 if (txt) txt.textContent = queueCount > 0 ? `Offline (${queueCount})` : 'Offline';
                 if (modalLbl) {
@@ -3369,7 +3774,7 @@
         }
 
         function connectFirebaseRealtimeStream(dbUrl) {
-            if (!dbUrl || isOfflineOnlyMode) return;
+            if (!dbUrl || isOfflineOnlyMode || typeof EventSource === 'undefined') return;
             if (firebaseEventSource) {
                 firebaseEventSource.close();
                 firebaseEventSource = null;
@@ -3385,7 +3790,7 @@
                     try {
                         const msg = JSON.parse(event.data);
                         if (!msg) return;
-                        if (msg.path === '/' && msg.data) {
+                        if (msg.path === '/' && msg.data && typeof msg.data === 'object') {
                             mergeRemoteCatalogMap(msg.data);
                         } else if (msg.path && msg.path.length > 1) {
                             const itemId = decodeURIComponent(msg.path.replace(/^\//, ''));
@@ -3469,7 +3874,6 @@
             }
         }
 
-        // Backup, Share Kode Harga & PWA Install
         function openBackupModal() {
             document.getElementById('modal-backup').classList.remove('hidden');
         }
@@ -3623,11 +4027,10 @@
             showToast('Semua hitungan shift direset ke 0.');
         }
 
-        // PWA Setup
         function initPwaManifest() {
             try {
-                const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#064e3b"/><text x="96" y="114" font-family="sans-serif" font-size="68" font-weight="bold" fill="#fcd34d" text-anchor="middle">WM</text></svg>`;
-                const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+                const svgIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#064e3b"/><text x="96" y="114" font-family="sans-serif" font-size="68" font-weight="bold" fill="#fcd34d" text-anchor="middle">WM</text></svg>';
+                const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgIcon)));
                 const appleLink = document.getElementById('apple-touch-icon-link');
                 const favLink = document.getElementById('favicon-link');
                 if (appleLink) appleLink.href = iconUrl;
@@ -3690,7 +4093,6 @@
             if (laciInput) laciInput.value = appState.laciQrisTotal > 0 ? formatDots(appState.laciQrisTotal) : '';
         }
 
-        // Handler Tombol Kembali (Back) Android & Browser WebView
         function handleAndroidBackAction(e) {
             const modalIds = [
                 'modal-print',
@@ -3738,9 +4140,9 @@
             }
         });
 
-        // Inisialisasi Saat Halaman Dibuka
         window.addEventListener('DOMContentLoaded', () => {
             history.pushState({ appView: 'active' }, '');
+            initItemsListDelegation();
             loadState();
             renderHeaderProfile();
             syncInputsFromState();
