@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Aplusan Warung Madura - Created by Ahmad KH</title>
-    <!-- Build: V1.8 - Arsip dapat diedit/hapus; total terbaru masuk Modal Lama -->
+    <!-- Build: V4.2 - Perbaikan daftar hapus, tombol selesai, riwayat & header scroll -->
     <!-- PWA & Mobile App Meta Tags (Android & iOS) -->
     <meta name="theme-color" content="#064e3b">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -136,12 +136,40 @@
             #alphabet-rail button { width: 21px; }
         }
 
+
+        /* Header menyusut keluar saat scroll turun, muncul lagi saat scroll naik. */
+        #main-app-header {
+            transition: transform .22s ease;
+            will-change: transform;
+        }
+        #main-app-header.header-hidden {
+            transform: translateY(-105%);
+        }
+        body.keyboard-open #alphabet-rail,
+        body.keyboard-open #back-to-top-btn {
+            display: none !important;
+        }
+        body.keyboard-open {
+            scroll-padding-bottom: 45vh;
+        }
+
+        /* Mode pencarian layar penuh: sembunyikan header aset saat kolom cari aktif. */
+        body.search-focus #main-app-header {
+            display: none !important;
+        }
+        body.search-focus main {
+            padding-top: 10px !important;
+        }
+        body.search-focus {
+            scroll-padding-top: 10px;
+            scroll-padding-bottom: 48vh;
+        }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen pb-28">
 
     <!-- HEADER UTAMA -->
-    <header class="sticky top-0 z-30 bg-emerald-900 text-white shadow-lg border-b border-emerald-800">
+    <header id="main-app-header" class="sticky top-0 z-30 bg-emerald-900 text-white shadow-lg border-b border-emerald-800">
         <div class="max-w-2xl mx-auto px-3.5 py-3">
             <div class="flex items-center justify-between gap-2 mb-2.5">
                 <!-- Tombol Profil Pojok Kiri Atas (Bisa Diklik) -->
@@ -271,11 +299,7 @@
                     </button>
                 </div>
 
-                <div>
-                    <button type="button" onclick="sendBarangStrukToWa()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs py-2.5 px-3 rounded-xl transition cursor-pointer">
-                        Struk Barang ke WA
-                    </button>
-                </div>
+
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -289,8 +313,12 @@
 
             <div class="bg-white rounded-2xl p-3 border border-slate-200 space-y-2.5">
                 <div class="flex items-center gap-2">
-                    <input type="text" id="search-input" oninput="renderItemsList()" placeholder="Cari beras, rokok, promag, bodrex..."
-                        class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:bg-white focus:border-emerald-600">
+                    <div class="relative flex-1 min-w-0">
+                        <input type="text" id="search-input" oninput="renderItemsList()" placeholder="Cari beras, rokok, promag, bodrex..."
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-3 pr-10 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:bg-white focus:border-emerald-600">
+                        <button type="button" id="search-clear-btn" onclick="clearItemSearch()" aria-label="Hapus pencarian" title="Hapus pencarian"
+                            class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 font-extrabold text-base leading-none items-center justify-center cursor-pointer">×</button>
+                    </div>
                     <button type="button" id="filter-filled-btn" onclick="toggleFilterFilled()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 font-bold text-xs shrink-0 cursor-pointer">
                         Hanya Yg Diisi
                     </button>
@@ -306,19 +334,22 @@
                 <div id="category-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
             </div>
 
-            <div class="flex items-center justify-between px-1 text-xs text-slate-500">
+            <div class="flex items-center justify-between gap-2 px-1 text-xs text-slate-500">
                 <span id="items-summary-count">0 produk</span>
-                <button type="button" onclick="zeroCurrentRack()" class="text-rose-600 hover:text-rose-700 font-bold cursor-pointer">
-                    Nol-kan Qty Rak Layar
-                </button>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="zeroCurrentRack()" class="rounded-xl border border-rose-200 bg-white px-3 py-2 text-[11px] font-extrabold text-rose-600 shadow-sm hover:bg-rose-50 active:scale-[0.98] transition cursor-pointer">
+                        Nol-kan Qty
+                    </button>
+                    <button type="button" id="item-edit-mode-btn" onclick="toggleItemEditMode()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-[11px] font-extrabold text-slate-700 shadow-sm hover:bg-slate-50 active:scale-[0.98] transition cursor-pointer">Edit</button>
+                </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 p-2">
+            <div id="item-bulk-actions" class="hidden flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 p-2">
                 <label class="flex items-center gap-2 text-xs font-bold text-slate-700">
                     <input type="checkbox" id="select-visible-items" onchange="selectVisibleItems(this.checked)" class="h-4 w-4 accent-rose-600">
-                    Pilih semua barang yang tampil
+                    Pilih semua yang tampil
                 </label>
-                <button type="button" onclick="deleteSelectedItems()" class="rounded-lg bg-rose-600 px-3 py-2 text-xs font-extrabold text-white">Hapus yang dipilih (<span id="selected-items-count">0</span>)</button>
+                <button type="button" id="delete-selected-items-btn" onclick="deleteSelectedItems()" class="hidden rounded-lg bg-rose-600 px-3 py-2 text-xs font-extrabold text-white">Hapus (<span id="selected-items-count">0</span>)</button>
             </div>
             <div id="items-list" class="space-y-2.5"></div>
         </section>
@@ -549,9 +580,6 @@
     <!-- BAR TOMBOL BAWAH -->
     <div class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200">
         <div class="max-w-2xl mx-auto px-3 sm:px-4 py-2.5 flex items-center gap-2">
-            <button type="button" onclick="copyWaReport()" class="flex-1 py-3 px-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs transition cursor-pointer">
-                Salin WA
-            </button>
             <button type="button" onclick="openPrintModal('barang')" class="flex-1 py-3 px-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold text-xs transition cursor-pointer">
                 Struk Barang
             </button>
@@ -720,6 +748,21 @@
                     <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 font-extrabold text-xs text-white cursor-pointer">Simpan Pengaturan</button>
                 </div>
             </form>
+
+            <section class="px-5 pb-5 space-y-3">
+                <div class="rounded-2xl border border-rose-200 bg-rose-50 p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h4 class="text-sm font-extrabold text-rose-900">🗑️ Riwayat Hapus Produk</h4>
+                            <p class="text-[10px] text-rose-700">Produk tersimpan selama 30 hari sebelum dihapus permanen.</p>
+                        </div>
+                        <span id="deleted-items-count" class="rounded-full bg-white px-2 py-1 text-[10px] font-extrabold text-rose-800">0 produk</span>
+                    </div>
+                    <input id="deleted-items-search" type="search" oninput="renderDeletedItemsList()" placeholder="Cari nama produk yang dihapus..."
+                        class="w-full rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs focus:outline-none focus:border-rose-500">
+                    <div id="deleted-items-list" class="space-y-2"></div>
+                </div>
+            </section>
         </div>
     </div>
 
@@ -747,7 +790,7 @@
                     <h3 class="font-black text-emerald-900 mb-3">✨ Fitur Utama</h3>
                     <div class="space-y-3 text-sm leading-relaxed">
                         <div><b class="text-slate-900">1. 🧾 Bikin Struk</b><ul class="list-disc pl-5 text-slate-600 mt-1"><li>Membuat dan menghitung struk barang.</li><li>Salin dan bagikan laporan melalui WhatsApp.</li><li>Mendukung cetak printer thermal Bluetooth ESC/POS.</li></ul></div>
-                        <div><b class="text-slate-900">2. 📦 Manajemen Barang</b><ul class="list-disc pl-5 text-slate-600 mt-1"><li>Katalog produk dengan kategori seperti sembako, rokok, minuman, dan kebutuhan harian.</li><li>Tambah, edit, hapus, dan cari produk.</li><li>Urutan nama barang A–Z dan navigasi huruf A–Z.</li><li>Pilih beberapa produk untuk dihapus sekaligus.</li></ul></div>
+                        <div><b class="text-slate-900">2. 📦 Manajemen Barang</b><ul class="list-disc pl-5 text-slate-600 mt-1"><li>Katalog produk dengan kategori seperti sembako, rokok, minuman, dan kebutuhan harian.</li><li>Tambah, edit, hapus, dan cari produk.</li><li>Urutan nama barang A–Z dan navigasi huruf A–Z.</li><li>Mode Edit untuk memilih beberapa produk sebelum dihapus.</li><li>Riwayat Hapus di Profil, pencarian, pemulihan 30 hari, lalu hapus permanen otomatis.</li></ul></div>
                         <div><b class="text-slate-900">3. 💰 Adu Modal</b><ul class="list-disc pl-5 text-slate-600 mt-1"><li>Membandingkan Modal Lama dengan total aset gabungan.</li><li>Menghitung selisih lebih atau kurang.</li><li>Rincian stok, uang laci/QRIS, dan uang simpanan.</li><li>Perhitungan pembagian hasil, uang tunai, serta modal bos yang masih berada dalam bentuk barang.</li></ul></div>
                         <div><b class="text-slate-900">4. 🗄️ Arsip Modal</b><ul class="list-disc pl-5 text-slate-600 mt-1"><li>Menyimpan kondisi modal dan stok saat arsip dibuat.</li><li>Membandingkan harga lama dan harga terbaru.</li><li>Menampilkan total harga lama, total harga terbaru, dan selisih perubahan harga.</li><li>Menggunakan arsip sebagai patokan Modal Lama.</li><li>Ekspor dan impor arsip dalam format JSON.</li></ul></div>
                     </div>
@@ -1327,7 +1370,13 @@
                             name: String(item.name).trim().replace(/\s+/g, ' '),
                             costPrice: Number(item.costPrice) || 0,
                             qty: Number(prev.qty) || Number(item.qty) || 0,
-                            updatedAt: ts || prevTs || Date.now()
+                            createdAt: Number(prev.createdAt) || Number(item.createdAt) || prevTs || ts || Date.now(),
+                            updatedAt: ts || prevTs || Date.now(),
+                            priceHistory: Array.isArray(item.priceHistory) && item.priceHistory.length
+                                ? item.priceHistory
+                                : (Array.isArray(prev.priceHistory) && prev.priceHistory.length
+                                    ? prev.priceHistory
+                                    : [{ price: Number(item.costPrice) || 0, at: ts || prevTs || Date.now(), note: 'Harga awal (data lama)' }])
                         };
                     }
                 } else {
@@ -1433,6 +1482,7 @@
             shiftFrom: '',
             shiftTo: '',
             modalArchives: [],
+            deletedItems: [],
             modalTransactions: []
         };
 
@@ -1440,6 +1490,7 @@
         let onlyFilledFilter = false;
         let itemSortOrder = 'default';
         const selectedItemIds = new Set();
+        let itemEditMode = false;
         let currentMainTab = 'items';
         let editingModalArchiveId = null;
         let deletingModalArchiveId = null;
@@ -1552,6 +1603,7 @@
                         ? parsed.items
                         : JSON.parse(JSON.stringify(INITIAL_ITEMS));
                     appState.items = rapikanDanDeduplikasiDaftar(loadedItems);
+                    appState.items.forEach(ensureItemPriceMetadata);
                     appState.modalLama = Number(parsed.modalLama) || 0;
                     appState.manualModalBaru = parsed.manualModalBaru !== null && parsed.manualModalBaru !== undefined
                         ? Number(parsed.manualModalBaru)
@@ -1570,17 +1622,22 @@
                     appState.shiftFrom = parsed.shiftFrom || '';
                     appState.shiftTo = parsed.shiftTo || '';
                     appState.modalArchives = Array.isArray(parsed.modalArchives) ? parsed.modalArchives : [];
+                    appState.deletedItems = Array.isArray(parsed.deletedItems) ? parsed.deletedItems : [];
                 } else {
                     appState.items = rapikanDanDeduplikasiDaftar(JSON.parse(JSON.stringify(INITIAL_ITEMS)));
+                    appState.deletedItems = [];
                     saveState();
                 }
             } catch (e) {
                 appState.items = rapikanDanDeduplikasiDaftar(JSON.parse(JSON.stringify(INITIAL_ITEMS)));
+                appState.deletedItems = [];
             }
+            purgeExpiredDeletedItems();
         }
 
         function saveState() {
             try {
+                appState.items.forEach(ensureItemPriceMetadata);
                 appState.warungName = LOCKED_APP_TITLE;
                 appState.ownerName = LOCKED_APP_CREATOR;
                 appState.subtitleText = LOCKED_APP_SUBTITLE;
@@ -1833,9 +1890,79 @@
             updateAlphabetRailVisibility();
         }
 
+        // Catat waktu pembuatan dan setiap perubahan harga modal produk.
+        function ensureItemPriceMetadata(item) {
+            if (!item) return;
+            const now = Date.now();
+            item.createdAt = Number(item.createdAt) || Number(item.updatedAt) || now;
+            item.updatedAt = Number(item.updatedAt) || item.createdAt;
+            if (!Array.isArray(item.priceHistory) || item.priceHistory.length === 0) {
+                item.priceHistory = [{
+                    price: Number(item.costPrice) || 0,
+                    at: item.updatedAt,
+                    note: 'Harga awal / data sebelum riwayat aktif'
+                }];
+            }
+        }
+
+        function recordItemPriceChange(item, newPrice, note = 'Edit produk') {
+            if (!item) return;
+            ensureItemPriceMetadata(item);
+            const oldPrice = Number(item.costPrice) || 0;
+            const nextPrice = Number(newPrice) || 0;
+            if (oldPrice !== nextPrice) {
+                item.priceHistory.push({ price: oldPrice, at: Date.now(), note: 'Harga sebelumnya' });
+                item.priceHistory.push({ price: nextPrice, at: Date.now(), note });
+                // Batasi jumlah catatan agar penyimpanan tetap ringan.
+                if (item.priceHistory.length > 40) item.priceHistory = item.priceHistory.slice(-40);
+            }
+            item.updatedAt = Date.now();
+        }
+
+        function renderItemPriceHistory(item) {
+            ensureItemPriceMetadata(item);
+            const history = [...item.priceHistory].reverse();
+            return `
+                <details class="relative shrink-0">
+                    <summary class="list-none cursor-pointer whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[9px] font-bold text-slate-500 hover:bg-slate-100">
+                        ▸ Riwayat · ${history.length}
+                    </summary>
+                    <div class="absolute right-0 top-full z-40 mt-1 w-[min(280px,calc(100vw-72px))] max-h-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2.5 shadow-xl">
+                        <p class="text-[10px] text-slate-500">Produk dibuat: ${escapeHtml(getArchiveDateLabel(item.createdAt))}</p>
+                        ${history.map(entry => `
+                            <div class="flex items-start justify-between gap-2 border-t border-slate-100 pt-1.5 mt-1.5">
+                                <div class="min-w-0">
+                                    <p class="text-[10px] font-bold text-slate-700">${escapeHtml(entry.note || 'Perubahan harga')}</p>
+                                    <p class="text-[9px] text-slate-400">${escapeHtml(getArchiveDateLabel(entry.at))}</p>
+                                </div>
+                                <strong class="shrink-0 text-[10px] text-emerald-700">${formatRupiah(Number(entry.price) || 0)}</strong>
+                            </div>
+                        `).join('')}
+                    </div>
+                </details>
+            `;
+        }
+
+        function clearItemSearch() {
+            const input = document.getElementById('search-input');
+            if (!input) return;
+            input.value = '';
+            renderItemsList();
+            input.focus();
+        }
+
+        function updateSearchClearButton() {
+            const input = document.getElementById('search-input');
+            const button = document.getElementById('search-clear-btn');
+            if (!input || !button) return;
+            button.classList.toggle('hidden', !input.value);
+            button.classList.toggle('flex', Boolean(input.value));
+        }
+
         function renderItemsList() {
             const container = document.getElementById('items-list');
             const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+            updateSearchClearButton();
             if (!container) return;
 
             const filtered = appState.items.filter(item => {
@@ -1864,6 +1991,7 @@
                         </div>
                     </div>
                 `;
+                updateItemEditControls();
                 return;
             }
 
@@ -1876,36 +2004,41 @@
                 const safeId = escapeHtml(item.id);
 
                 return `
-                    <div data-item-card="${safeId}" data-item-letter="${escapeHtml(String(item.name || '').trim().charAt(0).toUpperCase())}" class="rounded-2xl border ${cardBorder} p-3 shadow-xs transition">
-                        <div class="flex items-start justify-between gap-2">
+                    <div data-item-card="${safeId}" data-item-letter="${escapeHtml(String(item.name || '').trim().charAt(0).toUpperCase())}" class="rounded-xl border ${cardBorder} px-2.5 py-2.5 shadow-sm transition">
+                        <div class="flex items-start justify-between gap-1.5">
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${escapeHtml(item.category)}</span>
-                                    <span class="text-[10px] font-semibold text-slate-400">per ${escapeHtml(item.unit)}</span>
+                                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600">${escapeHtml(item.category)}</span>
+                                    <span class="text-[9px] font-semibold text-slate-400">per ${escapeHtml(item.unit)}</span>
                                 </div>
-                                <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1 leading-snug">${escapeHtml(item.name)}</h4>
+                                <h4 class="text-[13px] sm:text-sm font-extrabold text-slate-900 mt-0.5 leading-tight">${escapeHtml(item.name)}</h4>
                                 <p class="text-[11px] font-bold text-emerald-700 mt-0.5">Modal: ${formatRupiah(cost)} / ${escapeHtml(item.unit)}</p>
+                                <div class="mt-0.5">
+                                    <p class="text-[9px] text-slate-400">Harga diperbarui: ${escapeHtml(getArchiveDateLabel(item.updatedAt || item.createdAt))}</p>
+                                </div>
                             </div>
-                            <div class="flex items-center gap-1 shrink-0">
-                                <label class="flex items-center gap-1 text-[10px] text-slate-500"><input type="checkbox" data-action="select-item" data-id="${safeId}" ${selectedItemIds.has(String(item.id)) ? 'checked' : ''} class="h-4 w-4 accent-rose-600"> Pilih</label>
-                                <button type="button" data-action="edit-item" data-id="${safeId}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold cursor-pointer">
-                                    Edit
-                                </button>
-                                <button type="button" data-action="delete-item" data-id="${safeId}" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold cursor-pointer">
-                                    Hapus
-                                </button>
+                            <div class="flex flex-col items-end gap-1 shrink-0">
+                                <div class="flex items-center gap-1">
+                                    ${itemEditMode ? `<label class="flex items-center gap-1 text-[10px] font-bold text-rose-700"><input type="checkbox" data-action="select-item" data-id="${safeId}" ${selectedItemIds.has(String(item.id)) ? 'checked' : ''} class="h-4 w-4 accent-rose-600"> Pilih</label>` : ''}
+                                    <button type="button" data-action="edit-item" data-id="${safeId}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[9px] font-bold cursor-pointer">
+                                        Edit
+                                    </button>
+                                </div>
+                                <div class="flex justify-end w-full">
+                                    <div class="inline-flex">${renderItemPriceHistory(item)}</div>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
                             <div class="flex items-center gap-1.5">
-                                <button type="button" data-action="qty-minus" data-id="${safeId}" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-extrabold text-base flex items-center justify-center cursor-pointer">
+                                <button type="button" data-action="qty-minus" data-id="${safeId}" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-extrabold text-base flex items-center justify-center cursor-pointer">
                                     -
                                 </button>
                                 <input type="number" step="any" min="0" value="${qty}"
                                     data-role="qty-input" data-action="qty-input" data-id="${safeId}"
-                                    class="w-16 h-9 text-center bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-extrabold text-slate-900 focus:outline-none focus:border-emerald-600">
-                                <button type="button" data-action="qty-plus" data-id="${safeId}" class="w-9 h-9 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white font-extrabold text-base flex items-center justify-center cursor-pointer">
+                                    class="w-14 h-8 text-center bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-extrabold text-slate-900 focus:outline-none focus:border-emerald-600">
+                                <button type="button" data-action="qty-plus" data-id="${safeId}" class="w-8 h-8 rounded-lg bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white font-extrabold text-base flex items-center justify-center cursor-pointer">
                                     +
                                 </button>
                             </div>
@@ -1918,13 +2051,53 @@
                     </div>
                 `;
             }).join('');
-            const selectedCount = document.getElementById('selected-items-count');
-            if (selectedCount) selectedCount.textContent = String(selectedItemIds.size);
+            updateItemEditControls();
+        }
+
+        function updateItemEditControls() {
+            const bulk = document.getElementById('item-bulk-actions');
+            const btn = document.getElementById('item-edit-mode-btn');
+            const hint = document.getElementById('item-edit-hint');
+            const deleteBtn = document.getElementById('delete-selected-items-btn');
+            const count = document.getElementById('selected-items-count');
+            const selectAll = document.getElementById('select-visible-items');
+            if (bulk) bulk.classList.toggle('hidden', !itemEditMode);
+            if (bulk) bulk.classList.toggle('flex', itemEditMode);
+            if (btn) {
+                btn.textContent = itemEditMode ? 'Selesai' : 'Edit';
+                btn.className = itemEditMode
+                    ? 'rounded-xl border-2 border-emerald-700 bg-emerald-50 px-3 py-2 text-xs font-extrabold text-emerald-800 shadow-sm ring-2 ring-emerald-200'
+                    : 'rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-extrabold text-slate-700 shadow-sm';
+            }
+            if (hint) hint.textContent = itemEditMode ? 'Pilih produk yang ingin dihapus.' : 'Daftar produk siap digunakan.';
+            if (count) count.textContent = String(selectedItemIds.size);
+            if (deleteBtn) deleteBtn.classList.toggle('hidden', selectedItemIds.size === 0);
+            if (selectAll) {
+                const visible = getVisibleItemsForBulkAction();
+                selectAll.checked = visible.length > 0 && visible.every(item => selectedItemIds.has(String(item.id)));
+            }
+        }
+
+        function toggleItemEditMode() {
+            itemEditMode = !itemEditMode;
+            if (!itemEditMode) selectedItemIds.clear();
+            renderItemsList();
+            updateItemEditControls();
         }
 
         function initItemsListDelegation() {
             const container = document.getElementById('items-list');
             if (!container) return;
+
+            container.addEventListener('change', (e) => {
+                const checkbox = e.target.closest('input[data-action="select-item"]');
+                if (!checkbox) return;
+                const id = checkbox.getAttribute('data-id');
+                if (!id) return;
+                if (checkbox.checked) selectedItemIds.add(String(id));
+                else selectedItemIds.delete(String(id));
+                updateItemEditControls();
+            });
 
             container.addEventListener('click', (e) => {
                 const target = e.target.closest('[data-action]');
@@ -1934,10 +2107,7 @@
                 if (!id) return;
 
                 if (action === 'select-item') {
-                    if (target.checked) selectedItemIds.add(String(id));
-                    else selectedItemIds.delete(String(id));
-                    const count = document.getElementById('selected-items-count');
-                    if (count) count.textContent = String(selectedItemIds.size);
+                    return;
                 } else if (action === 'qty-minus') {
                     changeItemQty(id, -1);
                 } else if (action === 'qty-plus') {
@@ -2457,12 +2627,12 @@
 
             if (existing) {
                 const hargaLama = Number(existing.costPrice) || 0;
+                recordItemPriceChange(existing, costPrice, 'Harga diubah saat tambah produk');
                 existing.kode = kodeUnik;
                 existing.name = rawName;
                 existing.category = category;
                 existing.unit = unit;
                 existing.costPrice = costPrice;
-                existing.updatedAt = Date.now();
                 if (qty > 0) {
                     existing.qty = qty;
                 }
@@ -2493,7 +2663,9 @@
                 unit,
                 costPrice,
                 qty,
-                updatedAt: Date.now()
+                createdAt: Date.now(),
+                updatedAt: Date.now(),
+                priceHistory: [{ price: costPrice, at: Date.now(), note: 'Produk ditambahkan' }]
             };
 
             appState.items.unshift(newItem);
@@ -2542,12 +2714,12 @@
                 return;
             }
 
+            recordItemPriceChange(item, costPrice, 'Harga diubah melalui menu Edit');
             item.kode = buatKodeProdukUnik(name);
             item.name = name;
             item.category = category;
             item.unit = unit;
             item.costPrice = costPrice;
-            item.updatedAt = Date.now();
 
             appState.items = rapikanDanDeduplikasiDaftar(appState.items);
 
@@ -2587,7 +2759,20 @@
                     </div>`;
                 panel.querySelector('.text-xl').textContent = title;
                 panel.querySelector('.text-sm.leading-relaxed').textContent = description;
-                panel.querySelector('.rounded-2xl.border').textContent = details;
+                const detailsBox = panel.querySelector('.rounded-2xl.border');
+                detailsBox.textContent = '';
+                if (Array.isArray(details)) {
+                    const list = document.createElement('ol');
+                    list.className = 'list-decimal pl-5 space-y-1.5';
+                    details.forEach(name => {
+                        const row = document.createElement('li');
+                        row.textContent = String(name);
+                        list.appendChild(row);
+                    });
+                    detailsBox.appendChild(list);
+                } else {
+                    detailsBox.textContent = String(details ?? '');
+                }
                 overlay.appendChild(panel);
                 document.body.appendChild(overlay);
                 const finish = value => { overlay.remove(); resolve(value); };
@@ -2601,18 +2786,18 @@
             const item = appState.items.find(i => String(i.id) === String(id));
             if (!item) return;
             const approved = await showDeleteWarningModal(
-                'Hapus produk?',
-                'Produk ini akan dihapus permanen dari daftar barang.',
-                item.name
+                'Pindahkan ke Riwayat Hapus?',
+                'Produk ini akan disimpan di Riwayat Hapus selama 30 hari dan masih bisa dipulihkan.',
+                `Nama produk: ${item.name}`
             );
             if (!approved) return;
-            appState.items = appState.items.filter(i => String(i.id) !== String(id));
+            moveItemsToTrash([item]);
             selectedItemIds.delete(String(id));
             saveState();
             deleteCatalogItemFromFirebase(id);
             renderItemsList();
             updateSummaryUI();
-            showToast(`"${item.name}" dihapus.`);
+            showToast(`"${item.name}" masuk Riwayat Hapus selama 30 hari.`);
         }
 
         function getVisibleItemsForBulkAction() {
@@ -2639,23 +2824,21 @@
             const ids = new Set([...selectedItemIds].map(String));
             const targets = appState.items.filter(item => ids.has(String(item.id)));
             if (!targets.length) { showToast('Pilih barang yang mau dihapus terlebih dahulu.'); return; }
-            const names = targets.slice(0, 8).map(item => `• ${item.name}`).join('\\n');
-            const extra = targets.length > 8 ? `\\n...dan ${targets.length - 8} barang lainnya` : '';
+            const names = targets.map(item => String(item.name || 'Produk tanpa nama'));
             const approved = await showDeleteWarningModal(
-                `Hapus ${targets.length} produk?`,
-                `${targets.length} barang yang dipilih akan dihapus permanen.`,
-                `${names}${extra}`
+                `Pindahkan ${targets.length} produk ke Riwayat Hapus?`,
+                `${targets.length} produk berikut disimpan selama 30 hari dan bisa dipulihkan.`,
+                names
             );
             if (!approved) return;
             const removed = targets.map(item => String(item.id));
-            appState.items = appState.items.filter(item => !ids.has(String(item.id)));
+            moveItemsToTrash(targets);
             removed.forEach(id => { selectedItemIds.delete(id); deleteCatalogItemFromFirebase(id); });
             saveState();
             renderItemsList();
             updateSummaryUI();
-            const selectAll = document.getElementById('select-visible-items');
-            if (selectAll) selectAll.checked = false;
-            showToast(`${targets.length} barang berhasil dihapus.`);
+            showToast(`${targets.length} produk masuk Riwayat Hapus.`);
+
         }
 
         function openEditBatchModal(id) {
@@ -2694,6 +2877,96 @@
             showToast('Struk diperbarui.');
         }
 
+
+        const DELETED_ITEM_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+
+        function purgeExpiredDeletedItems() {
+            const now = Date.now();
+            const rows = Array.isArray(appState.deletedItems) ? appState.deletedItems : [];
+            appState.deletedItems = rows.filter(row => {
+                const deletedAt = Number(row.deletedAt) || now;
+                return now - deletedAt < DELETED_ITEM_RETENTION_MS;
+            });
+            // Simpan hanya jika memang ada perubahan jumlah data.
+            if (appState.deletedItems.length !== rows.length) saveState();
+        }
+
+        function moveItemsToTrash(items) {
+            if (!Array.isArray(appState.deletedItems)) appState.deletedItems = [];
+            const now = Date.now();
+            items.forEach(item => {
+                if (!item) return;
+                appState.deletedItems.unshift({
+                    ...JSON.parse(JSON.stringify(item)),
+                    deletedAt: now,
+                    trashId: `${item.id}-${now}-${Math.random().toString(36).slice(2, 7)}`
+                });
+            });
+            appState.items = appState.items.filter(item =>
+                !items.some(removed => String(removed.id) === String(item.id))
+            );
+        }
+
+        function renderDeletedItemsList() {
+            purgeExpiredDeletedItems();
+            const list = document.getElementById('deleted-items-list');
+            const count = document.getElementById('deleted-items-count');
+            if (!list) return;
+            const query = (document.getElementById('deleted-items-search')?.value || '').trim().toLowerCase();
+            const rows = (appState.deletedItems || []).filter(row =>
+                !query || String(row.name || '').toLowerCase().includes(query) ||
+                String(row.category || '').toLowerCase().includes(query)
+            );
+            if (count) count.textContent = `${appState.deletedItems.length} produk`;
+            if (!rows.length) {
+                list.innerHTML = `<p class="rounded-xl bg-white p-3 text-center text-[11px] text-slate-500">${query ? 'Produk tidak ditemukan.' : 'Belum ada produk yang dihapus.'}</p>`;
+                return;
+            }
+            list.innerHTML = rows.map(row => {
+                const left = Math.max(0, DELETED_ITEM_RETENTION_MS - (Date.now() - (Number(row.deletedAt) || Date.now())));
+                const days = Math.ceil(left / (24 * 60 * 60 * 1000));
+                const safeId = escapeHtml(row.trashId || row.id);
+                return `<div class="rounded-xl border border-slate-200 bg-white p-3 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="truncate text-xs font-extrabold text-slate-900">${escapeHtml(row.name || 'Produk tanpa nama')}</p>
+                        <p class="text-[10px] text-slate-500">${escapeHtml(row.category || 'Tanpa kategori')} · ${formatRupiah(Number(row.costPrice) || 0)} / ${escapeHtml(row.unit || 'pcs')}</p>
+                        <p class="text-[9px] font-semibold text-rose-600">Dihapus ${escapeHtml(getArchiveDateLabel(row.deletedAt))} · permanen dalam ${days} hari</p>
+                    </div>
+                    <button type="button" onclick="restoreDeletedItem('${safeId}')" class="shrink-0 rounded-lg bg-emerald-700 px-3 py-2 text-[10px] font-extrabold text-white">Pulihkan</button>
+                </div>`;
+            }).join('');
+        }
+
+        function restoreDeletedItem(trashId) {
+            const index = (appState.deletedItems || []).findIndex(row =>
+                String(row.trashId || row.id) === String(trashId)
+            );
+            if (index < 0) return;
+            const row = appState.deletedItems[index];
+            if (Date.now() - (Number(row.deletedAt) || 0) >= DELETED_ITEM_RETENTION_MS) {
+                appState.deletedItems.splice(index, 1);
+                saveState();
+                renderDeletedItemsList();
+                showToast('Masa pemulihan 30 hari sudah habis.');
+                return;
+            }
+            if (appState.items.some(item => String(item.id) === String(row.id))) {
+                showToast('Produk dengan ID yang sama sudah ada di daftar.');
+                return;
+            }
+            const restored = { ...row };
+            delete restored.deletedAt;
+            delete restored.trashId;
+            appState.items.push(restored);
+            appState.deletedItems.splice(index, 1);
+            saveState();
+            syncCatalogItemToFirebase(restored);
+            renderItemsList();
+            updateSummaryUI();
+            renderDeletedItemsList();
+            showToast(`"${restored.name}" berhasil dipulihkan.`);
+        }
+
         function openProfileModal() {
             document.getElementById('prof-address').value = appState.warungAddress || '';
             document.getElementById('prof-phone').value = appState.warungPhone || '';
@@ -2701,6 +2974,9 @@
             document.getElementById('prof-shift-from').value = appState.shiftFrom || '';
             document.getElementById('prof-shift-to').value = appState.shiftTo || '';
             document.getElementById('modal-profile').classList.remove('hidden');
+            const trashSearch = document.getElementById('deleted-items-search');
+            if (trashSearch) trashSearch.value = '';
+            renderDeletedItemsList();
         }
 
         function closeProfileModal() {
@@ -3942,11 +4218,11 @@
                 const existing = appState.items.find(i => normalisasiNamaProduk(i.name) === keyNama);
 
                 if (existing) {
+                    recordItemPriceChange(existing, row.unitCost, 'Harga diperbarui dari scan struk agen');
                     existing.kode = kodeUnik;
                     existing.name = cleanName;
                     existing.costPrice = row.unitCost;
                     existing.unit = row.unit || existing.unit;
-                    existing.updatedAt = Date.now();
                     if (addQtyToRack && row.qty > 0) {
                         existing.qty = Math.round(((Number(existing.qty) || 0) + row.qty) * 100) / 100;
                     }
@@ -3961,7 +4237,9 @@
                         unit: row.unit || 'pcs',
                         costPrice: row.unitCost,
                         qty: addQtyToRack ? row.qty : 0,
-                        updatedAt: Date.now()
+                        createdAt: Date.now(),
+                        updatedAt: Date.now(),
+                        priceHistory: [{ price: row.unitCost, at: Date.now(), note: 'Produk ditambahkan dari scan struk' }]
                     };
                     appState.items.unshift(created);
                     syncCatalogItemToFirebase(created);
@@ -4488,11 +4766,12 @@
                     const kodeUnik = buatKodeProdukUnik(name);
                     const existing = appState.items.find(i => normalisasiNamaProduk(i.name) === keyNama);
                     if (existing) {
+                        const importedPrice = Number(costPrice) || existing.costPrice;
+                        recordItemPriceChange(existing, importedPrice, 'Harga diperbarui dari impor katalog');
                         existing.kode = kodeUnik;
-                        existing.costPrice = Number(costPrice) || existing.costPrice;
+                        existing.costPrice = importedPrice;
                         existing.category = category || existing.category;
                         existing.unit = unit || existing.unit;
-                        existing.updatedAt = Date.now();
                     } else {
                         appState.items.push({
                             id: kodeUnik || ('wm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
@@ -4502,7 +4781,9 @@
                             unit: unit || 'pcs',
                             costPrice: Number(costPrice) || 0,
                             qty: 0,
-                            updatedAt: Date.now()
+                            createdAt: Date.now(),
+                            updatedAt: Date.now(),
+                            priceHistory: [{ price: Number(costPrice) || 0, at: Date.now(), note: 'Produk ditambahkan dari impor katalog' }]
                         });
                     }
                 });
@@ -5229,6 +5510,80 @@
             initPwaManifest();
             initFirebasePermanentSync();
         });
-    </script>
+    
+        (function initSmartHeaderAndKeyboardSearch() {
+            let lastY = window.scrollY || document.documentElement.scrollTop || 0;
+            let scrollTicking = false;
+            const header = document.getElementById('main-app-header');
+            const search = document.getElementById('search-input');
+
+            const handleScroll = () => {
+                if (scrollTicking) return;
+                scrollTicking = true;
+                requestAnimationFrame(() => {
+                    const y = window.scrollY || document.documentElement.scrollTop || 0;
+                    if (header && !(document.activeElement === search)) {
+                        if (y <= 80 || y < lastY - 5) {
+                            header.classList.remove('header-hidden');
+                            header.style.transform = '';
+                        } else if (y > lastY + 5) {
+                            header.classList.add('header-hidden');
+                            header.style.transform = 'translateY(calc(-100% - 3px))';
+                        }
+                    }
+                    lastY = y;
+                    scrollTicking = false;
+                });
+            };
+            window.addEventListener('scroll', handleScroll, { passive: true });
+            document.addEventListener('scroll', handleScroll, { passive: true, capture: true });
+
+            if (search) {
+                const keepSearchAtTop = () => {
+                    if (!document.body.classList.contains('search-focus')) return;
+                    const top = search.getBoundingClientRect().top;
+                    if (top > 14 || top < 0) {
+                        window.scrollBy({ top: top - 14, behavior: 'auto' });
+                    }
+                };
+
+                search.addEventListener('focus', () => {
+                    document.body.classList.add('search-focus', 'keyboard-open');
+                    if (header) {
+                        header.classList.remove('header-hidden');
+                        header.style.transform = '';
+                    }
+                    // Setelah header disembunyikan, tempatkan kolom cari di bagian atas.
+                    requestAnimationFrame(() => {
+                        window.scrollTo({ top: Math.max(0, window.scrollY + search.getBoundingClientRect().top - 14), behavior: 'smooth' });
+                        setTimeout(keepSearchAtTop, 280);
+                        setTimeout(keepSearchAtTop, 520);
+                    });
+                });
+                search.addEventListener('blur', () => {
+                    setTimeout(() => {
+                        document.body.classList.remove('search-focus', 'keyboard-open');
+                    }, 180);
+                });
+            }
+            setInterval(purgeExpiredDeletedItems, 60 * 60 * 1000);
+
+            if (window.visualViewport) {
+                const updateKeyboard = () => {
+                    const searchActive = document.activeElement === search;
+                    const isKeyboard = window.visualViewport.height < window.innerHeight * 0.78;
+                    document.body.classList.toggle('keyboard-open', isKeyboard && searchActive);
+                    if (searchActive) requestAnimationFrame(() => {
+                        // Saat tinggi viewport berubah karena keyboard, pertahankan kolom cari di atas.
+                        const top = search.getBoundingClientRect().top;
+                        if (top > 18) window.scrollBy({ top: top - 18, behavior: 'auto' });
+                    });
+                };
+                window.visualViewport.addEventListener('resize', updateKeyboard);
+                window.visualViewport.addEventListener('scroll', updateKeyboard);
+            }
+        })();
+
+</script>
 </body>
 </html>
