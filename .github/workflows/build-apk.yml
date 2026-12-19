@@ -1,3 +1,4 @@
+
 name: Build APK Aplusan Warung Madura
 
 on:
@@ -390,6 +391,267 @@ jobs:
 
           print("MainActivity.java updated")
           EOF
+
+      # LANGKAH BARU: SIMPAN ARSIP JSON KE PENYIMPANAN ANDROID
+      - name: Pasang Native File Bridge Android (Simpan Arsip JSON)
+        run: |
+          set -e
+
+          python3 - << 'PY'
+          import os
+          import re
+          import glob
+
+          java_files = glob.glob(
+              "android/app/src/main/java/**/MainActivity.java",
+              recursive=True
+          )
+
+          if not java_files:
+              raise FileNotFoundError("MainActivity.java tidak ditemukan")
+
+          main_activity_path = java_files[0]
+          pkg_dir = os.path.dirname(main_activity_path)
+
+          with open(main_activity_path, "r", encoding="utf-8") as f:
+              main_code = f.read()
+
+          pkg_match = re.search(r"package\s+([\w\.]+);", main_code)
+
+          if not pkg_match:
+              raise RuntimeError("Package MainActivity tidak ditemukan")
+
+          pkg_name = pkg_match.group(1)
+
+          file_bridge_code = r"""
+          package __PACKAGE__;
+
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.webkit.JavascriptInterface;
+          import android.widget.Toast;
+          import java.io.OutputStream;
+          import java.nio.charset.StandardCharsets;
+
+          public class FileBridge {
+
+              private static final int REQUEST_CODE = 9001;
+
+              private final Activity activity;
+              private static String pendingContent = null;
+
+              public FileBridge(Activity activity) {
+                  this.activity = activity;
+              }
+
+              @JavascriptInterface
+              public void saveJsonFile(String fileName, String content) {
+
+                  activity.runOnUiThread(() -> {
+                      try {
+                          pendingContent = content;
+
+                          String safeName = fileName;
+
+                          if (safeName == null || safeName.trim().isEmpty()) {
+                              safeName = "arsip-aplusan.json";
+                          }
+
+                          if (!safeName.toLowerCase().endsWith(".json")) {
+                              safeName += ".json";
+                          }
+
+                          Intent intent = new Intent(
+                              Intent.ACTION_CREATE_DOCUMENT
+                          );
+
+                          intent.addCategory(
+                              Intent.CATEGORY_OPENABLE
+                          );
+
+                          intent.setType("application/json");
+
+                          intent.putExtra(
+                              Intent.EXTRA_TITLE,
+                              safeName
+                          );
+
+                          activity.startActivityForResult(
+                              intent,
+                              REQUEST_CODE
+                          );
+
+                      } catch (Exception e) {
+                          pendingContent = null;
+
+                          Toast.makeText(
+                              activity,
+                              "Gagal membuka penyimpanan: " + e.getMessage(),
+                              Toast.LENGTH_LONG
+                          ).show();
+                      }
+                  });
+              }
+
+              public static void handleActivityResult(
+                  Activity activity,
+                  int requestCode,
+                  int resultCode,
+                  Intent data
+              ) {
+
+                  if (requestCode != REQUEST_CODE) {
+                      return;
+                  }
+
+                  if (resultCode != Activity.RESULT_OK || data == null) {
+                      pendingContent = null;
+
+                      Toast.makeText(
+                          activity,
+                          "Penyimpanan dibatalkan",
+                          Toast.LENGTH_SHORT
+                      ).show();
+
+                      return;
+                  }
+
+                  Uri uri = data.getData();
+
+                  if (uri == null || pendingContent == null) {
+                      pendingContent = null;
+
+                      Toast.makeText(
+                          activity,
+                          "File atau data arsip tidak ditemukan",
+                          Toast.LENGTH_LONG
+                      ).show();
+
+                      return;
+                  }
+
+                  try {
+                      OutputStream outputStream =
+                          activity.getContentResolver().openOutputStream(uri);
+
+                      if (outputStream == null) {
+                          throw new Exception("Tidak bisa membuka file");
+                      }
+
+                      outputStream.write(
+                          pendingContent.getBytes(StandardCharsets.UTF_8)
+                      );
+
+                      outputStream.flush();
+                      outputStream.close();
+
+                      pendingContent = null;
+
+                      Toast.makeText(
+                          activity,
+                          "Arsip JSON berhasil disimpan",
+                          Toast.LENGTH_LONG
+                      ).show();
+
+                  } catch (Exception e) {
+                      pendingContent = null;
+
+                      Toast.makeText(
+                          activity,
+                          "Gagal menyimpan arsip: " + e.getMessage(),
+                          Toast.LENGTH_LONG
+                      ).show();
+                  }
+              }
+          }
+          """
+
+          file_bridge_code = file_bridge_code.replace(
+              "__PACKAGE__",
+              pkg_name
+          )
+
+          file_bridge_path = os.path.join(
+              pkg_dir,
+              "FileBridge.java"
+          )
+
+          with open(file_bridge_path, "w", encoding="utf-8") as f:
+              f.write(file_bridge_code)
+
+          print("FileBridge.java berhasil dibuat")
+
+          registration = """
+                  this.bridge.getWebView().addJavascriptInterface(
+                      new FileBridge(this),
+                      "AndroidFileBridge"
+                  );
+          """
+
+          if '"AndroidFileBridge"' not in main_code:
+              anchor = '"AndroidBtPrinter"'
+              pos = main_code.find(anchor)
+
+              if pos == -1:
+                  raise RuntimeError(
+                      "Pendaftaran AndroidBtPrinter tidak ditemukan"
+                  )
+
+              end = main_code.find(");", pos)
+
+              if end == -1:
+                  raise RuntimeError(
+                      "Akhir pendaftaran BluetoothBridge tidak ditemukan"
+                  )
+
+              end += 2
+
+              main_code = (
+                  main_code[:end]
+                  + "\n\n"
+                  + registration
+                  + main_code[end:]
+              )
+
+          if "FileBridge.handleActivityResult" not in main_code:
+              on_activity_result = """
+              @Override
+              protected void onActivityResult(
+                  int requestCode,
+                  int resultCode,
+                  android.content.Intent data
+              ) {
+                  super.onActivityResult(requestCode, resultCode, data);
+
+                  FileBridge.handleActivityResult(
+                      this,
+                      requestCode,
+                      resultCode,
+                      data
+                  );
+              }
+          """
+
+              closing = main_code.rfind("}")
+
+              if closing == -1:
+                  raise RuntimeError("Akhir MainActivity tidak ditemukan")
+
+              main_code = (
+                  main_code[:closing]
+                  + on_activity_result
+                  + "\n"
+                  + main_code[closing:]
+              )
+
+          with open(main_activity_path, "w", encoding="utf-8") as f:
+              f.write(main_code)
+
+          print("AndroidFileBridge berhasil didaftarkan")
+          print("MainActivity.java berhasil diperbarui")
+          print("File Bridge siap digunakan")
+          PY
 
       - name: Pasang icon aplikasi Android
         run: |
