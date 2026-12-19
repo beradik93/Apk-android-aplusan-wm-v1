@@ -4530,8 +4530,19 @@
             const safeName = String(archive.name || 'arsip-modal').replace(/[^a-z0-9-_]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase();
             const fileName = `arsip-modal-${safeName || 'warung'}-${new Date(archive.createdAt || Date.now()).toISOString().slice(0, 10)}.json`;
 
-            // Android WebView: gunakan menu berbagi native agar pengguna dapat memilih
-            // Files/Save to device, alih-alih mengandalkan anchor download yang sering diabaikan WebView.
+            // APK Capacitor: gunakan pemilih lokasi simpan bawaan Android (SAF).
+            // Pengguna memilih folder sendiri; tidak perlu izin akses seluruh penyimpanan.
+            try {
+                if (window.AndroidFileBridge && typeof window.AndroidFileBridge.saveJsonFile === 'function') {
+                    window.AndroidFileBridge.saveJsonFile(fileName, json);
+                    showToast('Pilih folder dan tekan Simpan pada jendela Android.');
+                    return;
+                }
+            } catch (err) {
+                console.warn('Penyimpanan native Android gagal, mencoba cara browser:', err);
+            }
+
+            // Browser yang mendukung Web Share API dapat menyimpan melalui menu berbagi.
             try {
                 const file = new File([blob], fileName, { type: 'application/json' });
                 if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -4551,7 +4562,7 @@
                 console.warn('Berbagi file gagal, mencoba unduhan browser:', err);
             }
 
-            // Fallback untuk browser/WebView yang tidak mendukung berbagi file.
+            // Fallback browser biasa.
             try {
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
@@ -4562,7 +4573,7 @@
                 a.click();
                 a.remove();
                 setTimeout(() => URL.revokeObjectURL(url), 10000);
-                showToast('Permintaan unduh dikirim. Jika tidak muncul, gunakan tombol File lagi.');
+                showToast('Permintaan unduh dikirim.');
             } catch (err) {
                 console.error('Unduh arsip gagal:', err);
                 showToast('Tidak bisa mengunduh otomatis. Arsip tetap tersimpan di dalam aplikasi.');
