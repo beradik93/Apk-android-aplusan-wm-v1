@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Aplusan Warung Madura - Created by Ahmad KH</title>
+    <!-- Build: V1.8 - Arsip dapat diedit/hapus; total terbaru masuk Modal Lama -->
     <!-- PWA & Mobile App Meta Tags (Android & iOS) -->
     <meta name="theme-color" content="#064e3b">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,6 +20,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <button type="button" id="back-to-top-btn" aria-label="Kembali ke atas" title="Kembali ke atas" onclick="window.scrollTo({top:0, behavior:'smooth'})">↑</button>
+    <nav id="alphabet-rail" aria-label="Navigasi alfabet produk"></nav>
 
     <script>
         tailwind.config = {
@@ -99,6 +103,39 @@
                 font-size: 12px;
             }
         }
+    
+        #back-to-top-btn {
+            position: fixed; right: 16px; bottom: 118px; z-index: 90;
+            width: 48px; height: 48px; border-radius: 9999px;
+            display: none; align-items: center; justify-content: center;
+            background: #0f766e; color: #fff; border: 2px solid rgba(255,255,255,.92);
+            box-shadow: 0 5px 18px rgba(15,23,42,.25);
+            font-size: 25px; font-weight: 900; line-height: 1;
+        }
+        #back-to-top-btn.visible { display: flex; }
+        #alphabet-rail {
+            position: fixed; right: 4px; left: auto; top: 43%; transform: translateY(-50%);
+            z-index: 110; width: 31px; max-height: 62vh; overflow-y: auto;
+            overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+            touch-action: pan-y; pointer-events: auto; scrollbar-width: thin;
+            scrollbar-color: #94a3b8 rgba(255,255,255,.8);
+            padding: 4px 3px; border: 1px solid rgba(148,163,184,.65);
+            border-radius: 16px; background: rgba(255,255,255,.97);
+            box-shadow: 0 4px 14px rgba(15,23,42,.2); display: none;
+        }
+        #alphabet-rail.visible { display: flex; flex-direction: column; gap: 2px; }
+        #alphabet-rail button {
+            position: relative; z-index: 111; flex: 0 0 25px; width: 23px; border: 0; border-radius: 7px;
+            background: transparent; color: #475569; font-size: 11px; cursor: pointer; pointer-events: auto;
+            font-weight: 800; line-height: 23px; text-align: center; padding: 0;
+        }
+        #alphabet-rail button.active { background: #0f766e; color: #fff; }
+        #alphabet-rail button:disabled { opacity: .25; }
+        @media (max-width: 380px) {
+            #alphabet-rail { right: 2px; width: 29px; }
+            #alphabet-rail button { width: 21px; }
+        }
+
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen pb-28">
@@ -197,16 +234,19 @@
     <!-- KONTEN UTAMA -->
     <main class="max-w-2xl mx-auto px-3 sm:px-4 pt-3.5 space-y-3.5">
 
-        <!-- NAVIGASI 3 MENU UTAMA TERPISAH -->
-        <nav class="grid grid-cols-3 gap-1.5 bg-slate-200/80 p-1.5 rounded-2xl">
-            <button type="button" id="tab-items-btn" onclick="switchMainTab('items')" class="py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white text-emerald-900 shadow-sm transition cursor-pointer">
+        <!-- NAVIGASI 4 MENU UTAMA TERPISAH -->
+        <nav class="grid grid-cols-4 gap-1 bg-slate-200/80 p-1 rounded-2xl">
+            <button type="button" id="tab-items-btn" onclick="switchMainTab('items')" class="py-2.5 px-1 rounded-xl font-extrabold text-[10px] sm:text-xs bg-white text-emerald-900 shadow-sm transition cursor-pointer">
                 1. Bikin Struk
             </button>
-            <button type="button" id="tab-total-btn" onclick="switchMainTab('total')" class="py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            <button type="button" id="tab-total-btn" onclick="switchMainTab('total')" class="py-2.5 px-1 rounded-xl font-extrabold text-[10px] sm:text-xs text-slate-600 hover:text-slate-900 transition cursor-pointer">
                 2. Total Struk
             </button>
-            <button type="button" id="tab-adu-btn" onclick="switchMainTab('adu')" class="py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            <button type="button" id="tab-adu-btn" onclick="switchMainTab('adu')" class="py-2.5 px-1 rounded-xl font-extrabold text-[10px] sm:text-xs text-slate-600 hover:text-slate-900 transition cursor-pointer">
                 3. Adu Modal
+            </button>
+            <button type="button" id="tab-archive-btn" onclick="switchMainTab('archive')" class="py-2.5 px-1 rounded-xl font-extrabold text-[10px] sm:text-xs text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                4. Arsip Modal
             </button>
         </nav>
 
@@ -256,6 +296,13 @@
                     </button>
                 </div>
 
+                <div class="flex items-center justify-between gap-2">
+                    <label for="item-sort-order" class="text-[11px] font-bold text-slate-500">Urutan barang</label>
+                    <select id="item-sort-order" onchange="setItemSortOrder(this.value)" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700">
+                        <option value="default">Urutan biasa</option>
+                        <option value="az">A–Z (Nama Barang)</option>
+                    </select>
+                </div>
                 <div id="category-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
             </div>
 
@@ -266,6 +313,13 @@
                 </button>
             </div>
 
+            <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 p-2">
+                <label class="flex items-center gap-2 text-xs font-bold text-slate-700">
+                    <input type="checkbox" id="select-visible-items" onchange="selectVisibleItems(this.checked)" class="h-4 w-4 accent-rose-600">
+                    Pilih semua barang yang tampil
+                </label>
+                <button type="button" onclick="deleteSelectedItems()" class="rounded-lg bg-rose-600 px-3 py-2 text-xs font-extrabold text-white">Hapus yang dipilih (<span id="selected-items-count">0</span>)</button>
+            </div>
             <div id="items-list" class="space-y-2.5"></div>
         </section>
 
@@ -386,6 +440,21 @@
                     </div>
                 </div>
 
+                <!-- TAMBAHAN MODAL BOS (DICATAT UNTUK ARSIP) -->
+                <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3 space-y-2">
+                    <div>
+                        <p class="text-xs font-extrabold text-indigo-950">Tambah Modal dari Bos</p>
+                        <p class="text-[10px] text-indigo-800">Catat tambahan uang modal dari bos. Nominal akan ikut tersimpan di arsip tanpa mengubah saldo laci atau uang simpanan.</p>
+                    </div>
+                    <div class="bg-white border border-indigo-100 rounded-xl p-2.5 space-y-1.5">
+                        <label for="input-tambah-modal" class="block text-[10px] font-extrabold text-indigo-900">Nominal tambahan modal</label>
+                        <input id="input-tambah-modal" type="text" inputmode="numeric" oninput="formatInputDots(this)" placeholder="Nominal Rp"
+                            class="w-full border border-indigo-200 rounded-lg px-3 py-2 text-sm font-bold">
+                        <button type="button" onclick="addNewCapital()" class="w-full rounded-lg bg-indigo-700 text-white py-2.5 text-xs font-extrabold">Simpan Tambahan Modal</button>
+                    </div>
+                    <div id="modal-transaction-history" class="space-y-1.5"></div>
+                </div>
+
                 <!-- Rincian Rekapitulasi Aset Sebelum Diadu -->
                 <div class="bg-emerald-950 text-white rounded-2xl p-3.5 border border-emerald-800 space-y-2">
                     <div class="flex items-center justify-between border-b border-emerald-800/80 pb-1.5">
@@ -444,6 +513,37 @@
             </div>
         </section>
 
+        <!-- PANEL 4: ARSIP MODAL -->
+        <section id="panel-archive" class="hidden space-y-3.5">
+            <div class="bg-violet-50 border border-violet-200 rounded-2xl p-3.5 space-y-3">
+                <div>
+                    <h2 class="text-sm font-extrabold text-violet-950">Arsip Modal Barang</h2>
+                    <p class="text-[11px] text-violet-800 leading-snug">Simpan kondisi modal lengkap: stok, uang laci/QRIS, uang disimpan, serta riwayat tambah dan pengembalian modal. Arsip lama tetap utuh; saat dibuka lagi, aplikasi menghitung ulang dengan katalog harga terbaru dan menampilkan selisihnya.</p>
+                </div>
+                <div class="space-y-1.5">
+                    <label for="archive-name-input" class="block text-[10px] font-bold text-violet-900">Nama Arsip</label>
+                    <input type="text" id="archive-name-input" placeholder="Mis: Modal Akhir Tahun 2026" class="w-full bg-white border border-violet-300 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:border-violet-600">
+                </div>
+                <button type="button" onclick="saveCurrentModalArchive()" class="w-full py-2.5 px-3 rounded-xl bg-violet-700 hover:bg-violet-800 text-white font-extrabold text-xs cursor-pointer">
+                    Simpan Arsip &amp; Unduh File
+                </button>
+                <div class="pt-2 border-t border-violet-200 space-y-2">
+                    <p class="text-[10px] font-extrabold text-violet-950">Upload Arsip Modal Lama</p>
+                    <label class="block w-full py-2.5 px-3 rounded-xl bg-white border border-violet-300 text-violet-900 font-extrabold text-xs text-center cursor-pointer">
+                        Pilih File Arsip Modal (.json)
+                        <input type="file" accept=".json,application/json" onchange="importModalArchiveFile(event)" class="hidden">
+                    </label>
+                </div>
+                <div id="modal-archives-list" class="space-y-2"></div>
+                <div id="modal-archive-comparison" class="hidden bg-white border border-violet-200 rounded-xl p-3 space-y-2"></div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-[11px] text-amber-950 space-y-1">
+                <p class="font-extrabold">Catatan perhitungan</p>
+                <p>Update katalog harga barang terlebih dahulu. Jumlah barang mengikuti arsip lama; yang dihitung ulang hanya harga satuannya. Barang yang tidak ditemukan di katalog tetap memakai harga lama dan akan ditandai.</p>
+                <p>Struk gabungan manual yang tidak memiliki rincian barang tidak bisa dihitung ulang per item, sehingga nilainya dipertahankan.</p>
+            </div>
+        </section>
+
     </main>
 
     <!-- BAR TOMBOL BAWAH -->
@@ -480,12 +580,26 @@
                     </p>
                 </div>
 
+                <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-2">
+                    <p class="text-xs font-extrabold text-amber-900">🔒 Pengunci Link Database</p>
+                    <p class="text-[11px] text-amber-800">Masukkan sandi untuk membuka izin mengubah link Firebase.</p>
+                    <div class="flex gap-2">
+                        <input id="firebase-edit-password" type="password" inputmode="numeric" autocomplete="off"
+                            placeholder="Masukkan sandi pengaturan"
+                            class="min-w-0 flex-1 bg-white border border-amber-300 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-600">
+                        <button type="button" onclick="unlockFirebaseUrlEditing()"
+                            class="shrink-0 px-3 py-2 rounded-lg bg-amber-500 text-amber-950 font-extrabold text-xs">Buka Kunci</button>
+                    </div>
+                    <p id="firebase-lock-status" class="text-[11px] font-bold text-amber-800">Link database terkunci.</p>
+                </div>
+
                 <div>
                     <label for="firebase-url-input" class="block text-xs font-bold text-slate-700 mb-1">
                         Link Firebase Realtime Database (atau blok firebaseConfig) *
                     </label>
-                    <textarea id="firebase-url-input" rows="2" placeholder="Default permanen: https://aplusan-wm-by-ahmad-default-rtdb.asia-southeast1.firebasedatabase.app"
-                        class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-mono focus:outline-none focus:bg-white focus:border-emerald-600"></textarea>
+                    <textarea id="firebase-url-input" rows="2" readonly aria-readonly="true"
+                        placeholder="Link Firebase tersimpan akan tampil di sini"
+                        class="w-full bg-slate-100 border border-slate-300 rounded-xl p-2.5 text-xs font-mono text-slate-500 focus:outline-none"></textarea>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -548,11 +662,24 @@
                         <ul class="list-disc pl-4 space-y-1 text-emerald-100/95">
                             <li><b>1. Bikin Struk:</b> Hitung stok barang per rak, harga modal satuan &amp; obat bijian, serta scan/salin nota agen otomatis.</li>
                             <li><b>2. Total Struk:</b> Kumpulkan &amp; gabungkan seluruh struk rak maupun struk dari HP rekan kerja menjadi satu laporan.</li>
-                            <li><b>3. Adu Modal:</b> Hitung selisih Modal Lama vs Total Aset Gabungan (barang + laci/QRIS + uang simpanan) dan pembagian 50:50 orang pulang &amp; bos.</li>
+                            <li><b>3. Adu Modal:</b> Hitung selisih Modal Lama vs Total Aset Gabungan dan pembagian 50:50.</li>
+                            <li><b>4. Arsip Modal:</b> Simpan modal lama, lalu bandingkan jumlah barang yang sama dengan harga katalog terbaru.</li>
                             <li><b>Struk Thermal &amp; WA:</b> Cetak struk Bluetooth ESC/POS, salin struk, kirim ke aplikasi printer lain, dan kirim laporan rapi ke WhatsApp.</li>
                         </ul>
                     </div>
                 </div>
+
+                <button type="button" onclick="openAboutAppModal()"
+                    class="w-full flex items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 hover:bg-amber-100 px-4 py-3 text-left shadow-sm transition">
+                    <span class="flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-xl bg-amber-400 text-emerald-950 flex items-center justify-center text-xl">ℹ️</span>
+                        <span>
+                            <span class="block text-sm font-extrabold text-emerald-950">Tentang Aplikasi</span>
+                            <span class="block text-[11px] text-slate-600">Lihat fitur, fungsi, dan pembaruan Aplusan</span>
+                        </span>
+                    </span>
+                    <span class="text-emerald-800 font-black text-lg">›</span>
+                </button>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
@@ -593,6 +720,99 @@
                     <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 font-extrabold text-xs text-white cursor-pointer">Simpan Pengaturan</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- MODAL TENTANG APLIKASI -->
+    <div id="modal-about-app" class="hidden fixed inset-0 z-[70] bg-slate-950/70 flex items-end sm:items-center justify-center p-0 sm:p-4"
+         onclick="if(event.target===this) closeAboutAppModal()">
+        <div class="bg-slate-50 w-full max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 max-h-[94vh] overflow-y-auto">
+            <div class="sticky top-0 z-10 px-5 py-4 bg-emerald-900 text-white rounded-t-3xl flex items-center justify-between gap-3">
+                <div>
+                    <p class="text-[10px] font-extrabold tracking-[.18em] text-amber-300 uppercase">Profil Aplikasi</p>
+                    <h2 class="text-lg font-black">Aplusan Warung Madura</h2>
+                    <p class="text-xs text-emerald-100">Created by Ahmad KH</p>
+                </div>
+                <button type="button" onclick="closeAboutAppModal()" class="shrink-0 px-3 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-xs font-bold">Tutup ✕</button>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-4">
+                <section class="rounded-2xl bg-emerald-950 text-white p-4 border border-emerald-800">
+                    <div class="text-3xl mb-2">🏪</div>
+                    <h3 class="text-base font-black text-amber-300">Aplikasi Kasir, Stok Barang &amp; Adu Modal</h3>
+                    <p class="text-sm leading-relaxed text-emerald-50 mt-2">Aplusan Warung Madura membantu pemilik warung mengelola katalog barang, membuat struk, menghitung aset dan modal, serta menyimpan arsip perbandingan modal dalam satu aplikasi.</p>
+                </section>
+
+                <section class="rounded-2xl bg-white border border-slate-200 p-4">
+                    <h3 class="font-black text-emerald-900 mb-3">✨ Fitur Utama</h3>
+                    <div class="space-y-3 text-sm leading-relaxed">
+                        <div><b class="text-slate-900">1. 🧾 Bikin Struk</b><ul class="list-disc pl-5 text-slate-600 mt-1"><li>Membuat dan menghitung struk barang.</li><li>Salin dan bagikan laporan melalui WhatsApp.</li><li>Mendukung cetak printer thermal Bluetooth ESC/POS.</li></ul></div>
+                        <div><b class="text-slate-900">2. 📦 Manajemen Barang</b><ul class="list-disc pl-5 text-slate-600 mt-1"><li>Katalog produk dengan kategori seperti sembako, rokok, minuman, dan kebutuhan harian.</li><li>Tambah, edit, hapus, dan cari produk.</li><li>Urutan nama barang A–Z dan navigasi huruf A–Z.</li><li>Pilih beberapa produk untuk dihapus sekaligus.</li></ul></div>
+                        <div><b class="text-slate-900">3. 💰 Adu Modal</b><ul class="list-disc pl-5 text-slate-600 mt-1"><li>Membandingkan Modal Lama dengan total aset gabungan.</li><li>Menghitung selisih lebih atau kurang.</li><li>Rincian stok, uang laci/QRIS, dan uang simpanan.</li><li>Perhitungan pembagian hasil, uang tunai, serta modal bos yang masih berada dalam bentuk barang.</li></ul></div>
+                        <div><b class="text-slate-900">4. 🗄️ Arsip Modal</b><ul class="list-disc pl-5 text-slate-600 mt-1"><li>Menyimpan kondisi modal dan stok saat arsip dibuat.</li><li>Membandingkan harga lama dan harga terbaru.</li><li>Menampilkan total harga lama, total harga terbaru, dan selisih perubahan harga.</li><li>Menggunakan arsip sebagai patokan Modal Lama.</li><li>Ekspor dan impor arsip dalam format JSON.</li></ul></div>
+                    </div>
+                </section>
+
+                <section class="rounded-2xl bg-white border border-slate-200 p-4">
+                    <h3 class="font-black text-violet-900 mb-3">🆕 Fitur Tambahan &amp; Pembaruan</h3>
+                    <ul class="list-disc pl-5 space-y-1.5 text-sm leading-relaxed text-slate-700">
+                        <li><b>Tambah Modal dari Bos:</b> mencatat tambahan modal dan menyimpan riwayatnya.</li>
+                        <li><b>Riwayat Transaksi Modal:</b> melihat dan menghapus catatan transaksi yang keliru.</li>
+                        <li><b>Pengembalian Modal:</b> mencatat uang yang dikembalikan ke warung tanpa menghitungnya sebagai keuntungan baru.</li>
+                        <li><b>Rincian Aset Shift:</b> memisahkan nilai stok, uang laci/QRIS, dan uang simpanan.</li>
+                        <li><b>Konfirmasi Hapus:</b> memberi peringatan sebelum produk dihapus.</li>
+                        <li><b>Hapus Massal:</b> memilih beberapa produk sekaligus.</li>
+                        <li><b>Tombol Kembali ke Atas:</b> memudahkan navigasi saat daftar panjang.</li>
+                        <li><b>Navigasi A–Z:</b> membantu menemukan barang berdasarkan huruf awal.</li>
+                        <li><b>Perbaikan Adu Modal:</b> memprioritaskan pemenuhan bagian orang yang pulang, sementara kekurangan bagian bos dicatat sebagai modal yang masih berada di barang.</li>
+                        <li><b>Perbaikan Struk Adu Modal:</b> memperjelas rincian uang bos, uang warung, dan modal yang masih tertanam di barang.</li>
+                        <li><b>Pengamanan Pengaturan Database:</b> perubahan alamat database dilindungi kata sandi.</li>
+                    </ul>
+                </section>
+
+                <section class="rounded-2xl bg-white border border-slate-200 p-4">
+                    <h3 class="font-black text-sky-900 mb-2">🌐 Mode Online &amp; Offline</h3>
+                    <ul class="list-disc pl-5 space-y-1 text-sm text-slate-700">
+                        <li>Koneksi Firebase Realtime Database.</li>
+                        <li>Dukungan penggunaan mode offline.</li>
+                        <li>Sinkronisasi katalog produk.</li>
+                        <li>Berbagi katalog ke HP lain melalui fitur sinkronisasi.</li>
+                    </ul>
+                </section>
+
+                <section class="rounded-2xl bg-rose-50 border border-rose-300 p-4">
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl leading-none">🚫</span>
+                        <div>
+                            <p class="text-sm font-black text-rose-800">PERINGATAN HAK PENGGUNAAN</p>
+                            <p class="text-sm leading-relaxed text-rose-900 mt-1">Aplikasi Aplusan Warung Madura ini <b>dilarang diperjualbelikan</b>, baik seluruh aplikasi maupun salinan/modifikasinya, tanpa izin dari pembuat.</p>
+                            <p class="text-xs leading-relaxed text-rose-800 mt-2">Harap menghargai karya dan hak cipta pembuat. Jika ingin menggunakan atau membagikan aplikasi, mintalah izin terlebih dahulu kepada Ahmad KH.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="rounded-2xl bg-sky-50 border border-sky-200 p-4">
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl leading-none">🛠️</span>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-black text-sky-900">MENEMUKAN BUG ATAU KESALAHAN?</p>
+                            <p class="text-sm leading-relaxed text-slate-700 mt-1">Jika menemukan bug, error, atau fitur yang tidak berjalan semestinya, silakan laporkan langsung melalui WhatsApp agar bisa diperiksa dan diperbaiki.</p>
+                            <a href="https://wa.me/6287777509239?text=Halo%20Ahmad%2C%20saya%20menemukan%20bug%20di%20Aplusan%20Warung%20Madura." target="_blank" rel="noopener"
+                               class="mt-3 inline-flex items-center justify-center gap-2 w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm px-4 py-3 shadow-sm">
+                                <span>💬</span> Laporkan Bug via WhatsApp
+                            </a>
+                            <p class="text-center text-xs font-bold text-sky-900 mt-2">WhatsApp: 087777509239</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-center">
+                    <p class="text-sm font-extrabold text-emerald-950">🎯 Kelola Barang, Hitung Modal, Pantau Keuntungan.</p>
+                    <p class="text-xs text-slate-600 mt-1">Dibuat untuk membantu pengelolaan Warung Madura dengan lebih praktis.</p>
+                    <p class="text-sm font-black text-emerald-900 mt-3">APLUSAN WARUNG MADURA</p>
+                    <p class="text-xs font-bold text-amber-800">Created by Ahmad KH ❤️</p>
+                </section>
+            </div>
         </div>
     </div>
 
@@ -814,6 +1034,7 @@
                         </label>
                     </div>
                 </div>
+
 
                 <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2">
                     <p class="text-xs font-extrabold text-emerald-950">Muat Ulang 60+ Produk Bawaan Warung Madura</p>
@@ -1199,6 +1420,8 @@
             modalLama: 0,
             manualModalBaru: null,
             uangDisimpan: 0,
+            modalTransactions: [],
+            modalBosReturnAmount: 0,
             batches: [],
             laciQrisTotal: 0,
             activeRackLabel: '',
@@ -1208,12 +1431,18 @@
             warungAddress: '',
             warungPhone: '',
             shiftFrom: '',
-            shiftTo: ''
+            shiftTo: '',
+            modalArchives: [],
+            modalTransactions: []
         };
 
         let activeCategory = 'Semua';
         let onlyFilledFilter = false;
+        let itemSortOrder = 'default';
+        const selectedItemIds = new Set();
         let currentMainTab = 'items';
+        let editingModalArchiveId = null;
+        let deletingModalArchiveId = null;
         let toastTimer = null;
         let deferredPwaPrompt = null;
         let agenDetectedRows = [];
@@ -1328,6 +1557,8 @@
                         ? Number(parsed.manualModalBaru)
                         : null;
                     appState.uangDisimpan = Number(parsed.uangDisimpan) || 0;
+                    appState.modalTransactions = Array.isArray(parsed.modalTransactions) ? parsed.modalTransactions : [];
+                    appState.modalBosReturnAmount = Number(parsed.modalBosReturnAmount) || 0;
                     appState.batches = Array.isArray(parsed.batches) ? parsed.batches : [];
                     appState.laciQrisTotal = Number(parsed.laciQrisTotal) || 0;
                     appState.activeRackLabel = parsed.activeRackLabel || '';
@@ -1338,6 +1569,7 @@
                     appState.warungPhone = parsed.warungPhone || '';
                     appState.shiftFrom = parsed.shiftFrom || '';
                     appState.shiftTo = parsed.shiftTo || '';
+                    appState.modalArchives = Array.isArray(parsed.modalArchives) ? parsed.modalArchives : [];
                 } else {
                     appState.items = rapikanDanDeduplikasiDaftar(JSON.parse(JSON.stringify(INITIAL_ITEMS)));
                     saveState();
@@ -1410,12 +1642,14 @@
             const panels = {
                 items: document.getElementById('panel-items'),
                 total: document.getElementById('panel-total'),
-                adu: document.getElementById('panel-adu')
+                adu: document.getElementById('panel-adu'),
+                archive: document.getElementById('panel-archive')
             };
             const btns = {
                 items: document.getElementById('tab-items-btn'),
                 total: document.getElementById('tab-total-btn'),
-                adu: document.getElementById('tab-adu-btn')
+                adu: document.getElementById('tab-adu-btn'),
+                archive: document.getElementById('tab-archive-btn')
             };
 
             Object.keys(panels).forEach(key => {
@@ -1431,6 +1665,9 @@
 
             if (tab === 'total') renderBatchesList();
             if (tab === 'adu') updateSummaryUI();
+            if (tab === 'archive') renderModalArchivesList();
+            updateAlphabetRailVisibility();
+            updateFloatingNavigation();
         }
 
         function renderCategoryBar() {
@@ -1525,6 +1762,77 @@
             updateItemsSummaryHeader(filteredCount);
         }
 
+        const ITEM_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+        function renderAlphabetRail(items) {
+            const rail = document.getElementById('alphabet-rail');
+            if (!rail) return;
+            const available = new Set((items || []).map(item => {
+                const first = String(item.name || '').trim().charAt(0).toUpperCase();
+                return /^[A-Z]$/.test(first) ? first : '#';
+            }));
+            rail.innerHTML = ITEM_ALPHABET.map(letter => `
+                <button type="button" data-letter="${letter}" ${available.has(letter) ? '' : 'disabled'}
+                    aria-label="Lompat ke barang huruf ${letter}"
+                    onclick="jumpToItemLetter('${letter}')">${letter}</button>
+            `).join('');
+            updateAlphabetRailVisibility();
+        }
+
+        function updateAlphabetRailVisibility() {
+            const rail = document.getElementById('alphabet-rail');
+            if (!rail) return;
+            const itemsPanel = document.getElementById('panel-items');
+            const panelIsVisible = itemsPanel && !itemsPanel.classList.contains('hidden');
+            rail.classList.toggle('visible', Boolean(panelIsVisible && itemSortOrder === 'az' && rail.children.length));
+        }
+
+        function jumpToItemLetter(letter) {
+            const cards = Array.from(document.querySelectorAll('#items-list [data-item-card]'));
+            const target = cards.find(card => (card.dataset.itemLetter || '').toUpperCase() === letter);
+            if (!target) return;
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setActiveAlphabetLetter(letter);
+        }
+
+        function setActiveAlphabetLetter(letter) {
+            const rail = document.getElementById('alphabet-rail');
+            if (!rail) return;
+            rail.querySelectorAll('button[data-letter]').forEach(button => {
+                button.classList.toggle('active', button.dataset.letter === letter);
+            });
+            const active = rail.querySelector('button.active');
+            if (active) {
+                const top = active.offsetTop;
+                const bottom = top + active.offsetHeight;
+                if (top < rail.scrollTop || bottom > rail.scrollTop + rail.clientHeight) {
+                    active.scrollIntoView({ block: 'nearest' });
+                }
+            }
+        }
+
+        function updateFloatingNavigation() {
+            const topButton = document.getElementById('back-to-top-btn');
+            const itemsPanel = document.getElementById('panel-items');
+            const itemsMenuActive = currentMainTab === 'items' && itemsPanel && !itemsPanel.classList.contains('hidden');
+            if (topButton) topButton.classList.toggle('visible', Boolean(itemsMenuActive && window.scrollY > 420));
+            const rail = document.getElementById('alphabet-rail');
+            if (rail && rail.classList.contains('visible')) {
+                const cards = Array.from(document.querySelectorAll('#items-list [data-item-card]'));
+                const current = cards.find(card => card.getBoundingClientRect().bottom > 420);
+                if (current) {
+                    const letter = (current.dataset.itemLetter || '').toUpperCase();
+                    if (/^[A-Z]$/.test(letter)) setActiveAlphabetLetter(letter);
+                }
+            }
+        }
+
+        function setItemSortOrder(value) {
+            itemSortOrder = value === 'az' ? 'az' : 'default';
+            renderItemsList();
+            updateAlphabetRailVisibility();
+        }
+
         function renderItemsList() {
             const container = document.getElementById('items-list');
             const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
@@ -1537,7 +1845,11 @@
                 return matchCat && matchQuery && matchFilled;
             });
 
+            if (itemSortOrder === 'az') {
+                filtered.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'id', { sensitivity: 'base' }));
+            }
             updateItemsSummaryHeader(filtered.length);
+            renderAlphabetRail(filtered);
 
             if (filtered.length === 0) {
                 const hasFilter = activeCategory !== 'Semua' || Boolean(query) || onlyFilledFilter;
@@ -1564,7 +1876,7 @@
                 const safeId = escapeHtml(item.id);
 
                 return `
-                    <div data-item-card="${safeId}" class="rounded-2xl border ${cardBorder} p-3 shadow-xs transition">
+                    <div data-item-card="${safeId}" data-item-letter="${escapeHtml(String(item.name || '').trim().charAt(0).toUpperCase())}" class="rounded-2xl border ${cardBorder} p-3 shadow-xs transition">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -1575,6 +1887,7 @@
                                 <p class="text-[11px] font-bold text-emerald-700 mt-0.5">Modal: ${formatRupiah(cost)} / ${escapeHtml(item.unit)}</p>
                             </div>
                             <div class="flex items-center gap-1 shrink-0">
+                                <label class="flex items-center gap-1 text-[10px] text-slate-500"><input type="checkbox" data-action="select-item" data-id="${safeId}" ${selectedItemIds.has(String(item.id)) ? 'checked' : ''} class="h-4 w-4 accent-rose-600"> Pilih</label>
                                 <button type="button" data-action="edit-item" data-id="${safeId}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold cursor-pointer">
                                     Edit
                                 </button>
@@ -1605,6 +1918,8 @@
                     </div>
                 `;
             }).join('');
+            const selectedCount = document.getElementById('selected-items-count');
+            if (selectedCount) selectedCount.textContent = String(selectedItemIds.size);
         }
 
         function initItemsListDelegation() {
@@ -1618,7 +1933,12 @@
                 const id = target.getAttribute('data-id');
                 if (!id) return;
 
-                if (action === 'qty-minus') {
+                if (action === 'select-item') {
+                    if (target.checked) selectedItemIds.add(String(id));
+                    else selectedItemIds.delete(String(id));
+                    const count = document.getElementById('selected-items-count');
+                    if (count) count.textContent = String(selectedItemIds.size);
+                } else if (action === 'qty-minus') {
                     changeItemQty(id, -1);
                 } else if (action === 'qty-plus') {
                     changeItemQty(id, 1);
@@ -1693,7 +2013,10 @@
             const filledItems = appState.items
                 .filter(i => (Number(i.qty) || 0) > 0)
                 .map(i => ({
+                    productId: i.id || '',
+                    productCode: i.kode || '',
                     name: i.name,
+                    category: i.category || 'Lainnya',
                     unit: i.unit,
                     qty: Number(i.qty),
                     costPrice: Number(i.costPrice),
@@ -1873,6 +2196,11 @@
                     const sisaKasSetelahPulang = Math.max(0, kasTotal - tunaiDiterimaPulang);
                     const uangTunaiBos = Math.min(sisaKasSetelahPulang, jatahBos);
                     const jadiBarangWarung = Math.max(0, jatahBos - uangTunaiBos);
+                    // Sisa kas yang menjadi modal bos di warung. Pengembalian dicatat sebagai alokasi, tidak mengubah saldo kas utama.
+                    const sisaUangWarungAwal = Math.max(0, kasTotal - tunaiDiterimaPulang - uangTunaiBos);
+                    const nominalDikembalikanKeBos = Math.min(sisaUangWarungAwal, Math.max(0, Number(appState.modalBosReturnAmount) || 0));
+                    const sisaUangWarung = Math.max(0, sisaUangWarungAwal - nominalDikembalikanKeBos);
+                    const totalUangKeBos = uangTunaiBos + nominalDikembalikanKeBos;
 
                     settlementBox.className = 'rounded-2xl p-3.5 border bg-emerald-50 border-emerald-300 space-y-2.5';
                     diffTextEl.className = 'text-base sm:text-lg font-extrabold text-emerald-800';
@@ -1902,8 +2230,17 @@
                                     <strong class="font-extrabold text-slate-900">${formatRupiah(uangTunaiBos)}</strong>
                                 </div>
                                 <div class="pl-3 flex items-center justify-between text-slate-700">
-                                    <span>- Jadi Barang Warung :</span>
-                                    <strong class="font-extrabold text-emerald-900">${formatRupiah(jadiBarangWarung)}</strong>
+                                    <span>- HUTANG (Ada di Barang) :</span>
+                                    <strong class="font-extrabold ${jadiBarangWarung > 0 ? 'text-amber-700' : 'text-slate-800'}">${formatRupiah(jadiBarangWarung)}</strong>
+                                </div>
+                                <div class="pl-3 pt-2 mt-1 border-t border-slate-100 space-y-1.5">
+                                    <label class="block text-slate-700 font-bold" for="modal-bos-return-input">- Uang sisa warung yang diambil bos :</label>
+                                    <div class="flex items-center gap-2">
+                                        <input id="modal-bos-return-input" type="text" inputmode="numeric" value="${formatDots(nominalDikembalikanKeBos)}" oninput="updateModalBosReturnAmount(this.value)" placeholder="Nominal yang dibawa bos" class="w-full min-w-0 rounded-lg border border-emerald-200 px-3 py-2 text-sm font-bold text-slate-900">
+                                    </div>
+                                    <div class="flex justify-between text-slate-700"><span>Sisa uang warung :</span><strong id="modal-bos-sisa-warung" class="font-extrabold text-emerald-900">${formatRupiah(sisaUangWarung)}</strong></div>
+                                    <div class="flex justify-between text-slate-700"><span>Uang dibawa bos :</span><strong id="modal-bos-returned-to-bos" class="font-extrabold text-slate-900">${formatRupiah(nominalDikembalikanKeBos)}</strong></div>
+                                    <div class="flex justify-between border-t border-emerald-100 pt-1 text-emerald-950"><span class="font-extrabold">Total uang untuk bos :</span><strong id="modal-bos-total-ke-bos" class="font-extrabold">${formatRupiah(totalUangKeBos)}</strong></div>
                                 </div>
                             </div>
                         </div>
@@ -1947,6 +2284,27 @@
             }
         }
 
+        function updateModalBosReturnAmount(rawValue) {
+            const input = document.getElementById('modal-bos-return-input');
+            if (input) formatInputDots(input);
+            const parsed = parseCleanNumber(rawValue);
+            const kasTotal = (Number(appState.laciQrisTotal) || 0) + (Number(appState.uangDisimpan) || 0);
+            const selisih = getTotalAsetGabungan() - (Number(appState.modalLama) || 0);
+            const bagiDua = Math.round(Math.max(0, selisih) / 2);
+            const jatahBos = Math.max(0, selisih) - bagiDua;
+            const tunaiPulang = Math.min(kasTotal, bagiDua);
+            const tunaiBos = Math.min(Math.max(0, kasTotal - tunaiPulang), jatahBos);
+            const sisaAwal = Math.max(0, kasTotal - tunaiPulang - tunaiBos);
+            appState.modalBosReturnAmount = Math.min(sisaAwal, Math.max(0, parsed));
+            const sisaEl = document.getElementById('modal-bos-sisa-warung');
+            const returnedEl = document.getElementById('modal-bos-returned-to-bos');
+            const totalEl = document.getElementById('modal-bos-total-ke-bos');
+            if (sisaEl) sisaEl.textContent = formatRupiah(sisaAwal - appState.modalBosReturnAmount);
+            if (returnedEl) returnedEl.textContent = formatRupiah(appState.modalBosReturnAmount);
+            if (totalEl) totalEl.textContent = formatRupiah(tunaiBos + appState.modalBosReturnAmount);
+            saveState();
+        }
+
         function onModalLamaInput(inputEl) {
             formatInputDots(inputEl);
             appState.modalLama = parseCleanNumber(inputEl.value);
@@ -1981,6 +2339,58 @@
             appState.laciQrisTotal = parseCleanNumber(inputEl.value);
             saveState();
             updateSummaryUI();
+        }
+
+        function addCapitalTransaction(type, amount, note) {
+            if (!Array.isArray(appState.modalTransactions)) appState.modalTransactions = [];
+            appState.modalTransactions.unshift({ id: 'mt-' + Date.now(), type, amount, note, createdAt: Date.now() });
+            appState.modalTransactions = appState.modalTransactions.slice(0, 200);
+        }
+
+        function addNewCapital() {
+            const input = document.getElementById('input-tambah-modal');
+            const amount = parseCleanNumber(input?.value || 0);
+            if (amount <= 0) { showToast('Masukkan nominal tambahan modal terlebih dahulu.'); return; }
+            // Hanya catat transaksi untuk arsip; saldo laci/QRIS tidak disentuh.
+            addCapitalTransaction('tambah', amount, `Tambahan uang modal dari bos sebesar ${formatRupiah(amount)} dicatat sebagai tambahan modal warung untuk arsip.`);
+            if (input) input.value = '';
+            saveState(); renderModalTransactionHistory();
+            showToast(`Tambahan modal ${formatRupiah(amount)} dicatat. Saldo laci dan uang simpanan tetap.`);
+        }
+
+        function returnSavedCapital() {
+            const input = document.getElementById('input-kembali-modal');
+            const amount = parseCleanNumber(input?.value || 0);
+            if (amount <= 0) { showToast('Masukkan nominal uang yang dikembalikan terlebih dahulu.'); return; }
+            // Nominal pengembalian dicatat sebagai komponen modal arsip, bukan transfer saldo.
+            // Karena uang laci dan uang simpanan sudah merupakan hasil pembagian kas,
+            // jangan membatasi nominal hanya berdasarkan uangDisimpan dan jangan mengubah kedua saldo.
+            addCapitalTransaction('kembali', amount, `Uang ${formatRupiah(amount)} dicatat sebagai uang yang dikembalikan untuk modal warung. Saldo laci/QRIS dan uang simpanan tidak diubah.`);
+            if (input) input.value = '';
+            saveState(); renderModalTransactionHistory();
+            showToast(`Pengembalian ${formatRupiah(amount)} dicatat sebagai tambahan modal warung untuk arsip. Saldo laci dan uang simpanan tetap.`);
+        }
+
+        function deleteModalTransaction(id) {
+            const row = (appState.modalTransactions || []).find(item => String(item.id) === String(id));
+            if (!row) return;
+            if (!confirm(`Hapus riwayat ${row.type === 'tambah' ? 'tambahan modal' : 'pengembalian modal'} sebesar ${formatRupiah(row.amount)}?`)) return;
+            appState.modalTransactions = appState.modalTransactions.filter(item => String(item.id) !== String(id));
+            saveState();
+            renderModalTransactionHistory();
+            showToast('Riwayat transaksi modal dihapus.');
+        }
+
+        function renderModalTransactionHistory() {
+            const box = document.getElementById('modal-transaction-history');
+            if (!box) return;
+            const rows = Array.isArray(appState.modalTransactions) ? appState.modalTransactions : [];
+            box.innerHTML = rows.length ? `<p class="text-[10px] font-extrabold text-indigo-950 pt-1">Riwayat transaksi modal</p>` + rows.slice(0, 12).map(row => `
+                <div class="bg-white border border-indigo-100 rounded-lg p-2 text-[10px]">
+                    <div class="flex justify-between items-center gap-2"><strong class="${row.type === 'tambah' ? 'text-indigo-800' : 'text-emerald-800'}">${row.type === 'tambah' ? 'Tambah Uang Modal' : 'Pengembalian Modal'}</strong><strong>${formatRupiah(row.amount)}</strong></div>
+                    <p class="text-slate-600">${escapeHtml(row.note || '')}</p>
+                    <div class="flex justify-between items-center gap-2"><p class="text-[9px] text-slate-400">${escapeHtml(getArchiveDateLabel(row.createdAt))}</p><button type="button" onclick="deleteModalTransaction('${escapeHtml(row.id)}')" class="rounded-md bg-rose-50 px-2 py-1 text-[9px] font-extrabold text-rose-700">Hapus riwayat</button></div>
+                </div>`).join('') : '<p class="text-[10px] text-indigo-700">Belum ada transaksi tambahan atau pengembalian modal.</p>';
         }
 
         function promoteModalBaruToModalLama() {
@@ -2149,15 +2559,103 @@
             showToast(`Produk "${name}" diperbarui.`);
         }
 
-        function deleteItem(id) {
-            const item = appState.items.find(i => i.id === id);
+        function showDeleteWarningModal(title, description, details) {
+            return new Promise(resolve => {
+                const overlay = document.createElement('div');
+                overlay.className = 'fixed inset-0 z-[9999] flex items-center justify-center p-4';
+                overlay.style.cssText = 'background:rgba(15,23,42,.62);backdrop-filter:blur(5px);';
+                const panel = document.createElement('div');
+                panel.className = 'w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl border border-rose-100';
+                panel.innerHTML = `
+                    <div class="bg-gradient-to-br from-rose-50 via-white to-orange-50 px-5 pt-6 pb-5 text-center border-b border-rose-100">
+                        <div class="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-rose-100 text-rose-600 shadow-inner">
+                            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M10.3 3.9 2.5 17.4A2 2 0 0 0 4.2 20h15.6a2 2 0 0 0 1.7-2.6L13.7 3.9a2 2 0 0 0-3.4 0Z"></path>
+                                <path d="M12 9v4"></path><path d="M12 17h.01"></path>
+                            </svg>
+                        </div>
+                        <div class="text-xl font-extrabold text-slate-900"></div>
+                        <p class="mt-2 text-sm leading-relaxed text-slate-600"></p>
+                    </div>
+                    <div class="px-5 py-4">
+                        <div class="rounded-2xl border border-rose-100 bg-rose-50/70 p-3 text-sm text-slate-700"></div>
+                        <p class="mt-3 text-xs font-medium text-rose-700">Peringatan: tindakan ini tidak bisa dibatalkan.</p>
+                        <div class="mt-5 grid grid-cols-2 gap-3">
+                            <button type="button" data-cancel class="rounded-xl border border-slate-200 bg-white px-4 py-3 font-bold text-slate-600 active:scale-[.98]">Batal</button>
+                            <button type="button" data-confirm class="rounded-xl bg-rose-600 px-4 py-3 font-bold text-white shadow-lg shadow-rose-200 active:scale-[.98]">Ya, Hapus</button>
+                        </div>
+                    </div>`;
+                panel.querySelector('.text-xl').textContent = title;
+                panel.querySelector('.text-sm.leading-relaxed').textContent = description;
+                panel.querySelector('.rounded-2xl.border').textContent = details;
+                overlay.appendChild(panel);
+                document.body.appendChild(overlay);
+                const finish = value => { overlay.remove(); resolve(value); };
+                panel.querySelector('[data-cancel]').addEventListener('click', () => finish(false));
+                panel.querySelector('[data-confirm]').addEventListener('click', () => finish(true));
+                overlay.addEventListener('click', event => { if (event.target === overlay) finish(false); });
+            });
+        }
+
+        async function deleteItem(id) {
+            const item = appState.items.find(i => String(i.id) === String(id));
             if (!item) return;
-            appState.items = appState.items.filter(i => i.id !== id);
+            const approved = await showDeleteWarningModal(
+                'Hapus produk?',
+                'Produk ini akan dihapus permanen dari daftar barang.',
+                item.name
+            );
+            if (!approved) return;
+            appState.items = appState.items.filter(i => String(i.id) !== String(id));
+            selectedItemIds.delete(String(id));
             saveState();
             deleteCatalogItemFromFirebase(id);
             renderItemsList();
             updateSummaryUI();
             showToast(`"${item.name}" dihapus.`);
+        }
+
+        function getVisibleItemsForBulkAction() {
+            const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+            return appState.items.filter(item => {
+                const matchCat = activeCategory === 'Semua' || item.category === activeCategory;
+                const matchQuery = !query || item.name.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
+                const matchFilled = !onlyFilledFilter || (Number(item.qty) || 0) > 0;
+                return matchCat && matchQuery && matchFilled;
+            });
+        }
+
+        function selectVisibleItems(checked) {
+            getVisibleItemsForBulkAction().forEach(item => {
+                if (checked) selectedItemIds.add(String(item.id));
+                else selectedItemIds.delete(String(item.id));
+            });
+            renderItemsList();
+            const selectAll = document.getElementById('select-visible-items');
+            if (selectAll) selectAll.checked = !!checked;
+        }
+
+        async function deleteSelectedItems() {
+            const ids = new Set([...selectedItemIds].map(String));
+            const targets = appState.items.filter(item => ids.has(String(item.id)));
+            if (!targets.length) { showToast('Pilih barang yang mau dihapus terlebih dahulu.'); return; }
+            const names = targets.slice(0, 8).map(item => `• ${item.name}`).join('\\n');
+            const extra = targets.length > 8 ? `\\n...dan ${targets.length - 8} barang lainnya` : '';
+            const approved = await showDeleteWarningModal(
+                `Hapus ${targets.length} produk?`,
+                `${targets.length} barang yang dipilih akan dihapus permanen.`,
+                `${names}${extra}`
+            );
+            if (!approved) return;
+            const removed = targets.map(item => String(item.id));
+            appState.items = appState.items.filter(item => !ids.has(String(item.id)));
+            removed.forEach(id => { selectedItemIds.delete(id); deleteCatalogItemFromFirebase(id); });
+            saveState();
+            renderItemsList();
+            updateSummaryUI();
+            const selectAll = document.getElementById('select-visible-items');
+            if (selectAll) selectAll.checked = false;
+            showToast(`${targets.length} barang berhasil dihapus.`);
         }
 
         function openEditBatchModal(id) {
@@ -2207,6 +2705,14 @@
 
         function closeProfileModal() {
             document.getElementById('modal-profile').classList.add('hidden');
+        }
+
+        function openAboutAppModal() {
+            document.getElementById('modal-about-app').classList.remove('hidden');
+        }
+
+        function closeAboutAppModal() {
+            document.getElementById('modal-about-app').classList.add('hidden');
         }
 
         function handleProfileSubmit(e) {
@@ -2437,6 +2943,9 @@
                 const sisaKasSetelahPulang = Math.max(0, kasTotal - tunaiDiterimaPulang);
                 const uangTunaiBos = Math.min(sisaKasSetelahPulang, jatahBos);
                 const jadiBarangWarung = Math.max(0, jatahBos - uangTunaiBos);
+                const sisaKasAwalBos = Math.max(0, kasTotal - tunaiDiterimaPulang - uangTunaiBos);
+                const uangDikembalikanKeBos = Math.min(sisaKasAwalBos, Math.max(0, Number(appState.modalBosReturnAmount) || 0));
+                const sisaUangWarung = Math.max(0, sisaKasAwalBos - uangDikembalikanKeBos);
 
                 lines.push(`Selisih : *+${formatRupiah(selisih)} (LEBIH)*`);
                 lines.push(`Total Uang Tunai : ${formatRupiah(kasTotal)}`);
@@ -2445,7 +2954,9 @@
                 lines.push(`  - HUTANG (Ada di Barang) : *${formatRupiah(hutangAdaDiBarang)}*`);
                 lines.push(`Bagian Bos (50% = ${formatRupiah(jatahBos)}) :`);
                 lines.push(`  - Uang Tunai Bos : *${formatRupiah(uangTunaiBos)}*`);
-                lines.push(`  - Jadi Barang Warung : *${formatRupiah(jadiBarangWarung)}*`);
+                lines.push(`  - HUTANG (Ada di Barang) : *${formatRupiah(jadiBarangWarung)}*`);
+                lines.push(`  - Modal Warung : *${formatRupiah(nominalDikembalikanKeBos)}*`);
+                lines.push(`  - Total Uang untuk Bos : *${formatRupiah(uangTunaiBos + uangDikembalikanKeBos)}*`);
             } else if (selisih < 0) {
                 const kurangAbs = Math.abs(selisih);
                 lines.push(`Selisih : *-${formatRupiah(kurangAbs)} (TEKOR / KURANG)*`);
@@ -2563,6 +3074,9 @@
                     const sisaKasSetelahPulang = Math.max(0, kasTotal - tunaiDiterimaPulang);
                     const uangTunaiBos = Math.min(sisaKasSetelahPulang, jatahBos);
                     const jadiBarangWarung = Math.max(0, jatahBos - uangTunaiBos);
+                    const sisaKasAwalBos = Math.max(0, kasTotal - tunaiDiterimaPulang - uangTunaiBos);
+                const uangDikembalikanKeBos = Math.min(sisaKasAwalBos, Math.max(0, Number(appState.modalBosReturnAmount) || 0));
+                const sisaUangWarung = Math.max(0, sisaKasAwalBos - uangDikembalikanKeBos);
 
                     out.push(padLine('Selisih:', '+' + formatRupiah(selisih) + ' LEBIH', width));
                     out.push(padLine('Total Uang Tunai:', formatRupiah(kasTotal), width));
@@ -2572,7 +3086,9 @@
                     out.push(padLine(' - HUTANG (Brg):', formatRupiah(hutangAdaDiBarang), width));
                     out.push(`Bagian Bos (50%=${formatDots(jatahBos)}):`);
                     out.push(padLine(' - Tunai Bos:', formatRupiah(uangTunaiBos), width));
-                    out.push(padLine(' - Jadi Brg Warung:', formatRupiah(jadiBarangWarung), width));
+                    out.push(padLine(' - HUTANG (Brg):', formatRupiah(jadiBarangWarung), width));
+                    out.push(padLine(' - Modal Warung:', formatRupiah(uangDikembalikanKeBos), width));
+                    out.push(padLine('Total Uang Bos:', formatRupiah(uangTunaiBos + uangDikembalikanKeBos), width));
                 } else if (selisih < 0) {
                     const kurangAbs = Math.abs(selisih);
                     out.push(padLine('Selisih:', '-' + formatRupiah(kurangAbs) + ' TEKOR', width));
@@ -3528,18 +4044,70 @@
             }
         }
 
+        // Pengunci antarmuka untuk mencegah link Firebase berubah tanpa sandi.
+        // Catatan: sandi di HTML sisi-klien bukan pengamanan kuat terhadap orang yang bisa memeriksa source code.
+        let firebaseUrlEditUnlocked = false;
+        const FIREBASE_URL_EDIT_PASSWORD = '12345678';
+
+        function setFirebaseUrlEditLock(unlocked) {
+            firebaseUrlEditUnlocked = Boolean(unlocked);
+            const input = document.getElementById('firebase-url-input');
+            const status = document.getElementById('firebase-lock-status');
+            const password = document.getElementById('firebase-edit-password');
+            const saveButton = document.querySelector('#modal-online-sync button[onclick="saveAndActivateOnlineMode()"]');
+            if (input) {
+                input.readOnly = !firebaseUrlEditUnlocked;
+                input.classList.toggle('bg-slate-100', !firebaseUrlEditUnlocked);
+                input.classList.toggle('bg-white', firebaseUrlEditUnlocked);
+                input.classList.toggle('text-slate-500', !firebaseUrlEditUnlocked);
+                input.classList.toggle('text-slate-900', firebaseUrlEditUnlocked);
+            }
+            if (saveButton) {
+                saveButton.disabled = !firebaseUrlEditUnlocked;
+                saveButton.classList.toggle('opacity-50', !firebaseUrlEditUnlocked);
+                saveButton.classList.toggle('cursor-not-allowed', !firebaseUrlEditUnlocked);
+            }
+            if (status) {
+                status.textContent = firebaseUrlEditUnlocked
+                    ? '✓ Link terbuka. Lu bisa mengubah dan menyimpan link database.'
+                    : 'Link database terkunci.';
+                status.className = firebaseUrlEditUnlocked
+                    ? 'text-[11px] font-bold text-emerald-700'
+                    : 'text-[11px] font-bold text-amber-800';
+            }
+            if (password) password.value = '';
+        }
+
+        function unlockFirebaseUrlEditing() {
+            const password = document.getElementById('firebase-edit-password')?.value || '';
+            if (password !== FIREBASE_URL_EDIT_PASSWORD) {
+                showToast('Sandi salah. Link database tetap terkunci.');
+                const field = document.getElementById('firebase-edit-password');
+                if (field) { field.value = ''; field.focus(); }
+                return;
+            }
+            setFirebaseUrlEditLock(true);
+            showToast('Sandi benar. Link database sekarang bisa diubah.');
+        }
+
         function openOnlineSyncModal() {
             const inp = document.getElementById('firebase-url-input');
             if (inp) inp.value = firebaseDbUrl || '';
+            setFirebaseUrlEditLock(false);
             updateSyncStatusIndicator();
             document.getElementById('modal-online-sync').classList.remove('hidden');
         }
 
         function closeOnlineSyncModal() {
             document.getElementById('modal-online-sync').classList.add('hidden');
+            setFirebaseUrlEditLock(false);
         }
 
         function saveAndActivateOnlineMode() {
+            if (!firebaseUrlEditUnlocked) {
+                showToast('Masukkan sandi terlebih dahulu untuk mengubah link database.');
+                return;
+            }
             const raw = document.getElementById('firebase-url-input')?.value || firebaseDbUrl;
             const cleanUrl = normalizeFirebaseDbUrl(raw);
             if (!cleanUrl) {
@@ -3876,6 +4444,7 @@
 
         function openBackupModal() {
             document.getElementById('modal-backup').classList.remove('hidden');
+            renderModalArchivesList();
         }
 
         function closeBackupModal() {
@@ -3948,6 +4517,466 @@
             }
         }
 
+        function getArchiveDateLabel(timestamp) {
+            return new Date(timestamp || Date.now()).toLocaleString('id-ID', {
+                day: '2-digit', month: 'long', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+        }
+
+        function downloadModalArchive(archive) {
+            const blob = new Blob([JSON.stringify(archive, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            const safeName = String(archive.name || 'arsip-modal').replace(/[^a-z0-9-_]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase();
+            a.download = `arsip-modal-${safeName || 'warung'}-${new Date(archive.createdAt).toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+
+        function buildCurrentModalArchive(name) {
+            const detailItems = [];
+            const fixedEntries = [];
+
+            appState.items.forEach(item => {
+                const qty = Number(item.qty) || 0;
+                if (qty <= 0) return;
+                const oldCostPrice = Number(item.costPrice) || 0;
+                detailItems.push({
+                    productId: item.id || '',
+                    productCode: item.kode || '',
+                    name: String(item.name || ''),
+                    category: item.category || 'Lainnya',
+                    unit: item.unit || 'pcs',
+                    qty,
+                    oldCostPrice,
+                    oldSubtotal: Math.round(qty * oldCostPrice)
+                });
+            });
+
+            (appState.batches || []).forEach(batch => {
+                const savedLines = Array.isArray(batch.itemsSnapshot) ? batch.itemsSnapshot : [];
+                if (savedLines.length) {
+                    savedLines.forEach(line => {
+                        const qty = Number(line.qty) || 0;
+                        if (qty <= 0) return;
+                        const oldCostPrice = Number(line.costPrice) || 0;
+                        detailItems.push({
+                            productId: line.productId || '',
+                            productCode: line.productCode || '',
+                            name: String(line.name || ''),
+                            category: line.category || 'Lainnya',
+                            unit: line.unit || 'pcs',
+                            qty,
+                            oldCostPrice,
+                            oldSubtotal: Number(line.subtotal) || Math.round(qty * oldCostPrice)
+                        });
+                    });
+                } else if ((Number(batch.amount) || 0) > 0) {
+                    // Struk gabungan/manual dari HP lain tidak punya rincian produk untuk dihitung ulang.
+                    fixedEntries.push({ label: batch.label || 'Struk tanpa rincian produk', amount: Number(batch.amount) || 0 });
+                }
+            });
+
+            const totalOld = getGrandBarangTotal();
+            const lineTotalOld = detailItems.reduce((sum, item) => sum + (Number(item.oldSubtotal) || 0), 0);
+            const fixedTotal = fixedEntries.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+            // Jaga agar total arsip selalu sama dengan total yang terlihat saat disimpan.
+            const adjustment = totalOld - lineTotalOld - fixedTotal;
+            if (adjustment !== 0) fixedEntries.push({ label: 'Penyesuaian total struk lama', amount: adjustment });
+
+            return {
+                format: 'APLUSAN_MODAL_ARCHIVE',
+                version: 1,
+                id: 'archive-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+                name: name || ('Arsip Modal ' + new Date().toLocaleDateString('id-ID')),
+                createdAt: Date.now(),
+                totalOld,
+                assetBreakdown: (() => {
+                    const transactions = Array.isArray(appState.modalTransactions) ? appState.modalTransactions : [];
+                    const totalTambahan = transactions.filter(tx => tx.type === 'tambah').reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+                    const modalBarang = getEffectiveModalBaru();
+                    const kasTotal = (Number(appState.laciQrisTotal) || 0) + (Number(appState.uangDisimpan) || 0);
+                    const selisih = getTotalAsetGabungan() - (Number(appState.modalLama) || 0);
+                    const bagiDua = Math.round(Math.max(0, selisih) / 2);
+                    const jatahBos = Math.max(0, selisih) - bagiDua;
+                    const tunaiPulang = Math.min(kasTotal, bagiDua);
+                    const tunaiBos = Math.min(Math.max(0, kasTotal - tunaiPulang), jatahBos);
+                    const sisaKasAwal = Math.max(0, kasTotal - tunaiPulang - tunaiBos);
+                    const uangDikembalikanKeBos = Math.min(sisaKasAwal, Math.max(0, Number(appState.modalBosReturnAmount) || 0));
+                    const sisaUangWarung = Math.max(0, sisaKasAwal - uangDikembalikanKeBos);
+                    return {
+                        modalBarang,
+                        uangWarung: sisaUangWarung,
+                        uangDikembalikanKeBos,
+                        totalTambahan,
+                        totalModal: modalBarang + sisaUangWarung + totalTambahan
+                    };
+                })(),
+                modalTransactions: JSON.parse(JSON.stringify((Array.isArray(appState.modalTransactions) ? appState.modalTransactions : []).filter(tx => tx.type === 'tambah'))),
+                totalQty: detailItems.reduce((sum, item) => sum + (Number(item.qty) || 0), 0),
+                productCount: detailItems.length,
+                items: detailItems,
+                fixedEntries
+            };
+        }
+
+        function saveCurrentModalArchive() {
+            const nameInput = document.getElementById('archive-name-input');
+            const name = (nameInput?.value || '').trim() || ('Arsip Modal ' + new Date().toLocaleDateString('id-ID'));
+            const total = getTotalAsetGabungan();
+            if (total <= 0) {
+                showToast('Belum ada total aset/modal warung untuk diarsipkan. Isi rincian modal terlebih dahulu.');
+                return;
+            }
+            const archive = buildCurrentModalArchive(name);
+            if (!Array.isArray(appState.modalArchives)) appState.modalArchives = [];
+            appState.modalArchives.unshift(archive);
+            appState.modalArchives = appState.modalArchives.slice(0, 30);
+            saveState();
+            downloadModalArchive(archive);
+            renderModalArchivesList();
+            showModalArchiveComparison(archive);
+            if (nameInput) nameInput.value = '';
+            showToast('Arsip modal tersimpan dan file JSON diunduh!');
+        }
+
+        function findCurrentCatalogItem(archivedItem) {
+            const items = appState.items || [];
+            if (archivedItem.productId) {
+                const byId = items.find(item => String(item.id || '') === String(archivedItem.productId));
+                if (byId) return byId;
+            }
+            if (archivedItem.productCode) {
+                const byCode = items.find(item => String(item.kode || '').toLowerCase() === String(archivedItem.productCode).toLowerCase());
+                if (byCode) return byCode;
+            }
+            const key = normalisasiNamaProduk(archivedItem.name || '');
+            return key ? items.find(item => normalisasiNamaProduk(item.name) === key) : null;
+        }
+
+        function formatNumber(value) {
+            return (Number(value) || 0).toLocaleString('id-ID');
+        }
+
+        function calculateArchiveReprice(archive) {
+            const sourceItems = Array.isArray(archive.items) ? archive.items : [];
+            const grouped = new Map();
+
+            sourceItems.forEach(oldItem => {
+                const name = String(oldItem.name || 'Produk tanpa nama').trim();
+                const unit = String(oldItem.unit || 'pcs').trim();
+                const keyName = normalisasiNamaProduk(name) || name.toLowerCase();
+                const key = `${keyName}::${unit.toLowerCase()}`;
+                const qty = Number(oldItem.qty) || 0;
+                const oldPrice = Number(oldItem.oldCostPrice) || 0;
+                const oldSubtotal = Number(oldItem.oldSubtotal);
+                const subtotal = Number.isFinite(oldSubtotal) ? oldSubtotal : Math.round(qty * oldPrice);
+
+                if (!grouped.has(key)) {
+                    grouped.set(key, {
+                        name, unit, qty: 0, oldSubtotal: 0,
+                        oldQtyForAverage: 0, oldPriceFallback: oldPrice,
+                        sourceItems: []
+                    });
+                }
+                const row = grouped.get(key);
+                row.qty += qty;
+                row.oldSubtotal += subtotal;
+                row.oldQtyForAverage += qty;
+                row.sourceItems.push(oldItem);
+            });
+
+            const rows = Array.from(grouped.values()).map(group => {
+                const current = findCurrentCatalogItem(group.sourceItems[0]);
+                const matched = !!current;
+                const latestPrice = matched
+                    ? (Number(current.costPrice) || 0)
+                    : (group.oldQtyForAverage > 0
+                        ? Math.round(group.oldSubtotal / group.oldQtyForAverage)
+                        : group.oldPriceFallback);
+                const oldPrice = group.oldQtyForAverage > 0
+                    ? Math.round(group.oldSubtotal / group.oldQtyForAverage)
+                    : group.oldPriceFallback;
+                return {
+                    name: group.name,
+                    unit: group.unit,
+                    qty: group.qty,
+                    oldPrice,
+                    latestPrice,
+                    oldSubtotal: group.oldSubtotal,
+                    latestSubtotal: Math.round(group.qty * latestPrice),
+                    matched,
+                    changed: matched && latestPrice !== oldPrice
+                };
+            });
+
+            const fixedTotal = (Array.isArray(archive.fixedEntries) ? archive.fixedEntries : [])
+                .reduce((sum, entry) => sum + (Number(entry.amount) || 0), 0);
+            const asset = archive.assetBreakdown || null;
+            const transactions = Array.isArray(archive.modalTransactions) ? archive.modalTransactions : [];
+            const transactionTotal = transactions.filter(tx => tx.type === 'tambah').reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+            const oldBarangTotal = Number(archive.totalOld) || (rows.reduce((sum, row) => sum + row.oldSubtotal, 0) + fixedTotal);
+            const oldTotal = asset && Number.isFinite(Number(asset.totalModal))
+                ? Number(asset.totalModal)
+                : oldBarangTotal + transactionTotal;
+            const archivedCash = asset ? (Number(asset.uangWarung) || 0) : 0;
+            const latestTotal = rows.reduce((sum, row) => sum + row.latestSubtotal, 0) + fixedTotal + archivedCash + transactionTotal;
+            return {
+                rows,
+                oldTotal,
+                latestTotal,
+                difference: latestTotal - oldTotal,
+                unmatchedCount: rows.filter(row => !row.matched).length,
+                changedCount: rows.filter(row => row.changed).length,
+                fixedTotal,
+                totalQty: rows.reduce((sum, row) => sum + (Number(row.qty) || 0), 0),
+                productCount: rows.length
+            };
+        }
+
+        function showModalArchiveComparison(archive) {
+            const box = document.getElementById('modal-archive-comparison');
+            if (!box) return;
+            const result = calculateArchiveReprice(archive);
+            const deltaClass = result.difference > 0 ? 'text-emerald-700' : (result.difference < 0 ? 'text-rose-700' : 'text-slate-800');
+            const rowsHtml = result.rows.map(row => `
+                <div class="grid grid-cols-[1.2fr_0.8fr_0.8fr] gap-1.5 py-2 border-b border-slate-100 text-[10px]">
+                    <div class="min-w-0"><p class="font-extrabold text-slate-800 break-words">${escapeHtml(row.name)}</p><p class="text-slate-500">${escapeHtml(row.qty)} ${escapeHtml(row.unit)}${row.matched ? '' : ' · belum cocok'}</p></div>
+                    <div class="text-right"><p class="text-slate-500">${formatRupiah(row.oldPrice)}</p><p class="font-bold text-slate-700">${formatRupiah(row.oldSubtotal)}</p></div>
+                    <div class="text-right"><p class="${row.changed ? 'text-emerald-700' : 'text-slate-500'}">${formatRupiah(row.latestPrice)}</p><p class="font-extrabold text-slate-900">${formatRupiah(row.latestSubtotal)}</p></div>
+                </div>`).join('');
+            const fixedHtml = result.fixedTotal ? `<p class="text-[10px] text-amber-800 bg-amber-50 rounded-lg p-2">Ada ${formatRupiah(result.fixedTotal)} dari struk gabungan/manual yang tidak memiliki rincian produk. Nominal ini dipertahankan, tidak dihitung ulang.</p>` : '';
+            const warningHtml = result.unmatchedCount ? `<p class="text-[10px] text-rose-700 bg-rose-50 rounded-lg p-2">${result.unmatchedCount} baris produk tidak ditemukan di katalog. Harga lama dipertahankan untuk baris tersebut sampai produk dicocokkan.</p>` : '';
+            box.innerHTML = `
+                <div class="flex items-start justify-between gap-2"><div><p class="text-xs font-extrabold text-violet-950">${escapeHtml(archive.name || 'Arsip Modal')}</p><p class="text-[10px] text-slate-500">Disimpan ${escapeHtml(getArchiveDateLabel(archive.createdAt))}</p></div><span class="text-[9px] font-extrabold px-2 py-1 rounded-full bg-violet-100 text-violet-800">Perbandingan</span></div>
+                <div class="rounded-lg bg-violet-50 border border-violet-100 p-2">
+                    <p class="text-[9px] text-violet-700">Total barang (jumlah unit) · jenis produk</p>
+                    <p class="text-sm font-extrabold text-violet-950">${formatNumber(result.totalQty)} unit · ${formatNumber(result.productCount)} jenis</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="rounded-lg bg-slate-50 p-2">
+                        <p class="text-[9px] text-slate-500">Total harga lama</p>
+                        <p class="text-sm font-extrabold text-slate-900">${formatRupiah(result.oldTotal)}</p>
+                    </div>
+                    <div class="rounded-lg bg-emerald-50 p-2">
+                        <p class="text-[9px] text-emerald-700">Total harga terbaru</p>
+                        <p class="text-sm font-extrabold text-emerald-800">${formatRupiah(result.latestTotal)}</p>
+                    </div>
+                    <div class="col-span-2 rounded-lg bg-slate-50 p-2">
+                        <p class="text-[9px] text-slate-500">Total selisih perubahan harga</p>
+                        <p class="text-base font-extrabold ${deltaClass}">${result.difference > 0 ? '+' : ''}${formatRupiah(result.difference)}</p>
+                    </div>
+                </div>
+                ${archive.assetBreakdown ? `<div class="rounded-lg border border-violet-100 bg-violet-50 p-2 space-y-1">
+                    <p class="text-[10px] font-extrabold text-violet-950">Ringkasan modal saat arsip disimpan</p>
+                    <div class="flex justify-between text-[10px]"><span>Modal barang / stok</span><b>${formatRupiah(archive.assetBreakdown.modalBarang)}</b></div>
+                    <div class="flex justify-between text-[10px]"><span>Uang tersisa di warung</span><b>${formatRupiah(archive.assetBreakdown.uangWarung || 0)}</b></div>
+                    <div class="flex justify-between text-[10px]"><span>Tambahan modal dari bos</span><b>${formatRupiah(archive.assetBreakdown.totalTambahan || 0)}</b></div>
+                    <div class="flex justify-between text-[10px] border-t border-violet-200 pt-1"><b>Total modal tersimpan</b><b>${formatRupiah(archive.assetBreakdown.totalModal)}</b></div>
+                </div>` : ''}
+                ${(Array.isArray(archive.modalTransactions) && archive.modalTransactions.length) ? `<div class="rounded-lg border border-indigo-100 p-2 space-y-1"><p class="text-[10px] font-extrabold text-indigo-950">Riwayat tambah / pengembalian modal</p>${archive.modalTransactions.map(tx => `<div class="border-t border-indigo-50 pt-1 text-[9px]"><div class="flex justify-between gap-2"><b>${tx.type === 'tambah' ? 'Tambah Uang Modal' : 'Pengembalian Modal'}</b><b>${formatRupiah(tx.amount)}</b></div><p class="text-slate-600">${escapeHtml(tx.note || '')}</p><p class="text-slate-400">${escapeHtml(getArchiveDateLabel(tx.createdAt))}</p></div>`).join('')}</div>` : ''}
+                <div class="grid grid-cols-[1.2fr_0.8fr_0.8fr] gap-1.5 text-[9px] font-extrabold text-slate-500 border-b border-slate-200 pb-1"><span>Produk / Qty</span><span class="text-right">Harga lama</span><span class="text-right">Harga terbaru</span></div>
+                <div class="max-h-64 overflow-y-auto">${rowsHtml || '<p class="text-[10px] text-slate-500 py-2">Arsip ini tidak memiliki rincian produk satuan.</p>'}</div>
+                ${fixedHtml}${warningHtml}
+                <button type="button" data-archive-action="use-latest" data-archive-id="${escapeHtml(String(archive.id || ''))}" class="w-full py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs cursor-pointer">Gunakan Total Terbaru untuk Adu Modal</button>
+            `;
+            box.classList.remove('hidden');
+            if (!box.dataset.archiveActionsBound) {
+                box.addEventListener('click', event => {
+                    const button = event.target.closest('[data-archive-action="use-latest"]');
+                    if (!button || !box.contains(button)) return;
+                    useLatestArchiveTotalForAdu(button.getAttribute('data-archive-id'));
+                });
+                box.dataset.archiveActionsBound = '1';
+            }
+        }
+
+        function useLatestArchiveTotalForAdu(archiveId) {
+            const archive = (appState.modalArchives || []).find(item => item.id === archiveId) || window.currentUploadedModalArchive;
+            if (!archive) {
+                showToast('Arsip tidak ditemukan. Buka atau upload ulang arsipnya.');
+                return;
+            }
+            const result = calculateArchiveReprice(archive);
+            // Hasil arsip adalah patokan shift sebelumnya: masuk ke Modal Lama.
+            // Jangan mengubah Modal Baru maupun mode hitung otomatis/manual-nya.
+            appState.modalLama = Math.max(0, Math.round(Number(result.latestTotal) || 0));
+            saveState();
+            syncInputsFromState();
+            updateSummaryUI();
+            switchMainTab('adu');
+            const modalLamaInput = document.getElementById('input-modal-lama');
+            if (modalLamaInput) modalLamaInput.value = appState.modalLama > 0 ? formatDots(appState.modalLama) : '';
+            showToast(`Berhasil! ${formatRupiah(appState.modalLama)} masuk ke kolom Modal Lama. Modal Baru tidak diubah.`);
+        }
+
+        function renderModalArchivesList() {
+            const box = document.getElementById('modal-archives-list');
+            if (!box) return;
+            const archives = Array.isArray(appState.modalArchives) ? appState.modalArchives : [];
+            if (!archives.length) {
+                box.innerHTML = '<p class="text-[10px] text-violet-700">Belum ada arsip tersimpan di perangkat ini. File arsip tetap bisa disimpan dan dipindahkan lewat tombol unduh/upload.</p>';
+                return;
+            }
+
+            box.innerHTML = archives.map(archive => {
+                const result = calculateArchiveReprice(archive);
+                const rawId = String(archive.id || '');
+                const archiveId = escapeHtml(rawId);
+                const isEditing = String(editingModalArchiveId) === rawId;
+                const isDeleting = String(deletingModalArchiveId) === rawId;
+                const title = escapeHtml(archive.name || 'Arsip Modal');
+                const editor = isEditing ? `
+                    <div class="mt-2 space-y-1.5">
+                        <input type="text" data-archive-edit-input="${archiveId}" value="${title}" maxlength="80" class="w-full bg-white border border-amber-300 rounded-lg px-2.5 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-500" aria-label="Nama arsip baru">
+                        <div class="flex gap-1.5">
+                            <button type="button" data-archive-action="save-rename" data-archive-id="${archiveId}" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 text-white text-[10px] font-extrabold">Simpan Nama</button>
+                            <button type="button" data-archive-action="cancel-rename" data-archive-id="${archiveId}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold">Batal</button>
+                        </div>
+                    </div>` : '';
+                const deleteConfirm = isDeleting ? `
+                    <div class="mt-2 rounded-lg bg-rose-50 border border-rose-200 p-2">
+                        <p class="text-[10px] font-bold text-rose-800">Yakin hapus arsip ini dari aplikasi?</p>
+                        <div class="flex gap-1.5 mt-1.5">
+                            <button type="button" data-archive-action="confirm-delete" data-archive-id="${archiveId}" class="px-2.5 py-1.5 rounded-lg bg-rose-700 text-white text-[10px] font-extrabold">Ya, Hapus</button>
+                            <button type="button" data-archive-action="cancel-delete" data-archive-id="${archiveId}" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-[10px] font-bold">Batal</button>
+                        </div>
+                    </div>` : '';
+                return `
+                    <div class="bg-white border border-violet-200 rounded-xl p-2.5" data-archive-row="${archiveId}">
+                        <div class="flex items-start gap-2">
+                            <div class="min-w-0 flex-1">
+                                <p class="text-[11px] font-extrabold text-slate-900 break-words">${title}</p>
+                                <p class="text-[9px] text-slate-500">${escapeHtml(getArchiveDateLabel(archive.createdAt))} · ${formatRupiah(archive.assetBreakdown?.totalModal ?? archive.totalOld ?? 0)}</p>
+                                <p class="text-[9px] text-violet-700">${formatNumber(result.totalQty)} unit · ${formatNumber(result.productCount)} jenis produk</p>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-end gap-1 shrink-0">
+                                <button type="button" data-archive-action="open" data-archive-id="${archiveId}" class="px-2 py-1.5 rounded-lg bg-violet-700 text-white text-[10px] font-extrabold">Buka</button>
+                                <button type="button" data-archive-action="download" data-archive-id="${archiveId}" class="px-2 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold">File</button>
+                                <button type="button" data-archive-action="edit" data-archive-id="${archiveId}" class="px-2 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-bold">Edit</button>
+                                <button type="button" data-archive-action="delete" data-archive-id="${archiveId}" class="px-2 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-[10px] font-bold">Hapus</button>
+                            </div>
+                        </div>
+                        ${editor}${deleteConfirm}
+                    </div>`;
+            }).join('');
+
+            if (!box.dataset.archiveActionsBound) {
+                box.addEventListener('click', event => {
+                    const button = event.target.closest('[data-archive-action]');
+                    if (!button || !box.contains(button)) return;
+                    const id = button.getAttribute('data-archive-id');
+                    const action = button.getAttribute('data-archive-action');
+                    if (action === 'open') openSavedModalArchive(id);
+                    else if (action === 'download') downloadSavedModalArchive(id);
+                    else if (action === 'edit') startRenameSavedModalArchive(id);
+                    else if (action === 'save-rename') saveRenameSavedModalArchive(id);
+                    else if (action === 'cancel-rename') { editingModalArchiveId = null; renderModalArchivesList(); }
+                    else if (action === 'delete') { deletingModalArchiveId = id; editingModalArchiveId = null; renderModalArchivesList(); }
+                    else if (action === 'confirm-delete') deleteSavedModalArchive(id);
+                    else if (action === 'cancel-delete') { deletingModalArchiveId = null; renderModalArchivesList(); }
+                });
+                box.addEventListener('keydown', event => {
+                    if (event.key !== 'Enter') return;
+                    const input = event.target.closest('[data-archive-edit-input]');
+                    if (input) saveRenameSavedModalArchive(input.getAttribute('data-archive-edit-input'));
+                });
+                box.dataset.archiveActionsBound = '1';
+            }
+        }
+
+        function startRenameSavedModalArchive(archiveId) {
+            const archive = (appState.modalArchives || []).find(item => String(item.id) === String(archiveId));
+            if (!archive) { showToast('Arsip tidak ditemukan.'); return; }
+            editingModalArchiveId = String(archiveId);
+            deletingModalArchiveId = null;
+            renderModalArchivesList();
+            const input = Array.from(document.querySelectorAll('[data-archive-edit-input]')).find(el => String(el.getAttribute('data-archive-edit-input')) === String(archiveId));
+            if (input) { input.focus(); input.select(); }
+        }
+
+        function saveRenameSavedModalArchive(archiveId) {
+            const archive = (appState.modalArchives || []).find(item => String(item.id) === String(archiveId));
+            const input = Array.from(document.querySelectorAll('[data-archive-edit-input]')).find(el => String(el.getAttribute('data-archive-edit-input')) === String(archiveId));
+            if (!archive || !input) { showToast('Kolom edit arsip tidak ditemukan.'); return; }
+            const cleanName = input.value.trim();
+            if (!cleanName) { showToast('Nama arsip tidak boleh kosong.'); input.focus(); return; }
+            archive.name = cleanName;
+            editingModalArchiveId = null;
+            saveState();
+            renderModalArchivesList();
+            const comparison = document.getElementById('modal-archive-comparison');
+            if (comparison && !comparison.classList.contains('hidden')) {
+                const openButton = comparison.querySelector('[data-archive-action="use-latest"]');
+                if (openButton && String(openButton.getAttribute('data-archive-id')) === String(archiveId)) showModalArchiveComparison(archive);
+            }
+            showToast('Nama arsip berhasil diperbarui.');
+        }
+
+        function deleteSavedModalArchive(archiveId) {
+            const exists = (appState.modalArchives || []).some(item => String(item.id) === String(archiveId));
+            if (!exists) { showToast('Arsip tidak ditemukan.'); return; }
+            appState.modalArchives = (appState.modalArchives || []).filter(item => String(item.id) !== String(archiveId));
+            editingModalArchiveId = null;
+            deletingModalArchiveId = null;
+            if (window.currentUploadedModalArchive && String(window.currentUploadedModalArchive.id) === String(archiveId)) {
+                window.currentUploadedModalArchive = null;
+            }
+            saveState();
+            renderModalArchivesList();
+            const comparison = document.getElementById('modal-archive-comparison');
+            if (comparison) {
+                const openId = comparison.querySelector('[data-archive-action="use-latest"]')?.getAttribute('data-archive-id');
+                if (String(openId) === String(archiveId)) { comparison.innerHTML = ''; comparison.classList.add('hidden'); }
+            }
+            showToast('Arsip berhasil dihapus dari penyimpanan aplikasi.');
+        }
+
+        function openSavedModalArchive(archiveId) {
+            const archive = (appState.modalArchives || []).find(item => item.id === archiveId);
+            if (archive) showModalArchiveComparison(archive);
+        }
+
+        function downloadSavedModalArchive(archiveId) {
+            const archive = (appState.modalArchives || []).find(item => item.id === archiveId);
+            if (archive) downloadModalArchive(archive);
+        }
+
+        function importModalArchiveFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const archive = JSON.parse(reader.result);
+                    if (!archive || archive.format !== 'APLUSAN_MODAL_ARCHIVE' || !Array.isArray(archive.items) || !Number.isFinite(Number(archive.totalOld))) {
+                        throw new Error('Format arsip tidak cocok');
+                    }
+                    if (!archive.id) archive.id = 'archive-upload-' + Date.now();
+                    if (!archive.createdAt) archive.createdAt = Date.now();
+                    if (!Array.isArray(archive.fixedEntries)) archive.fixedEntries = [];
+                    window.currentUploadedModalArchive = archive;
+                    if (!Array.isArray(appState.modalArchives)) appState.modalArchives = [];
+                    const existingIndex = appState.modalArchives.findIndex(item => item.id === archive.id);
+                    if (existingIndex >= 0) appState.modalArchives[existingIndex] = archive;
+                    else appState.modalArchives.unshift(archive);
+                    appState.modalArchives = appState.modalArchives.slice(0, 30);
+                    saveState();
+                    renderModalArchivesList();
+                    showModalArchiveComparison(archive);
+                    showToast('Arsip berhasil di-upload. Harga terbaru sudah dihitung dari katalog saat ini.');
+                } catch (err) {
+                    showToast('File bukan arsip modal Aplusan atau datanya rusak.');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
         function exportJsonFile() {
             const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -3971,6 +5000,7 @@
                             ...appState,
                             ...parsed,
                             items: rapikanDanDeduplikasiDaftar(parsed.items),
+                            modalArchives: Array.isArray(parsed.modalArchives) ? parsed.modalArchives : (appState.modalArchives || []),
                             warungName: LOCKED_APP_TITLE,
                             ownerName: LOCKED_APP_CREATOR,
                             subtitleText: LOCKED_APP_SUBTITLE
@@ -4091,6 +5121,7 @@
 
             const laciInput = document.getElementById('input-laci-qris-adu');
             if (laciInput) laciInput.value = appState.laciQrisTotal > 0 ? formatDots(appState.laciQrisTotal) : '';
+            renderModalTransactionHistory();
         }
 
         function handleAndroidBackAction(e) {
@@ -4142,6 +5173,8 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             history.pushState({ appView: 'active' }, '');
+            window.addEventListener('scroll', updateFloatingNavigation, { passive: true });
+            window.addEventListener('resize', updateFloatingNavigation);
             initItemsListDelegation();
             loadState();
             renderHeaderProfile();
