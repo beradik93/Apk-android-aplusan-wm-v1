@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Aplusan Warung Madura - Created by Ahmad KH</title>
-    <!-- Build: V4.2 - Perbaikan daftar hapus, tombol selesai, riwayat & header scroll -->
+    <!-- Build: V4.9 - Perbaikan keluar mode pencarian & input jumlah mode normal -->
     <!-- PWA & Mobile App Meta Tags (Android & iOS) -->
     <meta name="theme-color" content="#064e3b">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -164,9 +164,127 @@
             scroll-padding-top: 10px;
             scroll-padding-bottom: 48vh;
         }
+
+
+        /* iOS: cegah efek rubber-band saat halaman ditarik melewati batas scroll. */
+        html, body {
+            overscroll-behavior-y: none;
+        }
+        body.search-focus,
+        body.keyboard-open {
+            overscroll-behavior: none;
+        }
+
+        /* Mode pencarian V4.8: hanya panel pencarian yang menjadi overlay viewport.
+           Tidak mengunci seluruh BODY karena iOS Safari dapat salah menghitung tinggi
+           BODY fixed saat keyboard numerik membuka/menutup visual viewport. */
+        html.search-lock-root,
+        body.search-focus {
+            overscroll-behavior: none !important;
+        }
+        body.search-focus {
+            overflow: hidden !important;
+            padding-bottom: 0 !important;
+        }
+        body.search-focus #main-app-header,
+        body.search-focus main > nav {
+            display: none !important;
+        }
+        body.search-focus main {
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+            display: block !important;
+        }
+        body.search-focus #panel-items {
+            position: fixed !important;
+            z-index: 80 !important;
+            top: var(--search-visual-offset, 0px) !important;
+            left: 0 !important;
+            right: 0 !important;
+            width: 100% !important;
+            height: var(--search-viewport-height, 100dvh) !important;
+            max-height: var(--search-viewport-height, 100dvh) !important;
+            box-sizing: border-box !important;
+            margin: 0 !important;
+            padding: 8px 12px 10px !important;
+            background: #f1f5f9 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 8px !important;
+            overflow: hidden !important;
+            min-height: 0 !important;
+        }
+        body.search-focus #panel-items > div:nth-child(1),
+        body.search-focus #panel-items > div:nth-child(2) {
+            display: none !important;
+        }
+        body.search-focus #panel-items > div:nth-child(3) {
+            display: block !important;
+            position: relative !important;
+            z-index: 2 !important;
+            flex: 0 0 auto !important;
+            margin: 0 !important;
+        }
+        body.search-focus #panel-items > div:nth-child(3) #search-mode-back-btn {
+            align-self: flex-start;
+        }
+        body.search-focus #panel-items > div:nth-child(4) {
+            display: flex !important;
+            flex: 0 0 auto !important;
+            margin: 0 !important;
+        }
+        body.search-focus #item-bulk-actions:not(.hidden) {
+            display: flex !important;
+            flex: 0 0 auto !important;
+            margin: 0 !important;
+        }
+        body.search-focus #items-list {
+            display: block !important;
+            flex: 1 1 0 !important;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            overscroll-behavior-y: contain !important;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+            padding: 0 0 16px !important;
+            margin: 0 !important;
+        }
+        body.search-focus #items-list [data-item-card] {
+            scroll-margin-top: 6px;
+        }
+        #search-mode-back-btn {
+            display: none;
+            position: relative;
+            z-index: 6;
+            width: max-content;
+            min-height: 40px;
+            margin: 0 0 8px 0;
+            padding: 0 15px;
+            border: 1px solid #a7f3d0;
+            border-radius: 14px;
+            background: #065f46;
+            color: #fff;
+            box-shadow: 0 3px 12px rgba(15,23,42,.16);
+            font-size: 13px;
+            font-weight: 800;
+            align-items: center;
+            gap: 7px;
+            touch-action: manipulation;
+        }
+        body.search-focus #search-mode-back-btn { display: inline-flex; }
+
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen pb-28">
+    <button type="button" id="search-mode-back-btn" aria-label="Kembali ke menu normal" onpointerdown="event.preventDefault()" onclick="event.preventDefault(); window.exitSearchWorkflowMode && window.exitSearchWorkflowMode()">
+        <span aria-hidden="true">←</span> Kembali
+    </button>
 
     <!-- HEADER UTAMA -->
     <header id="main-app-header" class="sticky top-0 z-30 bg-emerald-900 text-white shadow-lg border-b border-emerald-800">
@@ -316,7 +434,7 @@
                     <div class="relative flex-1 min-w-0">
                         <input type="text" id="search-input" oninput="renderItemsList()" placeholder="Cari beras, rokok, promag, bodrex..."
                             class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-3 pr-10 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:bg-white focus:border-emerald-600">
-                        <button type="button" id="search-clear-btn" onclick="clearItemSearch()" aria-label="Hapus pencarian" title="Hapus pencarian"
+                        <button type="button" id="search-clear-btn" onpointerdown="event.preventDefault()" onclick="event.preventDefault(); event.stopPropagation(); clearItemSearch()" aria-label="Hapus pencarian" title="Hapus pencarian"
                             class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 font-extrabold text-base leading-none items-center justify-center cursor-pointer">×</button>
                     </div>
                     <button type="button" id="filter-filled-btn" onclick="toggleFilterFilled()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 font-bold text-xs shrink-0 cursor-pointer">
@@ -1946,9 +2064,20 @@
         function clearItemSearch() {
             const input = document.getElementById('search-input');
             if (!input) return;
+
+            // Tombol X hanya menghapus kata pencarian dan memperbarui daftar.
+            // Jangan memanggil focus(): pada menu normal, focus() akan memicu
+            // event focus kolom pencarian dan mengaktifkan mode pencarian/fullscreen.
+            const hadFocus = document.activeElement === input;
             input.value = '';
             renderItemsList();
-            input.focus();
+
+            // Jika kolom memang sudah aktif di mode pencarian, biarkan fokusnya
+            // tetap di sana. Jika sebelumnya menu normal, jangan pindahkan fokus.
+            if (hadFocus && document.activeElement !== input) {
+                try { input.focus({ preventScroll: true }); }
+                catch (_) { input.focus(); }
+            }
         }
 
         function updateSearchClearButton() {
@@ -2036,6 +2165,7 @@
                                     -
                                 </button>
                                 <input type="number" step="any" min="0" value="${qty}"
+                                    inputmode="decimal" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false"
                                     data-role="qty-input" data-action="qty-input" data-id="${safeId}"
                                     class="w-14 h-8 text-center bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-extrabold text-slate-900 focus:outline-none focus:border-emerald-600">
                                 <button type="button" data-action="qty-plus" data-id="${safeId}" class="w-8 h-8 rounded-lg bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white font-extrabold text-base flex items-center justify-center cursor-pointer">
@@ -2121,8 +2251,31 @@
 
             container.addEventListener('focusin', (e) => {
                 if (e.target && e.target.matches('[data-role="qty-input"]')) {
-                    e.target.select();
+                    // Fokus jumlah di mode normal tidak boleh mengaktifkan overlay pencarian.
+                    // Jika mode pencarian memang sudah aktif, kelasnya dipertahankan oleh pengelola mode.
                 }
+            });
+
+            container.addEventListener('contextmenu', (e) => {
+                if (e.target && e.target.closest('[data-role="qty-input"]')) {
+                    e.preventDefault();
+                }
+            });
+
+            container.addEventListener('keydown', (e) => {
+                const input = e.target && e.target.closest('[data-role="qty-input"]');
+                if (!input || (e.key !== 'Enter' && e.key !== 'NumpadEnter')) return;
+
+                // Enter/centang hanya menyimpan jumlah dan menutup keyboard.
+                // Jangan biarkan form/browser memindahkan fokus ke kontrol berikutnya.
+                e.preventDefault();
+                e.stopPropagation();
+                const keepSearchMode = document.body.classList.contains('search-focus');
+                const id = input.getAttribute('data-id');
+                if (id) setItemQty(id, input.value, false);
+                input.blur();
+                if (keepSearchMode) document.body.classList.add('search-focus');
+                document.body.classList.remove('keyboard-open');
             });
 
             container.addEventListener('input', (e) => {
@@ -5514,15 +5667,96 @@
         (function initSmartHeaderAndKeyboardSearch() {
             let lastY = window.scrollY || document.documentElement.scrollTop || 0;
             let scrollTicking = false;
+            let lockedScrollY = 0;
+            let workflowMode = false;
+            let manualExitRequested = false;
             const header = document.getElementById('main-app-header');
             const search = document.getElementById('search-input');
+            const items = document.getElementById('items-list');
+            const main = document.querySelector('main');
+            const backButton = document.getElementById('search-mode-back-btn');
+            const searchPanelCard = document.querySelector('#panel-items > div:nth-child(3)');
+            if (backButton && searchPanelCard) {
+                // Tombol berada dalam alur layout, tepat di atas kolom pencarian.
+                searchPanelCard.insertBefore(backButton, searchPanelCard.firstChild);
+            }
+            const isQuantityInput = (el) => Boolean(el && el.matches && el.matches('[data-role="qty-input"]'));
+            const isSearchWorkflowFocused = () =>
+                document.activeElement === search || isQuantityInput(document.activeElement);
+
+            const setViewportHeight = () => {
+                const vv = window.visualViewport;
+                const h = vv ? vv.height : window.innerHeight;
+                document.documentElement.style.setProperty('--search-viewport-height', `${Math.max(220, h)}px`);
+                if (workflowMode && vv) {
+                    document.documentElement.style.setProperty('--search-visual-offset', `${Math.max(0, vv.offsetTop || 0)}px`);
+                }
+            };
+
+            const enterWorkflowMode = () => {
+                if (workflowMode) return;
+                workflowMode = true;
+                lockedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+                setViewportHeight();
+                document.documentElement.classList.add('search-lock-root');
+                document.body.classList.add('search-focus');
+                if (header) {
+                    header.classList.remove('header-hidden');
+                    header.style.transform = '';
+                }
+                // Mulai dari daftar bagian atas; yang bergulir hanya daftar produk.
+                if (items) items.scrollTop = 0;
+            };
+
+            const exitWorkflowMode = () => {
+                const wasActive = workflowMode || document.body.classList.contains('search-focus') ||
+                    document.documentElement.classList.contains('search-lock-root');
+                workflowMode = false;
+                document.body.classList.remove('search-focus', 'keyboard-open');
+                document.documentElement.classList.remove('search-lock-root');
+                // Bersihkan seluruh variabel viewport supaya tidak terbawa ke menu normal.
+                ['--search-lock-top', '--search-viewport-height', '--search-visual-offset'].forEach(name => {
+                    document.documentElement.style.removeProperty(name);
+                });
+                if (wasActive) {
+                    const mainEl = document.querySelector('main');
+                    const panel = document.getElementById('panel-items');
+                    // Pastikan tidak ada style inline sisa dari transisi mode.
+                    if (mainEl) {
+                        ['height', 'max-height', 'overflow', 'position', 'transform'].forEach(name => mainEl.style.removeProperty(name));
+                    }
+                    if (panel) {
+                        ['height', 'max-height', 'overflow', 'position', 'top', 'left', 'right', 'width', 'z-index'].forEach(name => panel.style.removeProperty(name));
+                    }
+                    // Tunggu perubahan viewport/keyboard iOS selesai, baru pulihkan posisi halaman.
+                    requestAnimationFrame(() => requestAnimationFrame(() => {
+                        window.scrollTo({ top: lockedScrollY, left: 0, behavior: 'instant' });
+                        lastY = lockedScrollY;
+                        if (header) {
+                            header.classList.remove('header-hidden');
+                            header.style.removeProperty('transform');
+                        }
+                    }));
+                }
+            };
+
+            window.exitSearchWorkflowMode = () => {
+                manualExitRequested = true;
+                const active = document.activeElement;
+                if (active && typeof active.blur === 'function') active.blur();
+                // iOS perlu waktu untuk menutup keyboard sebelum layout normal dipulihkan.
+                setTimeout(() => {
+                    exitWorkflowMode();
+                    manualExitRequested = false;
+                }, 320);
+            };
 
             const handleScroll = () => {
-                if (scrollTicking) return;
+                if (workflowMode || scrollTicking) return;
                 scrollTicking = true;
                 requestAnimationFrame(() => {
                     const y = window.scrollY || document.documentElement.scrollTop || 0;
-                    if (header && !(document.activeElement === search)) {
+                    if (header) {
                         if (y <= 80 || y < lastY - 5) {
                             header.classList.remove('header-hidden');
                             header.style.transform = '';
@@ -5536,52 +5770,88 @@
                 });
             };
             window.addEventListener('scroll', handleScroll, { passive: true });
-            document.addEventListener('scroll', handleScroll, { passive: true, capture: true });
 
             if (search) {
-                const keepSearchAtTop = () => {
-                    if (!document.body.classList.contains('search-focus')) return;
-                    const top = search.getBoundingClientRect().top;
-                    if (top > 14 || top < 0) {
-                        window.scrollBy({ top: top - 14, behavior: 'auto' });
-                    }
-                };
-
                 search.addEventListener('focus', () => {
-                    document.body.classList.add('search-focus', 'keyboard-open');
-                    if (header) {
-                        header.classList.remove('header-hidden');
-                        header.style.transform = '';
-                    }
-                    // Setelah header disembunyikan, tempatkan kolom cari di bagian atas.
+                    enterWorkflowMode();
+                    document.body.classList.add('keyboard-open');
                     requestAnimationFrame(() => {
-                        window.scrollTo({ top: Math.max(0, window.scrollY + search.getBoundingClientRect().top - 14), behavior: 'smooth' });
-                        setTimeout(keepSearchAtTop, 280);
-                        setTimeout(keepSearchAtTop, 520);
+                        if (items) items.scrollTop = 0;
                     });
                 });
+
                 search.addEventListener('blur', () => {
                     setTimeout(() => {
-                        document.body.classList.remove('search-focus', 'keyboard-open');
-                    }, 180);
+                        if (manualExitRequested) return;
+                        if (isQuantityInput(document.activeElement)) {
+                            document.body.classList.add('search-focus');
+                            return;
+                        }
+                        // Tap di luar area pencarian mengembalikan tata letak normal.
+                        if (!isSearchWorkflowFocused() && document.activeElement !== document.body) {
+                            exitWorkflowMode();
+                        }
+                    }, 100);
                 });
             }
+
+            if (items) {
+                items.addEventListener('focusin', (e) => {
+                    if (!isQuantityInput(e.target)) return;
+                    // Jumlah hanya mempertahankan overlay bila pencarian memang sedang aktif.
+                    // Fokus jumlah dari menu normal tidak pernah mengaktifkan/mengubah mode.
+                    if (workflowMode) document.body.classList.add('search-focus');
+                    else document.body.classList.remove('search-focus', 'keyboard-open');
+                });
+                items.addEventListener('focusout', () => {
+                    setTimeout(() => {
+                        if (manualExitRequested) return;
+                        if (isSearchWorkflowFocused()) return;
+                        if (document.activeElement === document.body) {
+                            // Enter/Done di mode pencarian menutup keyboard tanpa keluar.
+                            // Di mode normal, jangan menambahkan kelas search-focus.
+                            if (workflowMode) document.body.classList.add('search-focus');
+                            document.body.classList.remove('keyboard-open');
+                        } else if (workflowMode) {
+                            exitWorkflowMode();
+                        }
+                    }, 100);
+                });
+            }
+
+            // Tombol X menghapus teks, tetapi mempertahankan mode pencarian agar bisa
+            // langsung mengetik pencarian baru. Keluar dilakukan dengan mengetuk area lain.
             setInterval(purgeExpiredDeletedItems, 60 * 60 * 1000);
 
             if (window.visualViewport) {
                 const updateKeyboard = () => {
-                    const searchActive = document.activeElement === search;
-                    const isKeyboard = window.visualViewport.height < window.innerHeight * 0.78;
-                    document.body.classList.toggle('keyboard-open', isKeyboard && searchActive);
-                    if (searchActive) requestAnimationFrame(() => {
-                        // Saat tinggi viewport berubah karena keyboard, pertahankan kolom cari di atas.
-                        const top = search.getBoundingClientRect().top;
-                        if (top > 18) window.scrollBy({ top: top - 18, behavior: 'auto' });
-                    });
+                    if (!workflowMode) return;
+                    setViewportHeight();
+                    const active = document.activeElement;
+                    const isKeyboard = window.visualViewport.height < window.innerHeight * 0.82;
+                    document.body.classList.toggle('keyboard-open', isKeyboard && isSearchWorkflowFocused());
+
+                    if (isQuantityInput(active) && items) {
+                        requestAnimationFrame(() => {
+                            const inputRect = active.getBoundingClientRect();
+                            const listRect = items.getBoundingClientRect();
+                            const visibleBottom = Math.min(
+                                listRect.bottom,
+                                window.visualViewport.offsetTop + window.visualViewport.height - 14
+                            );
+                            if (inputRect.bottom > visibleBottom) {
+                                items.scrollTop += inputRect.bottom - visibleBottom + 12;
+                            }
+                        });
+                    }
                 };
                 window.visualViewport.addEventListener('resize', updateKeyboard);
                 window.visualViewport.addEventListener('scroll', updateKeyboard);
             }
+            window.addEventListener('resize', () => {
+                if (workflowMode) setViewportHeight();
+                // Resize dalam mode normal (mis. keyboard jumlah) tidak boleh mengubah kelas mode.
+            });
         })();
 
 </script>
