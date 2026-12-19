@@ -4524,17 +4524,49 @@
             });
         }
 
-        function downloadModalArchive(archive) {
-            const blob = new Blob([JSON.stringify(archive, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
+        async function downloadModalArchive(archive) {
+            const json = JSON.stringify(archive, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
             const safeName = String(archive.name || 'arsip-modal').replace(/[^a-z0-9-_]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase();
-            a.download = `arsip-modal-${safeName || 'warung'}-${new Date(archive.createdAt).toISOString().slice(0, 10)}.json`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            const fileName = `arsip-modal-${safeName || 'warung'}-${new Date(archive.createdAt || Date.now()).toISOString().slice(0, 10)}.json`;
+
+            // Android WebView: gunakan menu berbagi native agar pengguna dapat memilih
+            // Files/Save to device, alih-alih mengandalkan anchor download yang sering diabaikan WebView.
+            try {
+                const file = new File([blob], fileName, { type: 'application/json' });
+                if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        title: 'Simpan Arsip Modal Aplusan',
+                        text: 'Pilih Simpan ke File/Download untuk menyimpan cadangan arsip modal.'
+                    });
+                    showToast('Menu berbagi terbuka. Pilih Simpan ke File atau Download.');
+                    return;
+                }
+            } catch (err) {
+                if (err && err.name === 'AbortError') {
+                    showToast('Penyimpanan arsip dibatalkan. Arsip tetap tersimpan di aplikasi.');
+                    return;
+                }
+                console.warn('Berbagi file gagal, mencoba unduhan browser:', err);
+            }
+
+            // Fallback untuk browser/WebView yang tidak mendukung berbagi file.
+            try {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 10000);
+                showToast('Permintaan unduh dikirim. Jika tidak muncul, gunakan tombol File lagi.');
+            } catch (err) {
+                console.error('Unduh arsip gagal:', err);
+                showToast('Tidak bisa mengunduh otomatis. Arsip tetap tersimpan di dalam aplikasi.');
+            }
         }
 
         function buildCurrentModalArchive(name) {
@@ -4641,7 +4673,7 @@
             renderModalArchivesList();
             showModalArchiveComparison(archive);
             if (nameInput) nameInput.value = '';
-            showToast('Arsip modal tersimpan dan file JSON diunduh!');
+            showToast('Arsip modal tersimpan di aplikasi. Pilih Simpan ke File pada menu Android untuk membuat cadangan.');
         }
 
         function findCurrentCatalogItem(archivedItem) {
