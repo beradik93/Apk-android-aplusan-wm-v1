@@ -198,6 +198,11 @@
             overflow: visible !important;
             display: block !important;
         }
+        /* Profil petugas harus berada di atas panel pencarian layar penuh. */
+        body.search-focus #modal-profile {
+            z-index: 200 !important;
+        }
+
         body.search-focus #panel-items {
             position: fixed !important;
             z-index: 80 !important;
@@ -787,12 +792,30 @@
             </div>
 
             <div class="px-5 pt-3">
-                <button type="button" onclick="document.getElementById('receipt-history-section')?.scrollIntoView({behavior:'smooth',block:'start'})"
+                <button type="button" onclick="openProfileSection('receipt-history-section')"
                     class="w-full rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-extrabold text-xs py-2.5">
                     🧾 Buka Riwayat Cetak &amp; Struk Gabungan Teman
                 </button>
             </div>
-            <form onsubmit="handleProfileSubmit(event)" class="p-5 space-y-3.5">
+            
+                <div id="profile-shortcut-menu" class="px-5 pb-5 grid grid-cols-1 gap-2">
+                    <button type="button" onclick="openProfileSection('profile-settings-section')" class="w-full flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-left shadow-sm">
+                        <span class="text-xl">⚙️</span><span class="flex-1"><b class="block text-xs text-slate-900">Pengaturan Warung</b><small class="text-[10px] text-slate-500">Alamat, WhatsApp, rak, dan shift</small></span><b>›</b>
+                    </button>
+                    <button type="button" onclick="openProfileSection('receipt-history-section')" class="w-full flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-left shadow-sm">
+                        <span class="text-xl">🧾</span><span class="flex-1"><b class="block text-xs text-emerald-950">Riwayat Cetak Struk</b><small class="text-[10px] text-emerald-800">Lihat struk yang pernah dicetak</small></span><b>›</b>
+                    </button>
+                    <button type="button" onclick="openProfileSection('staff-identity-section')" class="w-full flex items-center gap-3 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-left shadow-sm">
+                        <span class="text-xl">👤</span><span class="flex-1"><b class="block text-xs text-indigo-950">Identitas Petugas</b><small class="text-[10px] text-indigo-800">Nama petugas aktif</small></span><b>›</b>
+                    </button>
+                    <button type="button" onclick="openProfileSection('staff-product-history-section')" class="w-full flex items-center gap-3 rounded-xl border border-sky-200 bg-sky-50 p-3 text-left shadow-sm">
+                        <span class="text-xl">📦</span><span class="flex-1"><b class="block text-xs text-sky-950">Riwayat Tambah Produk</b><small class="text-[10px] text-sky-800">Kalender penambahan produk</small></span><b>›</b>
+                    </button>
+                    <button type="button" onclick="openProfileSection('staff-price-history-section')" class="w-full flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-left shadow-sm">
+                        <span class="text-xl">💰</span><span class="flex-1"><b class="block text-xs text-amber-950">Riwayat Ganti Harga</b><small class="text-[10px] text-amber-800">Kalender perubahan harga</small></span><b>›</b>
+                    </button>
+                </div>
+<section id="profile-settings-section" class="hidden"><div class="px-5 pt-4"><button type="button" onclick="backToProfileMenu()" class="rounded-lg bg-white border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700">← Kembali ke menu Profil</button></div><form onsubmit="handleProfileSubmit(event)" class="p-5 space-y-3.5">
                 <div class="bg-emerald-950 text-white rounded-2xl p-4 border border-emerald-800 space-y-2.5 shadow-sm">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950">
@@ -871,10 +894,10 @@
                     <button type="button" onclick="closeProfileModal()" class="flex-1 py-3 rounded-xl bg-slate-100 font-bold text-xs text-slate-700 cursor-pointer">Batal</button>
                     <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 font-extrabold text-xs text-white cursor-pointer">Simpan Pengaturan</button>
                 </div>
-            </form>
+            </form></section>
 
             <section class="px-5 pb-5 space-y-3">
-                <div id="receipt-history-section" class="rounded-2xl border border-emerald-200 bg-emerald-50 p-3 space-y-3 scroll-mt-4">
+                <div id="receipt-history-section" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50 p-3 space-y-3 scroll-mt-4"><button type="button" onclick="backToProfileMenu()" class="mb-2 rounded-lg bg-white border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700">← Kembali ke menu Profil</button>
                     <div class="flex items-center justify-between gap-2">
                         <div>
                             <h4 class="text-sm font-extrabold text-emerald-950">🧾 Riwayat Cetak Struk</h4>
@@ -897,6 +920,48 @@
                     </div>
                     <div id="receipt-history-selected-label" class="text-xs font-extrabold text-slate-800">Pilih tanggal pada kalender</div>
                     <div id="receipt-history-list" class="space-y-2"></div>
+                </div>
+                <div id="staff-identity-section" class="hidden rounded-2xl border border-indigo-200 bg-indigo-50 p-3 space-y-2.5"><button type="button" onclick="backToProfileMenu()" class="mb-2 rounded-lg bg-white border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700">← Kembali ke menu Profil</button>
+                    <div>
+                        <h4 class="text-sm font-extrabold text-indigo-950">👤 Identitas Petugas</h4>
+                        <p class="text-[10px] text-indigo-800">Nama wajib diisi. Nama ini dicatat saat menambah produk dan mengganti harga, termasuk dari perangkat yang memakai Firebase yang sama.</p>
+                    </div>
+                    <label class="block text-[10px] font-bold text-indigo-900">Nama petugas aktif *</label>
+                    <input id="staff-name-input" type="text" maxlength="40" placeholder="Mis: Ahmad / Budi" class="w-full rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs font-bold">
+                    <p id="staff-identity-status" class="text-[10px] text-indigo-800">Identitas belum diatur.</p>
+                    <button type="button" onclick="saveStaffIdentity()" class="w-full rounded-xl bg-indigo-700 px-3 py-2.5 text-xs font-extrabold text-white">Simpan Nama Petugas</button>
+                </div>
+                <div id="staff-product-history-section" class="hidden rounded-2xl border border-sky-200 bg-sky-50 p-3 space-y-2.5"><button type="button" onclick="backToProfileMenu()" class="mb-2 rounded-lg bg-white border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700">← Kembali ke menu Profil</button>
+                    <div class="flex items-center justify-between gap-2">
+                        <div><h4 class="text-sm font-extrabold text-sky-950">📦 Riwayat Tambah Produk</h4><p class="text-[10px] text-sky-800">Catatan produk baru dan nama petugas yang menambahkan.</p></div>
+                        <button type="button" onclick="renderStaffPriceHistory()" class="rounded-lg bg-white border border-sky-200 px-2 py-1 text-[10px] font-bold text-sky-900">Muat ulang</button>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <button type="button" onclick="changeStaffHistoryMonth('product',-1)" class="px-3 py-2 rounded-lg bg-white border border-sky-200 font-black text-sm">‹</button>
+                        <strong id="staff-product-month-label" class="text-xs font-extrabold text-sky-950">Bulan Tahun</strong>
+                        <button type="button" onclick="changeStaffHistoryMonth('product',1)" class="px-3 py-2 rounded-lg bg-white border border-sky-200 font-black text-sm">›</button>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-500"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div>
+                    <div id="staff-product-calendar" class="grid grid-cols-7 gap-1"></div>
+                    <div class="flex items-center gap-2 text-[10px] text-sky-900"><span class="inline-block w-3 h-3 rounded bg-sky-600"></span><span>Tanggal biru = ada produk ditambahkan</span></div>
+                    <div id="staff-product-selected-label" class="text-xs font-extrabold text-slate-800">Pilih tanggal pada kalender</div>
+                    <div id="staff-product-history-list" class="space-y-2"><p class="text-[10px] text-sky-800">Belum ada riwayat tambah produk.</p></div>
+                </div>
+                <div id="staff-price-history-section" class="hidden rounded-2xl border border-amber-200 bg-amber-50 p-3 space-y-2.5"><button type="button" onclick="backToProfileMenu()" class="mb-2 rounded-lg bg-white border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700">← Kembali ke menu Profil</button>
+                    <div class="flex items-center justify-between gap-2">
+                        <div><h4 class="text-sm font-extrabold text-amber-950">💰 Riwayat Ganti Harga</h4><p class="text-[10px] text-amber-800">Harga lama, harga baru, nama petugas, tanggal, dan waktu.</p></div>
+                        <button type="button" onclick="renderStaffPriceHistory()" class="rounded-lg bg-white border border-amber-200 px-2 py-1 text-[10px] font-bold text-amber-900">Muat ulang</button>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <button type="button" onclick="changeStaffHistoryMonth('price',-1)" class="px-3 py-2 rounded-lg bg-white border border-amber-200 font-black text-sm">‹</button>
+                        <strong id="staff-price-month-label" class="text-xs font-extrabold text-amber-950">Bulan Tahun</strong>
+                        <button type="button" onclick="changeStaffHistoryMonth('price',1)" class="px-3 py-2 rounded-lg bg-white border border-amber-200 font-black text-sm">›</button>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-500"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div>
+                    <div id="staff-price-calendar" class="grid grid-cols-7 gap-1"></div>
+                    <div class="flex items-center gap-2 text-[10px] text-amber-900"><span class="inline-block w-3 h-3 rounded bg-amber-500"></span><span>Tanggal kuning = ada perubahan harga</span></div>
+                    <div id="staff-price-selected-label" class="text-xs font-extrabold text-slate-800">Pilih tanggal pada kalender</div>
+                    <div id="staff-price-history-list" class="space-y-2"><p class="text-[10px] text-amber-800">Belum ada riwayat ganti harga.</p></div>
                 </div>
                 <div class="rounded-2xl border border-rose-200 bg-rose-50 p-3 space-y-2">
                     <div class="flex items-center justify-between gap-2">
@@ -1500,6 +1565,14 @@
         const FIREBASE_PERMANENT_URL_KEY = 'aplusan_wm_firebase_permanent_url_v1';
         const FIREBASE_OFFLINE_ONLY_KEY = 'aplusan_wm_firebase_offline_only_v1';
         const FIREBASE_PENDING_QUEUE_KEY = 'aplusan_wm_firebase_pending_queue_v1';
+        const STAFF_NAME_KEY = 'aplusan_wm_staff_name_v1';
+        const STAFF_AUDIT_KEY = 'aplusan_wm_staff_audit_v1';
+        let pendingStaffAction = '';
+        let firebasePriceHistorySource = null;
+        let onlinePriceChangeHistory = [];
+        let currentStaffName = localStorage.getItem(STAFF_NAME_KEY) || '';
+        const staffHistoryMonths = { product: new Date(), price: new Date() };
+        const staffHistorySelectedDates = { product: localDateKey(new Date()), price: localDateKey(new Date()) };
 
         function normalisasiNamaProduk(nama) {
             return String(nama || '')
@@ -2031,42 +2104,225 @@
             }
         }
 
+        function makePriceEventId() {
+            return (window.crypto && typeof crypto.randomUUID === 'function')
+                ? crypto.randomUUID()
+                : `ph_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+        }
+
+        function getStaffAuditHistory() {
+            try { return JSON.parse(localStorage.getItem(STAFF_AUDIT_KEY) || '[]'); } catch (e) { return []; }
+        }
+        function saveStaffAuditEvent(entry) {
+            const rows = getStaffAuditHistory();
+            rows.unshift(entry);
+            localStorage.setItem(STAFF_AUDIT_KEY, JSON.stringify(rows.slice(0, 500)));
+            const idx = onlinePriceChangeHistory.findIndex(x => x.id === entry.id);
+            if (idx < 0) onlinePriceChangeHistory.unshift(entry);
+            publishPriceChangeEvent(entry);
+            renderStaffPriceHistory();
+        }
+        function recordProductAdded(item) {
+            if (!item) return;
+            const at = Date.now();
+            saveStaffAuditEvent({ id: makePriceEventId(), eventType: 'product_added', itemId: String(item.id), itemName: String(item.name || ''), oldPrice: null, newPrice: Number(item.costPrice) || 0, at, note: 'Produk ditambahkan', actor: currentStaffName || localStorage.getItem(STAFF_NAME_KEY) || 'Petugas' });
+        }
         function recordItemPriceChange(item, newPrice, note = 'Edit produk') {
             if (!item) return;
             ensureItemPriceMetadata(item);
             const oldPrice = Number(item.costPrice) || 0;
             const nextPrice = Number(newPrice) || 0;
             if (oldPrice !== nextPrice) {
-                item.priceHistory.push({ price: oldPrice, at: Date.now(), note: 'Harga sebelumnya' });
-                item.priceHistory.push({ price: nextPrice, at: Date.now(), note });
-                // Batasi jumlah catatan agar penyimpanan tetap ringan.
+                const at = Date.now();
+                const eventId = makePriceEventId();
+                const actor = currentStaffName || localStorage.getItem(STAFF_NAME_KEY) || 'Petugas';
+                item.priceHistory.push({ price: oldPrice, at, note: 'Harga sebelumnya', eventId, actor });
+                item.priceHistory.push({ price: nextPrice, at: at + 1, note, eventId, actor });
                 if (item.priceHistory.length > 40) item.priceHistory = item.priceHistory.slice(-40);
+                saveStaffAuditEvent({ id: eventId, eventType: 'price_changed', itemId: String(item.id || buatKodeProdukUnik(item.name)), itemName: String(item.name || ''), oldPrice, newPrice: nextPrice, at, note: String(note || 'Perubahan harga'), actor });
             }
             item.updatedAt = Date.now();
+        }
+        function getCombinedStaffHistory(eventType) {
+            const all = new Map();
+            [...getStaffAuditHistory(), ...onlinePriceChangeHistory].forEach(x => { if (x && x.id) all.set(x.id, x); });
+            return [...all.values()].filter(x => x.eventType === eventType).sort((a,b) => (Number(b.at)||0) - (Number(a.at)||0));
+        }
+        function changeStaffHistoryMonth(type, delta) {
+            const d = staffHistoryMonths[type] || new Date();
+            staffHistoryMonths[type] = new Date(d.getFullYear(), d.getMonth() + delta, 1);
+            renderStaffPriceHistory();
+        }
+        function selectStaffHistoryDate(type, dateKey) {
+            staffHistorySelectedDates[type] = dateKey;
+            renderStaffPriceHistory();
+        }
+        function renderOneStaffHistoryCalendar(type, rows) {
+            const isProduct = type === 'product';
+            const prefix = isProduct ? 'staff-product' : 'staff-price';
+            const month = staffHistoryMonths[type] || new Date();
+            const label = document.getElementById(`${prefix}-month-label`);
+            const calendar = document.getElementById(`${prefix}-calendar`);
+            if (!calendar) return;
+            if (label) label.textContent = month.toLocaleDateString('id-ID', {month:'long', year:'numeric'});
+            const year = month.getFullYear(), monthIndex = month.getMonth();
+            const firstDay = new Date(year, monthIndex, 1).getDay();
+            const days = new Date(year, monthIndex + 1, 0).getDate();
+            const activeDays = new Set(rows.map(x => localDateKey(Number(x.at) || Date.now())));
+            const selected = staffHistorySelectedDates[type];
+            let html = '';
+            for (let i=0; i<firstDay; i++) html += '<span class="min-h-9"></span>';
+            for (let day=1; day<=days; day++) {
+                const key = `${year}-${String(monthIndex+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+                const has = activeDays.has(key), isSelected = selected === key;
+                const base = 'min-h-9 rounded-lg text-xs font-extrabold border transition';
+                const color = has ? (isProduct ? 'bg-sky-600 border-sky-700 text-white' : 'bg-amber-500 border-amber-600 text-amber-950') : 'bg-white border-slate-200 text-slate-500';
+                const ring = isSelected ? ' ring-2 ring-offset-1 ring-slate-800' : '';
+                html += `<button type="button" onclick="selectStaffHistoryDate('${type}','${key}')" class="${base} ${color}${ring}">${day}</button>`;
+            }
+            calendar.innerHTML = html;
+            const selectedLabel = document.getElementById(`${prefix}-selected-label`);
+            if (selectedLabel) selectedLabel.textContent = selected ? `Riwayat tanggal ${new Date(`${selected}T00:00:00`).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}` : 'Pilih tanggal pada kalender';
+            const list = document.getElementById(`${prefix}-history-list`);
+            if (!list) return;
+            const dayRows = selected ? rows.filter(x => localDateKey(Number(x.at)||Date.now()) === selected) : [];
+            const border = isProduct ? 'border-sky-100' : 'border-amber-100';
+            list.innerHTML = dayRows.length ? dayRows.map(x => `<div class="rounded-lg border ${border} bg-white p-2"><div class="flex justify-between gap-2"><b class="text-[11px] text-slate-800">${escapeHtml(x.itemName || 'Produk')}</b><span class="text-[9px] ${isProduct?'text-sky-700':'text-amber-700'}">${isProduct?'Produk baru':'Harga diganti'}</span></div><p class="text-[10px] text-slate-600">${escapeHtml(x.actor || 'Petugas')} · ${new Date(Number(x.at)||Date.now()).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</p><p class="text-[10px] font-bold ${isProduct?'text-sky-800':'text-emerald-800'}">${isProduct ? 'Harga awal: ' : `${formatRupiah(Number(x.oldPrice)||0)} → `}${formatRupiah(Number(x.newPrice)||0)}</p></div>`).join('') : `<p class="text-[10px] ${isProduct?'text-sky-800':'text-amber-800'}">Tidak ada ${isProduct?'produk yang ditambahkan':'perubahan harga'} pada tanggal ini.</p>`;
+        }
+        function renderStaffPriceHistory() {
+            renderOneStaffHistoryCalendar('product', getCombinedStaffHistory('product_added'));
+            renderOneStaffHistoryCalendar('price', getCombinedStaffHistory('price_changed'));
         }
 
         function renderItemPriceHistory(item) {
             ensureItemPriceMetadata(item);
-            const history = [...item.priceHistory].reverse();
+            const local = (Array.isArray(item.priceHistory) ? item.priceHistory : []).map(entry => ({...entry, source: 'Lokal'}));
+            const remote = onlinePriceChangeHistory
+                .filter(entry => String(entry.itemId || '') === String(item.id || '') || normalisasiNamaProduk(entry.itemName) === normalisasiNamaProduk(item.name))
+                .flatMap(entry => [
+                    { price: Number(entry.oldPrice) || 0, at: Number(entry.at) || Date.now(), note: 'Harga sebelumnya', actor: entry.actor, eventId: entry.id, source: 'Online' },
+                    { price: Number(entry.newPrice) || 0, at: (Number(entry.at) || Date.now()) + 1, note: entry.note || 'Perubahan harga', actor: entry.actor, eventId: entry.id, source: 'Online' }
+                ]);
+            const byKey = new Map();
+            [...local, ...remote].forEach(entry => {
+                const key = entry.eventId ? `${entry.eventId}_${entry.price}_${entry.note}` : `${entry.at}_${entry.price}_${entry.note}`;
+                byKey.set(key, entry);
+            });
+            const history = [...byKey.values()].sort((a,b) => (Number(b.at)||0) - (Number(a.at)||0)).slice(0, 60);
             return `
                 <details class="relative shrink-0">
                     <summary class="list-none cursor-pointer whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[9px] font-bold text-slate-500 hover:bg-slate-100">
                         ▸ Riwayat · ${history.length}
                     </summary>
-                    <div class="absolute right-0 top-full z-40 mt-1 w-[min(280px,calc(100vw-72px))] max-h-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2.5 shadow-xl">
+                    <div class="absolute right-0 top-full z-40 mt-1 w-[min(300px,calc(100vw-72px))] max-h-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2.5 shadow-xl">
                         <p class="text-[10px] text-slate-500">Produk dibuat: ${escapeHtml(getArchiveDateLabel(item.createdAt))}</p>
                         ${history.map(entry => `
-                            <div class="flex items-start justify-between gap-2 border-t border-slate-100 pt-1.5 mt-1.5">
-                                <div class="min-w-0">
-                                    <p class="text-[10px] font-bold text-slate-700">${escapeHtml(entry.note || 'Perubahan harga')}</p>
-                                    <p class="text-[9px] text-slate-400">${escapeHtml(getArchiveDateLabel(entry.at))}</p>
+                            <div class="border-t border-slate-100 pt-1.5 mt-1.5">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <p class="text-[10px] font-bold text-slate-700">${escapeHtml(entry.note || 'Perubahan harga')}</p>
+                                        <p class="text-[9px] text-slate-400">${escapeHtml(getArchiveDateLabel(entry.at))}${entry.actor ? ` · ${escapeHtml(entry.actor)}` : ''}${entry.source === 'Online' ? ' · Online' : ''}</p>
+                                    </div>
+                                    <strong class="shrink-0 text-[10px] text-emerald-700">${formatRupiah(Number(entry.price) || 0)}</strong>
                                 </div>
-                                <strong class="shrink-0 text-[10px] text-emerald-700">${formatRupiah(Number(entry.price) || 0)}</strong>
                             </div>
                         `).join('')}
                     </div>
                 </details>
             `;
+        }
+
+        function showStaffIdentityRequired(action) {
+            pendingStaffAction = action || '';
+            const addModal = document.getElementById('modal-add-item');
+            const editModal = document.getElementById('modal-edit-item');
+            if (addModal) addModal.classList.add('hidden');
+            if (editModal) editModal.classList.add('hidden');
+            openProfileModal();
+            showToast('Nama identitas petugas wajib diisi terlebih dahulu.');
+            window.setTimeout(() => {
+                const section = document.getElementById('staff-identity-section');
+                const input = document.getElementById('staff-name-input');
+                section?.scrollIntoView({behavior:'smooth', block:'center'});
+                section?.classList.add('ring-4','ring-indigo-300','ring-offset-2');
+                window.setTimeout(() => section?.classList.remove('ring-4','ring-indigo-300','ring-offset-2'), 2200);
+                input?.focus({preventScroll:true});
+            }, 250);
+        }
+        function hasStaffIdentity() { return !!(localStorage.getItem(STAFF_NAME_KEY) || '').trim(); }
+        function saveStaffIdentity() {
+            const name = (document.getElementById('staff-name-input')?.value || '').trim().replace(/\s+/g, ' ');
+            if (!name) { showToast('Nama petugas wajib diisi.'); document.getElementById('staff-name-input')?.focus(); return; }
+            currentStaffName = name;
+            localStorage.setItem(STAFF_NAME_KEY, name);
+            const status = document.getElementById('staff-identity-status');
+            if (status) status.textContent = `Petugas aktif: ${name}. Identitas tersimpan di perangkat ini.`;
+            showToast(`Identitas ${name} berhasil disimpan.`);
+            const resume = pendingStaffAction;
+            pendingStaffAction = '';
+            if (resume) {
+                closeProfileModal();
+                window.setTimeout(() => {
+                    if (resume === 'add') document.getElementById('modal-add-item')?.classList.remove('hidden');
+                    if (resume === 'edit') document.getElementById('modal-edit-item')?.classList.remove('hidden');
+                }, 180);
+            }
+            renderStaffPriceHistory();
+        }
+        async function publishPriceChangeEvent(entry) {
+            if (!firebaseDbUrl || isOfflineOnlyMode || !navigator.onLine || !entry) return;
+            try {
+                const res = await fetch(`${firebaseDbUrl}/wm_price_change_history/${encodeURIComponent(entry.id)}.json`, {
+                    method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(entry)
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const idx = onlinePriceChangeHistory.findIndex(x => x.id === entry.id);
+                if (idx < 0) onlinePriceChangeHistory.unshift(entry);
+                renderItemsList();
+                renderStaffPriceHistory();
+            } catch (err) {
+                // Riwayat lokal tetap tersimpan meski Firebase sedang tidak tersedia.
+                console.warn('Riwayat harga online belum terkirim:', err);
+            }
+        }
+
+        async function loadOnlinePriceHistory(dbUrl) {
+            if (!dbUrl || isOfflineOnlyMode || !navigator.onLine) return;
+            try {
+                const res = await fetch(`${dbUrl}/wm_price_change_history.json`);
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data && typeof data === 'object') {
+                    onlinePriceChangeHistory = Object.values(data).filter(x => x && x.id);
+                    renderItemsList();
+                    renderStaffPriceHistory();
+                }
+            } catch (e) { /* katalog tetap berfungsi jika riwayat online gagal */ }
+        }
+
+        function connectFirebasePriceHistoryStream(dbUrl) {
+            if (firebasePriceHistorySource) { firebasePriceHistorySource.close(); firebasePriceHistorySource = null; }
+            if (!dbUrl || isOfflineOnlyMode || typeof EventSource === 'undefined') return;
+            loadOnlinePriceHistory(dbUrl);
+            try {
+                firebasePriceHistorySource = new EventSource(`${dbUrl}/wm_price_change_history.json`);
+                const mergeEvent = event => {
+                    try {
+                        const msg = JSON.parse(event.data);
+                        if (!msg) return;
+                        const incoming = [];
+                        if (msg.path === '/' && msg.data && typeof msg.data === 'object') incoming.push(...Object.values(msg.data));
+                        else if (msg.path && msg.path.length > 1 && msg.data) incoming.push(msg.data);
+                        incoming.filter(x => x && x.id).forEach(x => {
+                            const i = onlinePriceChangeHistory.findIndex(old => old.id === x.id);
+                            if (i < 0) onlinePriceChangeHistory.unshift(x); else onlinePriceChangeHistory[i] = x;
+                        });
+                        if (incoming.length) { renderItemsList(); renderStaffPriceHistory(); }
+                    } catch (e) {}
+                };
+                firebasePriceHistorySource.addEventListener('put', mergeEvent);
+                firebasePriceHistorySource.addEventListener('patch', mergeEvent);
+            } catch (e) { firebasePriceHistorySource = null; }
         }
 
         function clearItemSearch() {
@@ -2876,6 +3132,7 @@
 
         function handleAddItemSubmit(e) {
             e.preventDefault();
+            if (!hasStaffIdentity()) { showStaffIdentityRequired('add'); return; }
             const rawName = document.getElementById('add-name').value.trim().replace(/\s+/g, ' ');
             const category = document.getElementById('add-category').value;
             const unit = document.getElementById('add-unit').value;
@@ -2931,10 +3188,11 @@
                 qty,
                 createdAt: Date.now(),
                 updatedAt: Date.now(),
-                priceHistory: [{ price: costPrice, at: Date.now(), note: 'Produk ditambahkan' }]
+                priceHistory: [{ price: costPrice, at: Date.now(), note: 'Produk ditambahkan', actor: currentStaffName }]
             };
 
             appState.items.unshift(newItem);
+            recordProductAdded(newItem);
 
             saveState();
             syncCatalogItemToFirebase(newItem);
@@ -2966,6 +3224,7 @@
 
         function handleEditItemSubmit(e) {
             e.preventDefault();
+            if (!hasStaffIdentity()) { showStaffIdentityRequired('edit'); return; }
             const id = document.getElementById('edit-item-id').value;
             const item = appState.items.find(i => i.id === id);
             if (!item) return;
@@ -3488,11 +3747,17 @@
             document.getElementById('prof-default-rack').value = appState.activeRackLabel || '';
             document.getElementById('prof-shift-from').value = appState.shiftFrom || '';
             document.getElementById('prof-shift-to').value = appState.shiftTo || '';
+            const staffNameInput = document.getElementById('staff-name-input');
+            if (staffNameInput) staffNameInput.value = localStorage.getItem(STAFF_NAME_KEY) || '';
+            currentStaffName = localStorage.getItem(STAFF_NAME_KEY) || '';
+            const staffStatus = document.getElementById('staff-identity-status');
+            if (staffStatus) staffStatus.textContent = currentStaffName ? `Petugas aktif: ${currentStaffName}. Identitas tersimpan di perangkat ini.` : 'Nama petugas belum diatur. Wajib isi sebelum menambah produk atau mengganti harga.';
             document.getElementById('modal-profile').classList.remove('hidden');
             const trashSearch = document.getElementById('deleted-items-search');
             if (trashSearch) trashSearch.value = '';
             renderDeletedItemsList();
             renderReceiptHistoryCalendar();
+            renderStaffPriceHistory();
         }
 
         function closeProfileModal() {
@@ -5326,6 +5591,7 @@
 
         function connectFirebaseRealtimeStream(dbUrl) {
             if (!dbUrl || isOfflineOnlyMode || typeof EventSource === 'undefined') return;
+            connectFirebasePriceHistoryStream(dbUrl);
             if (firebaseEventSource) {
                 firebaseEventSource.close();
                 firebaseEventSource = null;
@@ -6495,5 +6761,20 @@
         if(!document.getElementById('modal-archived-receipts')){ const el=document.createElement('div'); el.id='modal-archived-receipts'; el.className='hidden fixed inset-0 z-[150] bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4'; el.innerHTML='<div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-4 shadow-2xl"><div id="archived-receipts-content"></div></div>'; document.body.appendChild(el); }
 
 </script>
-</body>
+
+<script>
+function openProfileSection(id) {
+  const ids = ['profile-shortcut-menu','profile-settings-section','receipt-history-section','staff-identity-section','staff-product-history-section','staff-price-history-section'];
+  ids.forEach(x => { const el=document.getElementById(x); if(el) el.classList.toggle('hidden', x!==id); });
+  const modal=document.getElementById('modal-profile');
+  if(modal) modal.querySelector('.overflow-y-auto')?.scrollTo({top:0,behavior:'smooth'});
+  if(id==='staff-product-history-section' || id==='staff-price-history-section') {
+    if(typeof renderStaffPriceHistory==='function') renderStaffPriceHistory();
+  }
+}
+function backToProfileMenu() {
+  openProfileSection('profile-shortcut-menu');
+}
+</script>
+\n</body>
 </html>
