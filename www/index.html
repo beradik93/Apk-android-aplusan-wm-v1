@@ -786,6 +786,12 @@
                 <button type="button" onclick="closeProfileModal()" class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-xs font-bold text-emerald-100 cursor-pointer">Tutup</button>
             </div>
 
+            <div class="px-5 pt-3">
+                <button type="button" onclick="document.getElementById('receipt-history-section')?.scrollIntoView({behavior:'smooth',block:'start'})"
+                    class="w-full rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-extrabold text-xs py-2.5">
+                    🧾 Buka Riwayat Cetak &amp; Struk Gabungan Teman
+                </button>
+            </div>
             <form onsubmit="handleProfileSubmit(event)" class="p-5 space-y-3.5">
                 <div class="bg-emerald-950 text-white rounded-2xl p-4 border border-emerald-800 space-y-2.5 shadow-sm">
                     <div class="flex items-center justify-between gap-2">
@@ -868,6 +874,30 @@
             </form>
 
             <section class="px-5 pb-5 space-y-3">
+                <div id="receipt-history-section" class="rounded-2xl border border-emerald-200 bg-emerald-50 p-3 space-y-3 scroll-mt-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h4 class="text-sm font-extrabold text-emerald-950">🧾 Riwayat Cetak Struk</h4>
+                            <p class="text-[10px] text-emerald-800">Dipisahkan per tanggal. Pilih tanggal hijau untuk melihat struk.</p>
+                        </div>
+                        <span id="receipt-history-count" class="rounded-full bg-white px-2 py-1 text-[10px] font-extrabold text-emerald-800">0 struk</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <button type="button" onclick="changeReceiptHistoryMonth(-1)" class="px-3 py-2 rounded-lg bg-white border border-emerald-200 font-black text-sm">‹</button>
+                        <strong id="receipt-history-month-label" class="text-xs font-extrabold text-emerald-950">Bulan Tahun</strong>
+                        <button type="button" onclick="changeReceiptHistoryMonth(1)" class="px-3 py-2 rounded-lg bg-white border border-emerald-200 font-black text-sm">›</button>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-500">
+                        <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+                    </div>
+                    <div id="receipt-history-calendar" class="grid grid-cols-7 gap-1"></div>
+                    <div class="flex items-center gap-2 text-[10px] text-emerald-900">
+                        <span class="inline-block w-3 h-3 rounded bg-emerald-600"></span>
+                        <span>Tanggal hijau = ada riwayat cetak</span>
+                    </div>
+                    <div id="receipt-history-selected-label" class="text-xs font-extrabold text-slate-800">Pilih tanggal pada kalender</div>
+                    <div id="receipt-history-list" class="space-y-2"></div>
+                </div>
                 <div class="rounded-2xl border border-rose-200 bg-rose-50 p-3 space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <div>
@@ -1082,6 +1112,7 @@
                         <select id="print-receipt-mode" onchange="onPrintModeChange()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-extrabold text-emerald-950">
                             <option value="barang">Struk Cek Barang &amp; Rak Saja (1 Per Satu)</option>
                             <option value="gabungan">Struk Gabungan Semua Struk &amp; Rak (1 Cetak Struk)</option>
+                            <option value="batch">Cetak Ulang Struk Tersimpan</option>
                             <option value="adu">Struk Adu Modal &amp; Bagi Hasil Saja (Tanpa Daftar Barang)</option>
                         </select>
                     </div>
@@ -1197,14 +1228,6 @@
                 </div>
 
 
-                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2">
-                    <p class="text-xs font-extrabold text-emerald-950">Muat Ulang 60+ Produk Bawaan Warung Madura</p>
-                    <p class="text-[11px] text-emerald-800">Berisi sembako, rokok, minuman, kebutuhan harian, dan obat bijian per butir/tablet/sachet.</p>
-                    <button type="button" onclick="loadDefault60Items()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs cursor-pointer">
-                        Muat 60+ Produk Bawaan
-                    </button>
-                </div>
-
                 <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2">
                     <p class="text-xs font-extrabold text-amber-950">Install Jadi Aplikasi di Android &amp; iOS (Gratis &amp; Offline)</p>
                     <ul class="text-[11px] text-amber-900 space-y-1 list-disc pl-4 leading-snug">
@@ -1271,6 +1294,30 @@
         </div>
     </div>
 
+    <!-- MODAL LANJUTKAN / EDIT ISI STRUK -->
+    <div id="modal-edit-batch-items" class="hidden fixed inset-0 z-[130] bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+            <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10">
+                <div><h3 class="font-extrabold text-sm text-slate-900">Lanjutkan / Edit Isi Struk</h3><p class="text-[10px] text-slate-500">Tambah produk yang tertinggal tanpa mulai dari nol.</p></div>
+                <button type="button" onclick="closeEditBatchItemsModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">Tutup</button>
+            </div>
+            <div class="p-4 space-y-3">
+                <input type="hidden" id="edit-batch-items-id">
+                <div id="edit-batch-items-list" class="space-y-2"></div>
+                <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 space-y-2">
+                    <div class="text-xs font-extrabold text-emerald-900">+ Tambahkan Produk</div>
+                    <input id="edit-batch-add-search" type="search" autocomplete="off" oninput="searchBatchAddProducts(this.value)" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs bg-white" placeholder="Ketik nama produk untuk mencari...">
+                    <input type="hidden" id="edit-batch-add-product">
+                    <div id="edit-batch-add-results" class="max-h-40 overflow-y-auto space-y-1"></div>
+                    <div id="edit-batch-add-selected" class="hidden text-[11px] font-bold text-emerald-800 bg-white border border-emerald-200 rounded-lg p-2"></div>
+                    <div class="grid grid-cols-2 gap-2"><input id="edit-batch-add-qty" type="number" min="0.01" step="any" value="1" class="border border-slate-300 rounded-lg p-2 text-xs" placeholder="Jumlah"><button type="button" onclick="addProductToBatchEditor()" class="rounded-lg bg-emerald-700 text-white text-xs font-extrabold">Tambahkan</button></div>
+                </div>
+                <div class="flex items-center justify-between rounded-xl bg-slate-900 text-white p-3"><span class="text-xs font-bold">Total Struk</span><strong id="edit-batch-items-total" class="text-sm text-amber-300">Rp 0</strong></div>
+                <div class="flex gap-2"><button type="button" onclick="closeEditBatchItemsModal()" class="flex-1 py-3 rounded-xl bg-slate-100 text-xs font-bold">Batal</button><button type="button" onclick="saveEditedBatchItems()" class="flex-1 py-3 rounded-xl bg-emerald-700 text-white text-xs font-extrabold">Simpan Perubahan</button></div>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL EDIT NAMA & NOMINAL STRUK TERKUNCI -->
     <div id="modal-edit-batch" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200">
@@ -1301,8 +1348,8 @@
         </div>
     </div>
 
-    <!-- MODAL EDIT PRODUK -->
-    <div id="modal-edit-item" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <!-- MODAL EDIT PRODUK: z-index di atas panel pencarian layar penuh -->
+    <div id="modal-edit-item" class="hidden fixed inset-0 z-[120] bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200">
             <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
                 <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Edit Data Produk</h3>
@@ -1512,68 +1559,8 @@
             return hasil;
         }
 
-        const INITIAL_ITEMS = [
-            { id: 'wm-01', name: 'Beras Premium (per Kg)', category: 'Sembako', unit: 'kg', costPrice: 13500, qty: 0 },
-            { id: 'wm-02', name: 'Beras Medium 5 Kg', category: 'Sembako', unit: 'karung', costPrice: 64000, qty: 0 },
-            { id: 'wm-03', name: 'Gula Pasir Curah/Kemasan (1 Kg)', category: 'Sembako', unit: 'kg', costPrice: 16500, qty: 0 },
-            { id: 'wm-04', name: 'Minyak Goreng Kita 1 Liter', category: 'Sembako', unit: 'pcs', costPrice: 15500, qty: 0 },
-            { id: 'wm-05', name: 'Minyak Goreng Bimoli 2 Liter', category: 'Sembako', unit: 'pcs', costPrice: 35000, qty: 0 },
-            { id: 'wm-06', name: 'Telur Ayam Negeri (per Kg)', category: 'Sembako', unit: 'kg', costPrice: 26500, qty: 0 },
-            { id: 'wm-07', name: 'Tepung Terigu Segitiga Biru 1 Kg', category: 'Sembako', unit: 'pcs', costPrice: 11500, qty: 0 },
-            { id: 'wm-08', name: 'Indomie Goreng Original', category: 'Sembako', unit: 'pcs', costPrice: 2850, qty: 0 },
-            { id: 'wm-09', name: 'Indomie Soto / Ayam Bawang', category: 'Sembako', unit: 'pcs', costPrice: 2750, qty: 0 },
-            { id: 'wm-10', name: 'Mie Sedaap Goreng', category: 'Sembako', unit: 'pcs', costPrice: 2800, qty: 0 },
-            { id: 'wm-11', name: 'Kecap Manis Bango 210ml', category: 'Sembako', unit: 'pcs', costPrice: 10500, qty: 0 },
-            { id: 'wm-12', name: 'Garam Dapur Halus 250g', category: 'Sembako', unit: 'pcs', costPrice: 2500, qty: 0 },
-            { id: 'wm-13', name: 'Gas LPG 3 Kg (Isi)', category: 'Sembako', unit: 'pcs', costPrice: 18500, qty: 0 },
-            { id: 'wm-14', name: 'Gudang Garam Surya 16', category: 'Rokok', unit: 'bungkus', costPrice: 33500, qty: 0 },
-            { id: 'wm-15', name: 'Gudang Garam Surya 12', category: 'Rokok', unit: 'bungkus', costPrice: 25000, qty: 0 },
-            { id: 'wm-16', name: 'Djarum Super 12', category: 'Rokok', unit: 'bungkus', costPrice: 24500, qty: 0 },
-            { id: 'wm-17', name: 'Djarum Coklat 12', category: 'Rokok', unit: 'bungkus', costPrice: 16500, qty: 0 },
-            { id: 'wm-18', name: 'Sampoerna Mild 16', category: 'Rokok', unit: 'bungkus', costPrice: 33000, qty: 0 },
-            { id: 'wm-19', name: 'LA Bold 20', category: 'Rokok', unit: 'bungkus', costPrice: 33500, qty: 0 },
-            { id: 'wm-20', name: 'Dji Sam Soe Kretek 12', category: 'Rokok', unit: 'bungkus', costPrice: 20500, qty: 0 },
-            { id: 'wm-21', name: 'Dji Sam Soe Magnum Mild 16', category: 'Rokok', unit: 'bungkus', costPrice: 27000, qty: 0 },
-            { id: 'wm-22', name: 'Marlboro Merah 20', category: 'Rokok', unit: 'bungkus', costPrice: 43000, qty: 0 },
-            { id: 'wm-23', name: 'Esse Change Juicy 20', category: 'Rokok', unit: 'bungkus', costPrice: 38000, qty: 0 },
-            { id: 'wm-24', name: 'Camel Ungu / Option 20', category: 'Rokok', unit: 'bungkus', costPrice: 30500, qty: 0 },
-            { id: 'wm-25', name: 'Rokok Ketengan (Batangan)', category: 'Rokok', unit: 'pcs', costPrice: 2000, qty: 0 },
-            { id: 'wm-26', name: 'Bodrex Tablet (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 450, qty: 0 },
-            { id: 'wm-27', name: 'Paramex Tablet (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 650, qty: 0 },
-            { id: 'wm-28', name: 'Oskadon Tablet (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 550, qty: 0 },
-            { id: 'wm-29', name: 'Panadol Biru (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 1200, qty: 0 },
-            { id: 'wm-30', name: 'Panadol Extra Merah (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 1350, qty: 0 },
-            { id: 'wm-31', name: 'Promag Tablet Kunyah (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 750, qty: 0 },
-            { id: 'wm-32', name: 'Mylanta Tablet (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 850, qty: 0 },
-            { id: 'wm-33', name: 'Entrostop Diare (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 800, qty: 0 },
-            { id: 'wm-34', name: 'Diatabs Tablet (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 700, qty: 0 },
-            { id: 'wm-35', name: 'Mixagrip Flu (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 750, qty: 0 },
-            { id: 'wm-36', name: 'Neozep Forte (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 800, qty: 0 },
-            { id: 'wm-37', name: 'Tolak Angin Cair (Sachet)', category: 'Obat Bijian', unit: 'sachet', costPrice: 3600, qty: 0 },
-            { id: 'wm-38', name: 'Antangin JRG Cair (Sachet)', category: 'Obat Bijian', unit: 'sachet', costPrice: 3200, qty: 0 },
-            { id: 'wm-39', name: 'Air Mineral Galon Isi Ulang', category: 'Minuman', unit: 'pcs', costPrice: 5000, qty: 0 },
-            { id: 'wm-40', name: 'Aqua Galon Asli (Isi)', category: 'Minuman', unit: 'pcs', costPrice: 19500, qty: 0 },
-            { id: 'wm-41', name: 'Le Minerale 600ml', category: 'Minuman', unit: 'botol', costPrice: 2800, qty: 0 },
-            { id: 'wm-42', name: 'Aqua Botol 600ml', category: 'Minuman', unit: 'botol', costPrice: 3000, qty: 0 },
-            { id: 'wm-43', name: 'Teh Pucuk Harum 350ml', category: 'Minuman', unit: 'botol', costPrice: 2900, qty: 0 },
-            { id: 'wm-44', name: 'Floridina Orange 350ml', category: 'Minuman', unit: 'botol', costPrice: 2700, qty: 0 },
-            { id: 'wm-45', name: 'Golda Coffee Dolce Latte', category: 'Minuman', unit: 'botol', costPrice: 2700, qty: 0 },
-            { id: 'wm-46', name: 'Kopi Kapal Api Special Mix (Sachet)', category: 'Minuman', unit: 'sachet', costPrice: 1450, qty: 0 },
-            { id: 'wm-47', name: 'Kopi ABC Susu (Sachet)', category: 'Minuman', unit: 'sachet', costPrice: 1500, qty: 0 },
-            { id: 'wm-48', name: 'Kopi Good Day Mocacinno (Sachet)', category: 'Minuman', unit: 'sachet', costPrice: 1400, qty: 0 },
-            { id: 'wm-49', name: 'Susu Kental Manis Frisian Flag (Sachet)', category: 'Minuman', unit: 'sachet', costPrice: 1650, qty: 0 },
-            { id: 'wm-50', name: 'Energen Coklat / Vanila (Sachet)', category: 'Minuman', unit: 'sachet', costPrice: 1850, qty: 0 },
-            { id: 'wm-51', name: 'Sabun Mandi Lifebuoy Batang', category: 'Kebutuhan Harian', unit: 'pcs', costPrice: 3800, qty: 0 },
-            { id: 'wm-52', name: 'Shampo Sunsilk / Clear (Sachet)', category: 'Kebutuhan Harian', unit: 'sachet', costPrice: 900, qty: 0 },
-            { id: 'wm-53', name: 'Pasta Gigi Pepsodent 75g', category: 'Kebutuhan Harian', unit: 'pcs', costPrice: 4800, qty: 0 },
-            { id: 'wm-54', name: 'Deterjen Rinso Anti Noda (Sachet)', category: 'Kebutuhan Harian', unit: 'sachet', costPrice: 950, qty: 0 },
-            { id: 'wm-55', name: 'Sabun Cuci Piring Sunlight 90ml', category: 'Kebutuhan Harian', unit: 'pcs', costPrice: 1900, qty: 0 },
-            { id: 'wm-56', name: 'Pembalut Charm Body Fit (Sachet)', category: 'Kebutuhan Harian', unit: 'pcs', costPrice: 1500, qty: 0 },
-            { id: 'wm-57', name: 'Obat Nyamuk Bakar Kingkong (Dus)', category: 'Kebutuhan Harian', unit: 'dus', costPrice: 3500, qty: 0 },
-            { id: 'wm-58', name: 'Tisu Wajah Paseo / Nice 180s', category: 'Kebutuhan Harian', unit: 'pcs', costPrice: 7500, qty: 0 },
-            { id: 'wm-59', name: 'Korek Api Gas Tokai', category: 'Kebutuhan Harian', unit: 'pcs', costPrice: 2200, qty: 0 },
-            { id: 'wm-60', name: 'Sandal Jepit Swallow', category: 'Kebutuhan Harian', unit: 'pcs', costPrice: 11500, qty: 0 }
-        ];
+        // Produk bawaan dinonaktifkan: katalog awal sengaja kosong.
+        const INITIAL_ITEMS = [];
 
         const CATEGORIES = ['Semua', 'Sembako', 'Rokok', 'Minuman', 'Obat Bijian', 'Kebutuhan Harian', 'Lainnya'];
         const STANDARD_WARUNG_UNITS = ['pcs', 'bungkus', 'butir', 'slop', 'sachet', 'botol', 'renceng', 'kg', 'karung', 'dus', 'pak'];
@@ -1601,6 +1588,7 @@
             shiftTo: '',
             modalArchives: [],
             deletedItems: [],
+            receiptPrintHistory: [],
             modalTransactions: []
         };
 
@@ -1610,6 +1598,19 @@
         const selectedItemIds = new Set();
         let itemEditMode = false;
         let currentMainTab = 'items';
+        let reprintBatchId = null;
+        let archivedPrintBatchOverride = null;
+        let receiptHistoryPrintOverride = null;
+        let receiptHistorySourceRecord = null;
+        let receiptHistoryViewMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+        let receiptHistorySelectedDate = localDateKey(new Date());
+        let receiptHistoryBrowserPending = false;
+        let archivedReceiptArchiveId = null;
+        let archivedReceiptEditId = null;
+        let archivedReceiptDraft = [];
+        let archivedReceiptSelectedProductId = null;
+        let editingBatchItemsId = null;
+        let editingBatchItemsDraft = [];
         let editingModalArchiveId = null;
         let deletingModalArchiveId = null;
         let toastTimer = null;
@@ -1717,10 +1718,12 @@
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    const loadedItems = Array.isArray(parsed.items) && parsed.items.length > 0
-                        ? parsed.items
-                        : JSON.parse(JSON.stringify(INITIAL_ITEMS));
-                    appState.items = rapikanDanDeduplikasiDaftar(loadedItems);
+                    const loadedItems = Array.isArray(parsed.items) ? parsed.items : [];
+                    // Hapus hanya ID katalog contoh bawaan lama (wm-01 s.d. wm-60).
+                    // Produk manual/import milik pengguna tetap dipertahankan.
+                    appState.items = rapikanDanDeduplikasiDaftar(
+                        loadedItems.filter(item => !/^wm-\d{2}$/.test(String(item?.id || '')))
+                    );
                     appState.items.forEach(ensureItemPriceMetadata);
                     appState.modalLama = Number(parsed.modalLama) || 0;
                     appState.manualModalBaru = parsed.manualModalBaru !== null && parsed.manualModalBaru !== undefined
@@ -1741,14 +1744,19 @@
                     appState.shiftTo = parsed.shiftTo || '';
                     appState.modalArchives = Array.isArray(parsed.modalArchives) ? parsed.modalArchives : [];
                     appState.deletedItems = Array.isArray(parsed.deletedItems) ? parsed.deletedItems : [];
+                    appState.receiptPrintHistory = Array.isArray(parsed.receiptPrintHistory) ? parsed.receiptPrintHistory : [];
+                    // Simpan migrasi agar produk bawaan lama tidak muncul kembali.
+                    if (appState.items.length !== loadedItems.length) saveState();
                 } else {
-                    appState.items = rapikanDanDeduplikasiDaftar(JSON.parse(JSON.stringify(INITIAL_ITEMS)));
+                    appState.items = [];
                     appState.deletedItems = [];
+                    appState.receiptPrintHistory = [];
                     saveState();
                 }
             } catch (e) {
-                appState.items = rapikanDanDeduplikasiDaftar(JSON.parse(JSON.stringify(INITIAL_ITEMS)));
+                appState.items = [];
                 appState.deletedItems = [];
+                appState.receiptPrintHistory = [];
             }
             purgeExpiredDeletedItems();
         }
@@ -2416,7 +2424,7 @@
             }
 
             listEl.innerHTML = appState.batches.map((b, idx) => `
-                <div class="bg-white border border-sky-200 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
+                <div class="bg-white border border-sky-200 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 relative overflow-visible">
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-1.5">
                             <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 text-sky-900">#${idx + 1}</span>
@@ -2424,13 +2432,97 @@
                         </div>
                         <span class="block text-[10px] text-slate-500 mt-0.5">${b.itemCount || 0} jenis barang &bull; Jam ${escapeHtml(b.time || '-')}</span>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <strong class="text-xs font-extrabold text-sky-900 mr-1">${formatRupiah(b.amount)}</strong>
-                        <button type="button" onclick="openEditBatchModal('${escapeHtml(b.id)}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold cursor-pointer">Edit</button>
-                        <button type="button" onclick="deleteBatch('${escapeHtml(b.id)}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold cursor-pointer">Hapus</button>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <strong class="text-xs font-extrabold text-sky-900">${formatRupiah(b.amount)}</strong>
+                        <div class="relative">
+                            <button type="button" onclick="toggleBatchMenu('${escapeHtml(b.id)}')" aria-label="Menu tindakan struk" aria-expanded="false" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xl font-black leading-none flex items-center justify-center cursor-pointer">⋮</button>
+                            <div id="batch-menu-${escapeHtml(b.id)}" data-batch-menu="1" class="hidden absolute right-0 top-10 z-50 w-40 bg-white border border-slate-200 rounded-xl shadow-xl p-1.5">
+                                <button type="button" onclick="closeBatchMenu('${escapeHtml(b.id)}'); openBatchPrint('${escapeHtml(b.id)}')" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-emerald-800 hover:bg-emerald-50">🖨️ Cetak Ulang</button>
+                                <button type="button" onclick="closeBatchMenu('${escapeHtml(b.id)}'); shareSingleBatch('${escapeHtml(b.id)}')" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-sky-800 hover:bg-sky-50">📤 Bagikan Struk Ini</button>
+                                <button type="button" onclick="closeBatchMenu('${escapeHtml(b.id)}'); openEditBatchItemsModal('${escapeHtml(b.id)}')" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-amber-900 hover:bg-amber-50">✏️ Lanjut/Edit</button>
+                                <button type="button" onclick="closeBatchMenu('${escapeHtml(b.id)}'); openEditBatchModal('${escapeHtml(b.id)}')" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-50">🏷️ Ubah Nama</button>
+                                <div class="h-px bg-slate-100 my-1"></div>
+                                <button type="button" onclick="closeBatchMenu('${escapeHtml(b.id)}'); deleteBatch('${escapeHtml(b.id)}')" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50">🗑️ Hapus</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             `).join('');
+        }
+
+        async function shareSingleBatch(id) {
+            const batch = appState.batches.find(b => String(b.id) === String(id));
+            if (!batch) {
+                showToast('Struk tidak ditemukan.');
+                return;
+            }
+            const items = Array.isArray(batch.itemsSnapshot) ? batch.itemsSnapshot : [];
+            const lines = [];
+            lines.push(`*${LOCKED_APP_TITLE.toUpperCase()}*`);
+            lines.push(`_${LOCKED_APP_CREATOR}_`);
+            lines.push(`*${batch.label || 'Struk Barang'}*`);
+            lines.push(`Waktu: ${batch.time || new Date().toLocaleString('id-ID')}`);
+            lines.push('------------------------');
+            if (items.length) {
+                items.forEach((item, index) => {
+                    const qty = Number(item.qty) || 0;
+                    const price = Number(item.costPrice) || 0;
+                    const subtotal = Number(item.subtotal);
+                    const total = Number.isFinite(subtotal) ? subtotal : Math.round(qty * price);
+                    lines.push(`${index + 1}. ${item.name || 'Produk'} | ${formatDots(qty)} ${item.unit || 'pcs'} | ${formatRupiah(price)} | ${formatRupiah(total)}`);
+                });
+            } else {
+                lines.push('Rincian barang tidak tersedia pada struk ini.');
+            }
+            lines.push('------------------------');
+            lines.push(`*TOTAL STRUK: ${formatRupiah(batch.amount)}*`);
+            lines.push('Terima kasih.');
+            // Rincian produk dikirim dalam teks biasa yang mudah dibaca,
+            // tanpa blok JSON panjang yang memenuhi chat.
+            lines.push('');
+            lines.push('Kode gabung :');
+            lines.push(String(Math.round(Number(batch.amount) || 0)));
+            const receiptText = lines.join('\n');
+
+            // Catat di HP pengirim juga bahwa batch ini dibagikan ke teman.
+            // Nama struk asli dipertahankan; status "Dibagikan" ditampilkan terpisah.
+            const shareHistoryRecord = savePrintedReceiptHistory(receiptText, 'batch', batch);
+            shareHistoryRecord.actionType = 'dibagikan';
+            shareHistoryRecord.delivery = 'share-friend';
+            saveState();
+            renderReceiptHistoryCalendar();
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: `Struk ${batch.label || ''}`, text: receiptText });
+                    showToast('Struk dibagikan dan tercatat di Riwayat Profil.');
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') {
+                        showToast('Struk tetap tercatat sebagai percobaan berbagi.');
+                        return;
+                    }
+                }
+            }
+            shareToWhatsApp(receiptText, 'Struk tercatat di Riwayat Profil. Membuka WhatsApp untuk membagikan struk ini...');
+        }
+
+        function toggleBatchMenu(id) {
+            const target = document.getElementById('batch-menu-' + id);
+            if (!target) return;
+            const wasOpen = !target.classList.contains('hidden');
+            document.querySelectorAll('[data-batch-menu]').forEach(menu => menu.classList.add('hidden'));
+            document.querySelectorAll('[aria-label="Menu tindakan struk"]').forEach(button => button.setAttribute('aria-expanded', 'false'));
+            if (!wasOpen) {
+                target.classList.remove('hidden');
+                const trigger = target.parentElement.querySelector('[aria-label="Menu tindakan struk"]');
+                if (trigger) trigger.setAttribute('aria-expanded', 'true');
+            }
+        }
+
+        function closeBatchMenu(id) {
+            const target = document.getElementById('batch-menu-' + id);
+            if (target) target.classList.add('hidden');
         }
 
         function deleteBatch(id) {
@@ -3015,6 +3107,115 @@
 
         }
 
+        function openEditBatchItemsModal(id) {
+            const batch = appState.batches.find(b => b.id === id);
+            if (!batch) return;
+            if (!Array.isArray(batch.itemsSnapshot)) {
+                showToast('Struk gabungan manual tidak memiliki rincian produk untuk diedit. Gunakan tombol Nama untuk mengubah nominal.');
+                return;
+            }
+            editingBatchItemsId = id;
+            editingBatchItemsDraft = JSON.parse(JSON.stringify(batch.itemsSnapshot || []));
+            document.getElementById('edit-batch-items-id').value = id;
+            document.getElementById('edit-batch-add-product').value = '';
+            document.getElementById('edit-batch-add-search').value = '';
+            document.getElementById('edit-batch-add-results').innerHTML = '<p class="text-[10px] text-slate-500 p-2">Ketik nama produk untuk menampilkan hasil pencarian.</p>';
+            document.getElementById('edit-batch-add-selected').classList.add('hidden');
+            document.getElementById('edit-batch-add-qty').value = '1';
+            renderBatchItemsEditor();
+            document.getElementById('modal-edit-batch-items').classList.remove('hidden');
+        }
+
+        function renderBatchItemsEditor() {
+            const batch = appState.batches.find(b => b.id === editingBatchItemsId);
+            if (!batch) return;
+            const list = document.getElementById('edit-batch-items-list');
+            list.innerHTML = (editingBatchItemsDraft || []).map((it, idx) => `<div class="border border-slate-200 rounded-xl p-2.5 space-y-1.5" data-batch-row="${idx}">
+                <div class="flex items-center justify-between gap-2"><strong class="text-xs text-slate-800">${escapeHtml(it.name || 'Produk')}</strong><button type="button" onclick="removeBatchEditorItem(${idx})" class="text-[10px] font-bold text-rose-600">Hapus</button></div>
+                <div class="grid grid-cols-2 gap-2"><label class="text-[10px] text-slate-500">Jumlah (${escapeHtml(it.unit || 'pcs')})<input type="number" min="0" step="any" value="${Number(it.qty)||0}" onchange="updateBatchEditorItem(${idx},'qty',this.value)" class="block w-full border rounded-lg p-2 text-xs text-slate-900"></label><label class="text-[10px] text-slate-500">Harga modal satuan<input type="number" min="0" step="1" value="${Number(it.costPrice)||0}" onchange="updateBatchEditorItem(${idx},'costPrice',this.value)" class="block w-full border rounded-lg p-2 text-xs text-slate-900"></label></div>
+                <div class="text-right text-[10px] font-extrabold text-emerald-800">Subtotal: ${formatRupiah(Math.round((Number(it.qty)||0)*(Number(it.costPrice)||0)))}</div></div>`).join('') || '<p class="text-xs text-slate-500 text-center p-3">Belum ada produk di struk ini.</p>';
+            const total = (editingBatchItemsDraft || []).reduce((sum,it)=>sum+Math.round((Number(it.qty)||0)*(Number(it.costPrice)||0)),0);
+            document.getElementById('edit-batch-items-total').textContent = formatRupiah(total);
+        }
+
+        function updateBatchEditorItem(index, field, value) {
+            const batch = appState.batches.find(b => b.id === editingBatchItemsId);
+            if (!batch || !editingBatchItemsDraft[index]) return;
+            const n = Number(value);
+            editingBatchItemsDraft[index][field] = Number.isFinite(n) && n >= 0 ? n : 0;
+            renderBatchItemsEditor();
+        }
+
+        function removeBatchEditorItem(index) {
+            const batch = appState.batches.find(b => b.id === editingBatchItemsId);
+            if (!batch) return;
+            editingBatchItemsDraft.splice(index, 1);
+            renderBatchItemsEditor();
+        }
+
+        function searchBatchAddProducts(query) {
+            const q = String(query || '').trim().toLowerCase();
+            const results = document.getElementById('edit-batch-add-results');
+            const selected = document.getElementById('edit-batch-add-selected');
+            document.getElementById('edit-batch-add-product').value = '';
+            selected.classList.add('hidden');
+            if (!q) { results.innerHTML = '<p class="text-[10px] text-slate-500 p-2">Ketik nama produk untuk menampilkan hasil pencarian.</p>'; return; }
+            const matches = appState.items.filter(i => String(i.name || '').toLowerCase().includes(q) || String(i.category || '').toLowerCase().includes(q) || String(i.kode || '').toLowerCase().includes(q)).slice(0, 30);
+            if (!matches.length) { results.innerHTML = '<p class="text-[10px] text-rose-600 p-2">Produk tidak ditemukan di katalog. Tambahkan dulu melalui menu Manajemen Barang.</p>'; return; }
+            results.innerHTML = matches.map(i => `<button type="button" onclick="selectBatchAddProduct('${String(i.id).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')" class="w-full text-left bg-white border border-slate-200 rounded-lg p-2 hover:bg-emerald-50"><span class="block text-xs font-bold text-slate-800">${escapeHtml(i.name)}</span><span class="block text-[10px] text-slate-500">${escapeHtml(i.category || 'Lainnya')} · ${formatRupiah(i.costPrice)} / ${escapeHtml(i.unit || 'pcs')}</span></button>`).join('');
+        }
+
+        function selectBatchAddProduct(id) {
+            const item = appState.items.find(i => String(i.id) === String(id));
+            if (!item) return;
+            document.getElementById('edit-batch-add-product').value = item.id;
+            document.getElementById('edit-batch-add-search').value = item.name;
+            document.getElementById('edit-batch-add-results').innerHTML = '';
+            const selected = document.getElementById('edit-batch-add-selected');
+            selected.textContent = `Dipilih: ${item.name} — ${formatRupiah(item.costPrice)} / ${item.unit || 'pcs'}`;
+            selected.classList.remove('hidden');
+        }
+
+        function addProductToBatchEditor() {
+            const batch = appState.batches.find(b => b.id === editingBatchItemsId);
+            const id = document.getElementById('edit-batch-add-product').value;
+            const qty = Number(document.getElementById('edit-batch-add-qty').value);
+            const item = appState.items.find(i => String(i.id) === String(id));
+            if (!batch || !item || !(qty > 0)) { showToast('Cari lalu pilih produk dari hasil pencarian, dan isi jumlah yang benar.'); return; }
+            const existing = editingBatchItemsDraft.find(x => String(x.productId) === String(item.id));
+            if (existing) existing.qty = (Number(existing.qty)||0) + qty;
+            else editingBatchItemsDraft.push({productId:item.id, productCode:item.kode||'', name:item.name, category:item.category||'Lainnya', unit:item.unit||'pcs', qty, costPrice:Number(item.costPrice)||0, subtotal:Math.round(qty*(Number(item.costPrice)||0))});
+            renderBatchItemsEditor();
+            document.getElementById('edit-batch-add-product').value = '';
+            document.getElementById('edit-batch-add-search').value = '';
+            document.getElementById('edit-batch-add-selected').classList.add('hidden');
+            document.getElementById('edit-batch-add-results').innerHTML = '<p class="text-[10px] text-slate-500 p-2">Ketik nama produk untuk mencari produk berikutnya.</p>';
+            document.getElementById('edit-batch-add-qty').value = '1';
+            showToast('Produk ditambahkan ke struk. Jangan lupa Simpan Perubahan.');
+        }
+
+        function saveEditedBatchItems() {
+            const batch = appState.batches.find(b => b.id === editingBatchItemsId);
+            if (!batch) return;
+            batch.itemsSnapshot = editingBatchItemsDraft.filter(it => Number(it.qty) > 0).map(it => ({...it, subtotal:Math.round((Number(it.qty)||0)*(Number(it.costPrice)||0))}));
+            batch.itemCount = batch.itemsSnapshot.length;
+            batch.amount = batch.itemsSnapshot.reduce((sum,it)=>sum+(Number(it.subtotal)||0),0);
+            saveState(); closeEditBatchItemsModal(); renderBatchesList(); updateSummaryUI();
+            showToast('Isi dan total struk berhasil diperbarui.');
+        }
+
+        function closeEditBatchItemsModal() { document.getElementById('modal-edit-batch-items').classList.add('hidden'); editingBatchItemsId = null; editingBatchItemsDraft = []; }
+
+        function openBatchPrint(id) {
+            const batch = appState.batches.find(b => b.id === id);
+            if (!batch) return;
+            reprintBatchId = id;
+            openPrintModal('batch');
+            const rack = document.getElementById('print-rack-name');
+            if (rack) rack.value = batch.label || 'Struk';
+            refreshReceiptPreview();
+        }
+
         function openEditBatchModal(id) {
             const batch = appState.batches.find(b => b.id === id);
             if (!batch) return;
@@ -3141,6 +3342,146 @@
             showToast(`"${restored.name}" berhasil dipulihkan.`);
         }
 
+
+        function localDateKey(dateValue) {
+            const d = dateValue instanceof Date ? dateValue : new Date(dateValue || Date.now());
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function getReceiptHistoryTotal(mode, batch) {
+            if (mode === 'batch' && batch) return Number(batch.amount) || 0;
+            if (mode === 'barang') return getActiveRackTotal();
+            if (mode === 'gabungan') return getGrandBarangTotal();
+            if (mode === 'adu') return getTotalAsetGabungan();
+            return 0;
+        }
+
+        function savePrintedReceiptHistory(text, mode, batchOverride = null) {
+            const source = receiptHistorySourceRecord;
+            const batch = batchOverride || archivedPrintBatchOverride ||
+                (source?.batch ? source.batch :
+                (reprintBatchId ? appState.batches.find(x => String(x.id) === String(reprintBatchId)) : null));
+            const effectiveMode = source?.mode || mode || 'barang';
+            const now = new Date();
+            const record = {
+                id: `print-${now.getTime()}-${Math.random().toString(36).slice(2, 8)}`,
+                timestamp: now.toISOString(),
+                date: localDateKey(now),
+                mode: effectiveMode,
+                label: source?.label || (effectiveMode === 'batch' ? (batch?.label || 'Struk Barang') :
+                       effectiveMode === 'adu' ? 'Struk Adu Modal' :
+                       effectiveMode === 'gabungan' ? 'Struk Gabungan' : (document.getElementById('print-rack-name')?.value || appState.activeRackLabel || 'Struk Barang')),
+                total: source ? (Number(source.total) || 0) : getReceiptHistoryTotal(effectiveMode, batch),
+                text: String(text || ''),
+                batch: batch ? JSON.parse(JSON.stringify(batch)) : null
+            };
+            receiptHistorySourceRecord = null;
+            if (!Array.isArray(appState.receiptPrintHistory)) appState.receiptPrintHistory = [];
+            appState.receiptPrintHistory.unshift(record);
+            saveState();
+            renderReceiptHistoryCalendar();
+            return record;
+        }
+
+        function renderReceiptHistoryCalendar() {
+            const calendar = document.getElementById('receipt-history-calendar');
+            if (!calendar) return;
+            const label = document.getElementById('receipt-history-month-label');
+            const month = new Date(receiptHistoryViewMonth.getFullYear(), receiptHistoryViewMonth.getMonth(), 1);
+            if (label) label.textContent = month.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+            const year = month.getFullYear(), monthIndex = month.getMonth();
+            const firstDay = new Date(year, monthIndex, 1).getDay();
+            const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+            const datesWithHistory = new Set((appState.receiptPrintHistory || []).map(x => x.date || localDateKey(x.timestamp)));
+            let cells = '';
+            for (let i = 0; i < firstDay; i++) cells += '<span class="h-9"></span>';
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = `${year}-${String(monthIndex + 1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+                const has = datesWithHistory.has(date);
+                const selected = receiptHistorySelectedDate === date;
+                cells += `<button type="button" onclick="selectReceiptHistoryDate('${date}')" class="h-9 rounded-lg text-xs font-extrabold border ${has ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white text-slate-400 border-slate-100'} ${selected ? 'ring-2 ring-amber-400 ring-offset-1' : ''}">${day}</button>`;
+            }
+            calendar.innerHTML = cells;
+            const count = (appState.receiptPrintHistory || []).length;
+            const countEl = document.getElementById('receipt-history-count');
+            if (countEl) countEl.textContent = `${count} struk`;
+            renderReceiptHistoryList();
+        }
+
+        function changeReceiptHistoryMonth(delta) {
+            receiptHistoryViewMonth = new Date(receiptHistoryViewMonth.getFullYear(), receiptHistoryViewMonth.getMonth() + Number(delta || 0), 1);
+            renderReceiptHistoryCalendar();
+        }
+
+        function selectReceiptHistoryDate(date) {
+            receiptHistorySelectedDate = date;
+            const [y,m] = date.split('-').map(Number);
+            receiptHistoryViewMonth = new Date(y, m - 1, 1);
+            renderReceiptHistoryCalendar();
+        }
+
+        function renderReceiptHistoryList() {
+            const host = document.getElementById('receipt-history-list');
+            if (!host) return;
+            const title = document.getElementById('receipt-history-selected-label');
+            if (title) title.textContent = new Date(`${receiptHistorySelectedDate}T12:00:00`).toLocaleDateString('id-ID', { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
+            const rows = (appState.receiptPrintHistory || [])
+                .filter(x => (x.date || localDateKey(x.timestamp)) === receiptHistorySelectedDate)
+                .sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
+            host.innerHTML = rows.length ? rows.map((x) => `
+                <div class="rounded-xl border border-emerald-100 bg-white p-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <b class="text-xs text-slate-900">${escapeHtml(String(x.label || 'Struk').replace(/\s*·\s*Dibagikan$/i, ''))}</b>
+                                <span class="rounded-full px-2 py-0.5 text-[9px] font-extrabold ${x.actionType === 'dibagikan' || x.delivery === 'share-app' ? 'bg-violet-100 text-violet-800' : 'bg-emerald-100 text-emerald-800'}">${x.actionType === 'dibagikan' || x.delivery === 'share-app' ? 'Dibagikan' : 'Dicetak'}</span>
+                            </div>
+                            <span class="text-[10px] text-slate-500">${new Date(x.timestamp).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})} · ${escapeHtml(x.mode === 'gabungan-teman' ? 'Gabungan teman' : (x.mode || ''))}</span>
+                        </div>
+                        <b class="text-xs text-emerald-700 shrink-0">${formatRupiah(x.total || 0)}</b>
+                    </div>
+                    <div class="flex gap-2 mt-2">
+                        <button type="button" onclick="viewReceiptHistoryItem('${escapeHtml(String(x.id))}')" class="flex-1 rounded-lg bg-slate-100 py-2 text-[10px] font-extrabold text-slate-700">Lihat</button>
+                        <button type="button" onclick="reprintReceiptHistoryItem('${escapeHtml(String(x.id))}')" class="flex-1 rounded-lg bg-sky-700 py-2 text-[10px] font-extrabold text-white">Cetak Ulang</button>
+                        <button type="button" onclick="deleteReceiptHistoryItem('${escapeHtml(String(x.id))}')" class="rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-[10px] font-extrabold text-rose-700">Hapus</button>
+                    </div>
+                </div>`).join('') : '<p class="rounded-xl bg-white p-3 text-[11px] text-slate-500">Belum ada struk yang dicetak pada tanggal ini.</p>';
+        }
+
+        function viewReceiptHistoryItem(id) {
+            const x = (appState.receiptPrintHistory || []).find(r => String(r.id) === String(id));
+            if (!x) return showToast('Riwayat struk tidak ditemukan.');
+            alert(`${x.label || 'Struk'}\\n${new Date(x.timestamp).toLocaleString('id-ID')}\\n${formatRupiah(x.total || 0)}\\n\\n${x.text || ''}`);
+        }
+
+        function reprintReceiptHistoryItem(id) {
+            const x = (appState.receiptPrintHistory || []).find(r => String(r.id) === String(id));
+            if (!x || !x.text) return showToast('Isi struk tidak tersedia untuk dicetak ulang.');
+            receiptHistoryPrintOverride = x.text;
+            receiptHistorySourceRecord = x;
+            archivedPrintBatchOverride = null;
+            reprintBatchId = `history-${x.id}`;
+            openPrintModal('batch');
+            const rack = document.getElementById('print-rack-name');
+            if (rack) rack.value = x.label || 'Riwayat Struk';
+            refreshReceiptPreview();
+        }
+
+        function deleteReceiptHistoryItem(id) {
+            const history = Array.isArray(appState.receiptPrintHistory) ? appState.receiptPrintHistory : [];
+            const target = history.find(r => String(r.id) === String(id));
+            if (!target) return showToast('Riwayat tidak ditemukan.');
+            const ok = confirm(`Hapus riwayat "${target.label || 'Struk'}" tanggal ${target.date || localDateKey(target.timestamp)}?`);
+            if (!ok) return;
+            appState.receiptPrintHistory = history.filter(r => String(r.id) !== String(id));
+            saveState();
+            renderReceiptHistoryCalendar();
+            showToast('Riwayat struk berhasil dihapus.');
+        }
+
         function openProfileModal() {
             document.getElementById('prof-address').value = appState.warungAddress || '';
             document.getElementById('prof-phone').value = appState.warungPhone || '';
@@ -3151,6 +3492,7 @@
             const trashSearch = document.getElementById('deleted-items-search');
             if (trashSearch) trashSearch.value = '';
             renderDeletedItemsList();
+            renderReceiptHistoryCalendar();
         }
 
         function closeProfileModal() {
@@ -3199,6 +3541,49 @@
             document.getElementById('merge-friend-preview').textContent = `Nominal terbaca: ${formatRupiah(val)}`;
         }
 
+        function saveImportedFriendReceiptHistory(batch, originalText) {
+            if (!batch) return;
+            const now = new Date();
+            const items = Array.isArray(batch.itemsSnapshot) ? batch.itemsSnapshot : [];
+            const lines = [
+                LOCKED_APP_TITLE.toUpperCase(),
+                LOCKED_APP_CREATOR,
+                batch.label || 'Struk Gabungan Teman',
+                'Waktu diterima: ' + now.toLocaleString('id-ID'),
+                '--------------------------------'
+            ];
+            if (items.length) {
+                items.forEach((it, index) => {
+                    const qty = Number(it.qty) || 0;
+                    const price = Number(it.costPrice) || 0;
+                    const subtotal = Number.isFinite(Number(it.subtotal)) ? Number(it.subtotal) : Math.round(qty * price);
+                    lines.push(`${index + 1}. ${it.name || 'Produk'}`);
+                    lines.push(`   ${formatDots(qty)} ${it.unit || 'pcs'} x ${formatRupiah(price)} = ${formatRupiah(subtotal)}`);
+                });
+            } else {
+                lines.push('Struk diterima dari HP teman (nominal gabungan).');
+                lines.push('Rincian barang mengikuti pesan asli yang diterima.');
+            }
+            lines.push('--------------------------------');
+            lines.push('TOTAL STRUK: ' + formatRupiah(batch.amount));
+            lines.push('Terima kasih.');
+            if (!Array.isArray(appState.receiptPrintHistory)) appState.receiptPrintHistory = [];
+            appState.receiptPrintHistory.unshift({
+                id: `friend-${now.getTime()}-${Math.random().toString(36).slice(2,8)}`,
+                timestamp: now.toISOString(),
+                date: localDateKey(now),
+                mode: 'gabungan-teman',
+                label: batch.historyLabel || `${String(batch.label || 'Struk Teman').replace(/^Struk\s*#\d+\s*[-–:]?\s*/i, '').replace(/\s+Terima$/i, '')} Terima`,
+                total: Number(batch.amount) || 0,
+                text: lines.join('\n'),
+                originalText: String(originalText || ''),
+                batch: JSON.parse(JSON.stringify(batch)),
+                source: 'friend-merge'
+            });
+            saveState();
+            renderReceiptHistoryCalendar();
+        }
+
         function importFriendCode() {
             const raw = (document.getElementById('merge-paste-code')?.value || '').trim();
             if (!raw) {
@@ -3208,9 +3593,38 @@
 
             let detectedLabel = '';
             let detectedAmount = 0;
+            let transferredItems = [];
+            let transferPayload = null;
+
+            const payloadMatch = raw.match(/APLUSAN_RECEIPT_JSON:([^\s]+)/i);
+            if (payloadMatch) {
+                try {
+                    const parsedPayload = JSON.parse(decodeURIComponent(payloadMatch[1]));
+                    if (parsedPayload && parsedPayload.type === 'APLUSAN_RECEIPT' && parsedPayload.version === 1) {
+                        transferPayload = parsedPayload;
+                        detectedLabel = String(parsedPayload.label || '').trim();
+                        detectedAmount = Math.max(0, Math.round(Number(parsedPayload.amount) || 0));
+                        transferredItems = Array.isArray(parsedPayload.itemsSnapshot) ? parsedPayload.itemsSnapshot.map(item => ({
+                            productId: item.productId || null,
+                            productCode: String(item.productCode || ''),
+                            name: String(item.name || 'Produk'),
+                            category: String(item.category || ''),
+                            unit: String(item.unit || 'pcs'),
+                            qty: Number(item.qty) || 0,
+                            costPrice: Number(item.costPrice) || 0,
+                            subtotal: Number.isFinite(Number(item.subtotal)) ? Number(item.subtotal) : Math.round((Number(item.qty) || 0) * (Number(item.costPrice) || 0))
+                        })) : [];
+                    }
+                } catch (e) {
+                    transferPayload = null;
+                    transferredItems = [];
+                }
+            }
 
             const legacyMatch = raw.match(/STRUK_WM\|([^|\n]+)\|(\d+)/i);
-            if (legacyMatch) {
+            if (transferPayload) {
+                // Payload terstruktur menjadi sumber utama label, nominal, dan detail produk.
+            } else if (legacyMatch) {
                 detectedLabel = legacyMatch[1].trim();
                 detectedAmount = parseInt(legacyMatch[2], 10) || 0;
             } else {
@@ -3222,10 +3636,34 @@
                 if (bagMatch) {
                     detectedLabel = bagMatch[1].trim();
                 }
+                if (!detectedLabel) {
+                    const titleMatch = raw.match(/^\*Struk\s*#?\d+\s*[-–:]\s*([^*\n]+)\*/im);
+                    if (titleMatch) detectedLabel = titleMatch[1].trim();
+                }
                 if (detectedAmount <= 0) {
-                    const totalMatch = raw.match(/Total\s*:\s*\*?Rp\s*([\d.,]+)\*?/i);
+                    const totalMatch = raw.match(/(?:TOTAL\s*STRUK|Total)\s*:\s*\*?\s*Rp\s*([\d.,]+)/i);
                     if (totalMatch) detectedAmount = parseCleanNumber(totalMatch[1]);
                 }
+                if (!detectedLabel) {
+                    const individualLabelMatch = raw.match(/^\*([^*\n]*(?:Struk|Rak|Bagian)[^*\n]*)\*/im);
+                    if (individualLabelMatch) detectedLabel = individualLabelMatch[1].trim();
+                }
+            }
+
+            if (!transferredItems.length) {
+                const detailLinePattern = /^\s*\d+\.\s*(.+?)\s*\|\s*([\d.,]+)\s+(\S+)\s*\|\s*(?:Rp\s*)?([\d.,]+)\s*\|\s*(?:Rp\s*)?([\d.,]+)\s*$/i;
+                raw.split(/\r?\n/).forEach(line => {
+                    const match = line.match(detailLinePattern);
+                    if (!match) return;
+                    const qty = Number(String(match[2]).replace(/,/g, '.')) || 0;
+                    transferredItems.push({
+                        productId: null, productCode: '', name: match[1].trim(),
+                        category: '', unit: match[3].trim(), qty,
+                        costPrice: parseCleanNumber(match[4]),
+                        subtotal: parseCleanNumber(match[5])
+                    });
+                });
+                if (transferredItems.length) transferPayload = { type: 'APLUSAN_RECEIPT_TEXT', version: 1 };
             }
 
             if (detectedAmount <= 0) {
@@ -3237,24 +3675,32 @@
             const finalLabel = detectedLabel
                 ? `Struk #${nomor} - ${detectedLabel}`
                 : `Struk #${nomor} (Gabungan Teman)`;
+            const receivedHistoryLabel = detectedLabel ? `${detectedLabel} Terima` : 'Struk Teman Terima';
 
             const now = new Date();
             const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
-            appState.batches.push({
+            const importedBatch = {
                 id: 'batch-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
                 label: finalLabel,
                 amount: detectedAmount,
-                itemCount: 0,
-                itemsSnapshot: [],
-                time: timeStr
-            });
+                itemCount: transferredItems.length,
+                itemsSnapshot: transferredItems,
+                time: timeStr,
+                source: 'friend-merge',
+                historyLabel: receivedHistoryLabel,
+                receivedFromStructuredShare: !!transferPayload
+            };
+            appState.batches.push(importedBatch);
+            saveImportedFriendReceiptHistory(importedBatch, raw);
 
             saveState();
             closeMergeFriendModal();
             renderBatchesList();
             updateSummaryUI();
-            showToast(`Berhasil gabung ${finalLabel} (${formatRupiah(detectedAmount)})!`);
+            showToast(transferredItems.length
+                ? `Berhasil menerima ${finalLabel}: ${transferredItems.length} produk, ${formatRupiah(detectedAmount)}. Bisa diedit di Total Struk.`
+                : `Berhasil gabung ${finalLabel} (${formatRupiah(detectedAmount)}). Detail produk tidak tersedia pada kode lama.`);
         }
 
         function handleManualMergeSubmit(e) {
@@ -3271,14 +3717,18 @@
             const now = new Date();
             const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
-            appState.batches.push({
+            const manualImportedBatch = {
                 id: 'batch-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
                 label: `Struk #${nomor} - ${name}`,
+                historyLabel: `${name.replace(/\s+Terima$/i, '')} Terima`,
                 amount,
                 itemCount: 0,
                 itemsSnapshot: [],
-                time: timeStr
-            });
+                time: timeStr,
+                source: 'friend-merge-manual'
+            };
+            appState.batches.push(manualImportedBatch);
+            saveImportedFriendReceiptHistory(manualImportedBatch, `Terima struk manual: ${name} - ${formatRupiah(amount)}`);
 
             saveState();
             closeMergeFriendModal();
@@ -3442,6 +3892,7 @@
         }
 
         function buildThermalReceiptText() {
+            if (receiptHistoryPrintOverride) return receiptHistoryPrintOverride;
             const mode = document.getElementById('print-receipt-mode')?.value || 'barang';
             const width = parseInt(document.getElementById('print-paper-width')?.value || '32', 10);
             const rackName = (document.getElementById('print-rack-name')?.value || appState.activeRackLabel || 'Rak Barang').trim();
@@ -3458,7 +3909,16 @@
             out.push(centerLine(nowStr, width));
             out.push(eqSep);
 
-            if (mode === 'barang') {
+            if (mode === 'batch') {
+                const batch = archivedPrintBatchOverride || appState.batches.find(b => b.id === reprintBatchId);
+                if (!batch) { out.push(centerLine('STRUK TIDAK DITEMUKAN', width)); }
+                else {
+                    out.push(centerLine('CETAK ULANG STRUK', width));
+                    out.push(padLine('Bagian:', batch.label || 'Struk', width)); out.push(sep);
+                    (batch.itemsSnapshot || []).forEach(it => { out.push(String(it.name || '').slice(0,width)); out.push(padLine(` ${it.qty} ${it.unit || 'pcs'} x ${formatDots(it.costPrice)}`, formatDots(Math.round((Number(it.qty)||0)*(Number(it.costPrice)||0))), width)); });
+                    out.push(sep); out.push(padLine('Jumlah Item:', (batch.itemCount || (batch.itemsSnapshot||[]).length) + ' jenis', width)); out.push(padLine('TOTAL:', formatRupiah(batch.amount), width)); out.push(eqSep);
+                }
+            } else if (mode === 'barang') {
                 const activeTotal = getActiveRackTotal();
                 const filledItems = appState.items.filter(i => (Number(i.qty) || 0) > 0);
                 out.push(centerLine('STRUK CEK BARANG', width));
@@ -3568,7 +4028,22 @@
         }
 
         function closePrintModal() {
+            const returningFromArchivedReceipt = !!archivedPrintBatchOverride;
             document.getElementById('modal-print').classList.add('hidden');
+            receiptHistoryPrintOverride = null;
+            receiptHistorySourceRecord = null;
+            if (document.getElementById('print-receipt-mode')?.value === 'batch') {
+                reprintBatchId = null;
+                archivedPrintBatchOverride = null;
+                receiptHistoryPrintOverride = null;
+            }
+            // Setelah layar cetak ditutup, kembalikan rincian struk arsip.
+            // Saat layar cetak terbuka, modal rincian disembunyikan agar tidak bertumpuk.
+            if (returningFromArchivedReceipt) {
+                const archiveModal = document.getElementById('modal-archived-receipts');
+                if (archiveModal) archiveModal.classList.remove('hidden');
+                renderArchivedReceiptsModal();
+            }
         }
 
         function onPrintModeChange() {
@@ -3593,6 +4068,7 @@
         }
 
         function finalizeReceiptLockIfNeeded() {
+            if (reprintBatchId || archivedPrintBatchOverride) return false;
             const mode = document.getElementById('print-receipt-mode')?.value || 'barang';
             if (mode === 'barang' && getActiveRackTotal() > 0) {
                 const rackName = (document.getElementById('print-rack-name')?.value || appState.activeRackLabel || '').trim();
@@ -3606,6 +4082,7 @@
         }
 
         function finishReceiptAndReturnToMenu1() {
+            if (reprintBatchId || archivedPrintBatchOverride) { closePrintModal(); showToast('Cetak struk arsip selesai. Data struk aktif tidak berubah.'); return; }
             finalizeReceiptLockIfNeeded();
             closePrintModal();
             switchMainTab('items');
@@ -3625,6 +4102,16 @@
         async function shareReceiptToPrinterApp() {
             const receiptText = buildThermalReceiptText();
             const statusEl = document.getElementById('bt-status-text');
+            const shareMode = document.getElementById('print-receipt-mode')?.value || 'barang';
+
+            // Simpan di riwayat saat pengguna memilih Kirim ke Apk Lain.
+            // Riwayat ini menandai struk yang dibagikan, bukan bukti bahwa
+            // aplikasi printer tujuan sudah mencetak kertas.
+            const historyRecord = savePrintedReceiptHistory(receiptText, shareMode);
+            historyRecord.delivery = 'share-app';
+            historyRecord.actionType = 'dibagikan';
+            saveState();
+            renderReceiptHistoryCalendar();
 
             if (navigator.share) {
                 try {
@@ -3634,10 +4121,13 @@
                     });
                     if (statusEl) statusEl.textContent = 'Menu kirim ke aplikasi lain dibuka.';
                     finishReceiptAndReturnToMenu1();
-                    showToast('Struk disimpan ke Menu 2. Pilih aplikasi printer pada menu berbagi.');
+                    showToast('Struk tercatat di Riwayat Profil dan menu berbagi dibuka.');
                     return;
                 } catch (err) {
-                    if (err && err.name === 'AbortError') return;
+                    if (err && err.name === 'AbortError') {
+                        showToast('Struk tetap tercatat sebagai percobaan berbagi.');
+                        return;
+                    }
                 }
             }
 
@@ -3654,19 +4144,32 @@
 
         function printViaBrowser() {
             const modeBeforePrint = document.getElementById('print-receipt-mode')?.value || 'barang';
+            const receiptText = buildThermalReceiptText();
+
+            // Simpan tepat saat pengguna menekan tombol cetak.
+            // Tidak bergantung pada event afterprint yang sering tidak konsisten
+            // di Safari iOS / browser dalam APK.
+            const historyRecord = savePrintedReceiptHistory(receiptText, modeBeforePrint);
+            historyRecord.actionType = 'dicetak';
+            saveState();
+            receiptHistoryBrowserPending = false;
+
             const onAfterPrint = () => {
                 window.removeEventListener('afterprint', onAfterPrint);
                 finishReceiptAndReturnToMenu1();
             };
-            window.addEventListener('afterprint', onAfterPrint);
+            window.addEventListener('afterprint', onAfterPrint, { once: true });
             window.print();
-            // Fallback untuk browser yang tidak memicu afterprint.
+
+            // Jangan simpan lagi di fallback agar tidak ada riwayat ganda.
             setTimeout(() => {
                 if (!document.getElementById('modal-print')?.classList.contains('hidden')) {
                     window.removeEventListener('afterprint', onAfterPrint);
                     finishReceiptAndReturnToMenu1();
                 }
-            }, 1000);
+            }, 1500);
+            showToast('Perintah cetak dicatat di Riwayat Profil.');
+            return historyRecord;
         }
 
         function getSavedBtMac() {
@@ -3720,15 +4223,42 @@
             const mac = selectAndroidBtPrinter();
             if (!mac) return;
             if (statusEl) statusEl.textContent = 'Mengirim struk ke printer...';
-            const res = window.AndroidBtPrinter.printText(mac, text);
-            if (res === 'OK') {
-                if (statusEl) statusEl.textContent = 'Berhasil dicetak via Bluetooth Android!';
-                finishReceiptAndReturnToMenu1();
-                showToast('Struk berhasil dicetak dan disimpan ke Menu 2!');
-            } else {
+            // Catat perintah cetak ketika tombol ditekan. Sebagian bridge Bluetooth
+            // Android mengembalikan status selain string persis "OK", sehingga
+            // pencatatan yang menunggu nilai itu dapat terlewat.
+            const printedMode = document.getElementById('print-receipt-mode')?.value || 'barang';
+            const historyRecord = savePrintedReceiptHistory(text, printedMode);
+            historyRecord.actionType = 'dicetak';
+            saveState();
+            let res;
+            try {
+                res = window.AndroidBtPrinter.printText(mac, text);
+            } catch (err) {
+                if (Array.isArray(appState.receiptPrintHistory)) {
+                    appState.receiptPrintHistory = appState.receiptPrintHistory.filter(x => x.id !== historyRecord.id);
+                    saveState();
+                    renderReceiptHistoryCalendar();
+                }
+                if (statusEl) statusEl.textContent = 'Gagal: ' + (err?.message || err);
+                showToast('Gagal mengirim ke printer: ' + (err?.message || err));
+                return;
+            }
+
+            const failed = res === false || (typeof res === 'string' && /^(error|failed|fail|gagal)/i.test(res.trim()));
+            if (failed) {
+                if (Array.isArray(appState.receiptPrintHistory)) {
+                    appState.receiptPrintHistory = appState.receiptPrintHistory.filter(x => x.id !== historyRecord.id);
+                    saveState();
+                    renderReceiptHistoryCalendar();
+                }
                 if (statusEl) statusEl.textContent = 'Gagal: ' + res;
                 showToast('Gagal cetak: ' + res);
+                return;
             }
+
+            if (statusEl) statusEl.textContent = 'Perintah cetak dikirim. Riwayat tersimpan di Profil.';
+            finishReceiptAndReturnToMenu1();
+            showToast('Perintah cetak dicatat di Riwayat Profil.');
         }
 
         async function testBluetoothPrinter() {
@@ -4744,6 +5274,7 @@
 
             Object.values(remoteMap).forEach(remote => {
                 if (!remote || !remote.name) return;
+                if (/^wm-\d{2}$/.test(String(remote.id || ''))) return;
                 const remoteKey = normalisasiNamaProduk(remote.name);
                 const localIdx = appState.items.findIndex(
                     i => i.id === remote.id || normalisasiNamaProduk(i.name) === remoteKey
@@ -5115,6 +5646,11 @@
                     };
                 })(),
                 modalTransactions: JSON.parse(JSON.stringify((Array.isArray(appState.modalTransactions) ? appState.modalTransactions : []).filter(tx => tx.type === 'tambah'))),
+                // Simpan seluruh riwayat Total Struk sebagai snapshot mandiri di dalam arsip.
+                // Snapshot ini tidak ikut dijumlahkan lagi ke total aset agar tidak terjadi hitung ganda.
+                receiptBatches: JSON.parse(JSON.stringify(Array.isArray(appState.batches) ? appState.batches : [])),
+                receiptCount: Array.isArray(appState.batches) ? appState.batches.length : 0,
+                receiptTotal: (Array.isArray(appState.batches) ? appState.batches : []).reduce((sum, batch) => sum + (Number(batch.amount) || 0), 0),
                 totalQty: detailItems.reduce((sum, item) => sum + (Number(item.qty) || 0), 0),
                 productCount: detailItems.length,
                 items: detailItems,
@@ -5249,6 +5785,13 @@
                 </div>`).join('');
             const fixedHtml = result.fixedTotal ? `<p class="text-[10px] text-amber-800 bg-amber-50 rounded-lg p-2">Ada ${formatRupiah(result.fixedTotal)} dari struk gabungan/manual yang tidak memiliki rincian produk. Nominal ini dipertahankan, tidak dihitung ulang.</p>` : '';
             const warningHtml = result.unmatchedCount ? `<p class="text-[10px] text-rose-700 bg-rose-50 rounded-lg p-2">${result.unmatchedCount} baris produk tidak ditemukan di katalog. Harga lama dipertahankan untuk baris tersebut sampai produk dicocokkan.</p>` : '';
+            const archivedReceipts = Array.isArray(archive.receiptBatches) ? archive.receiptBatches : [];
+            const archivedReceiptTotal = archivedReceipts.reduce((sum, batch) => sum + (Number(batch.amount) || 0), 0);
+            const receiptArchiveHtml = `<div class="rounded-lg border border-sky-100 bg-sky-50 p-2 space-y-1.5">
+                <div class="flex items-center justify-between gap-2"><p class="text-[10px] font-extrabold text-sky-950">Riwayat Total Struk tersimpan</p><span class="text-[9px] font-bold text-sky-800">${archivedReceipts.length} struk</span></div>
+                <p class="text-sm font-extrabold text-sky-950">${formatRupiah(archivedReceiptTotal)}</p>
+                ${archivedReceipts.length ? `<div class="max-h-40 overflow-y-auto space-y-1">${archivedReceipts.map((batch, index) => `<div class="flex justify-between gap-2 border-t border-sky-100 pt-1 text-[9px]"><span class="min-w-0 break-words text-slate-700">${escapeHtml(batch.label || ('Struk #' + (index + 1)))}${batch.time ? ' · ' + escapeHtml(batch.time) : ''}</span><b class="shrink-0 text-slate-900">${formatRupiah(batch.amount)}</b></div>`).join('')}</div>` : '<p class="text-[9px] text-slate-500">Belum ada struk saat arsip dibuat.</p>'}
+            </div>`;
             box.innerHTML = `
                 <div class="flex items-start justify-between gap-2"><div><p class="text-xs font-extrabold text-violet-950">${escapeHtml(archive.name || 'Arsip Modal')}</p><p class="text-[10px] text-slate-500">Disimpan ${escapeHtml(getArchiveDateLabel(archive.createdAt))}</p></div><span class="text-[9px] font-extrabold px-2 py-1 rounded-full bg-violet-100 text-violet-800">Perbandingan</span></div>
                 <div class="rounded-lg bg-violet-50 border border-violet-100 p-2">
@@ -5277,6 +5820,7 @@
                     <div class="flex justify-between text-[10px] border-t border-violet-200 pt-1"><b>Total modal tersimpan</b><b>${formatRupiah(archive.assetBreakdown.totalModal)}</b></div>
                 </div>` : ''}
                 ${(Array.isArray(archive.modalTransactions) && archive.modalTransactions.length) ? `<div class="rounded-lg border border-indigo-100 p-2 space-y-1"><p class="text-[10px] font-extrabold text-indigo-950">Riwayat tambah / pengembalian modal</p>${archive.modalTransactions.map(tx => `<div class="border-t border-indigo-50 pt-1 text-[9px]"><div class="flex justify-between gap-2"><b>${tx.type === 'tambah' ? 'Tambah Uang Modal' : 'Pengembalian Modal'}</b><b>${formatRupiah(tx.amount)}</b></div><p class="text-slate-600">${escapeHtml(tx.note || '')}</p><p class="text-slate-400">${escapeHtml(getArchiveDateLabel(tx.createdAt))}</p></div>`).join('')}</div>` : ''}
+                ${receiptArchiveHtml}
                 <div class="grid grid-cols-[1.2fr_0.8fr_0.8fr] gap-1.5 text-[9px] font-extrabold text-slate-500 border-b border-slate-200 pb-1"><span>Produk / Qty</span><span class="text-right">Harga lama</span><span class="text-right">Harga terbaru</span></div>
                 <div class="max-h-64 overflow-y-auto">${rowsHtml || '<p class="text-[10px] text-slate-500 py-2">Arsip ini tidak memiliki rincian produk satuan.</p>'}</div>
                 ${fixedHtml}${warningHtml}
@@ -5310,6 +5854,19 @@
             const modalLamaInput = document.getElementById('input-modal-lama');
             if (modalLamaInput) modalLamaInput.value = appState.modalLama > 0 ? formatDots(appState.modalLama) : '';
             showToast(`Berhasil! ${formatRupiah(appState.modalLama)} masuk ke kolom Modal Lama. Modal Baru tidak diubah.`);
+        }
+
+        function toggleArchiveMenu(id) {
+            const target = document.getElementById('archive-menu-' + id);
+            if (!target) return;
+            const wasOpen = !target.classList.contains('hidden');
+            document.querySelectorAll('[data-archive-menu]').forEach(menu => menu.classList.add('hidden'));
+            document.querySelectorAll('[aria-label="Menu tindakan arsip"]').forEach(button => button.setAttribute('aria-expanded', 'false'));
+            if (!wasOpen) {
+                target.classList.remove('hidden');
+                const trigger = target.parentElement.querySelector('[aria-label="Menu tindakan arsip"]');
+                if (trigger) trigger.setAttribute('aria-expanded', 'true');
+            }
         }
 
         function renderModalArchivesList() {
@@ -5352,11 +5909,18 @@
                                 <p class="text-[9px] text-slate-500">${escapeHtml(getArchiveDateLabel(archive.createdAt))} · ${formatRupiah(archive.assetBreakdown?.totalModal ?? archive.totalOld ?? 0)}</p>
                                 <p class="text-[9px] text-violet-700">${formatNumber(result.totalQty)} unit · ${formatNumber(result.productCount)} jenis produk</p>
                             </div>
-                            <div class="flex flex-wrap items-center justify-end gap-1 shrink-0">
-                                <button type="button" data-archive-action="open" data-archive-id="${archiveId}" class="px-2 py-1.5 rounded-lg bg-violet-700 text-white text-[10px] font-extrabold">Buka</button>
-                                <button type="button" data-archive-action="download" data-archive-id="${archiveId}" class="px-2 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold">File</button>
-                                <button type="button" data-archive-action="edit" data-archive-id="${archiveId}" class="px-2 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-bold">Edit</button>
-                                <button type="button" data-archive-action="delete" data-archive-id="${archiveId}" class="px-2 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-[10px] font-bold">Hapus</button>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" data-archive-action="open" data-archive-id="${archiveId}" class="px-3 py-2 rounded-xl bg-violet-700 text-white text-[11px] font-extrabold">Buka</button>
+                                <div class="relative">
+                                    <button type="button" onclick="toggleArchiveMenu('${archiveId}')" aria-label="Menu tindakan arsip" aria-expanded="false" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xl font-black leading-none flex items-center justify-center">⋮</button>
+                                    <div id="archive-menu-${archiveId}" data-archive-menu="1" class="hidden absolute right-0 top-10 z-50 w-40 bg-white border border-slate-200 rounded-xl shadow-xl p-1.5">
+                                        <button type="button" data-archive-action="receipts" data-archive-id="${archiveId}" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-emerald-800 hover:bg-emerald-50">🧾 Struk (${(archive.receiptBatches || []).length})</button>
+                                        <button type="button" data-archive-action="download" data-archive-id="${archiveId}" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-50">📁 File</button>
+                                        <button type="button" data-archive-action="edit" data-archive-id="${archiveId}" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-amber-900 hover:bg-amber-50">✏️ Edit</button>
+                                        <div class="h-px bg-slate-100 my-1"></div>
+                                        <button type="button" data-archive-action="delete" data-archive-id="${archiveId}" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50">🗑️ Hapus</button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         ${editor}${deleteConfirm}
@@ -5369,7 +5933,9 @@
                     if (!button || !box.contains(button)) return;
                     const id = button.getAttribute('data-archive-id');
                     const action = button.getAttribute('data-archive-action');
+                    document.querySelectorAll('[data-archive-menu]').forEach(menu => menu.classList.add('hidden'));
                     if (action === 'open') openSavedModalArchive(id);
+                    else if (action === 'receipts') openArchivedReceipts(id);
                     else if (action === 'download') downloadSavedModalArchive(id);
                     else if (action === 'edit') startRenameSavedModalArchive(id);
                     else if (action === 'save-rename') saveRenameSavedModalArchive(id);
@@ -5521,22 +6087,7 @@
         }
 
         function loadDefault60Items() {
-            const existingKeys = new Set(appState.items.map(i => normalisasiNamaProduk(i.name)));
-            let added = 0;
-            INITIAL_ITEMS.forEach(def => {
-                if (!existingKeys.has(normalisasiNamaProduk(def.name))) {
-                    appState.items.push({
-                        ...JSON.parse(JSON.stringify(def)),
-                        kode: buatKodeProdukUnik(def.name),
-                        updatedAt: Date.now()
-                    });
-                    added++;
-                }
-            });
-            saveState();
-            renderItemsList();
-            updateSummaryUI();
-            showToast(added > 0 ? `${added} produk bawaan ditambahkan!` : 'Semua 60+ produk bawaan sudah ada.');
+            showToast('Produk bawaan sudah dinonaktifkan. Tambahkan produk sendiri melalui tombol Tambah Produk Baru.');
         }
 
         function resetAllShift() {
@@ -5874,6 +6425,74 @@
                 // Resize dalam mode normal (mis. keyboard jumlah) tidak boleh mengubah kelas mode.
             });
         })();
+
+
+        // ===== KELOLA STRUK DI DALAM ARSIP (TERPISAH DARI STRUK AKTIF) =====
+        function getArchivedReceiptArchive(id) {
+            return (appState.modalArchives || []).find(a => String(a.id) === String(id));
+        }
+        function openArchivedReceipts(archiveId) {
+            const archive = getArchivedReceiptArchive(archiveId);
+            if (!archive) return showToast('Arsip tidak ditemukan.');
+            archivedReceiptArchiveId = String(archiveId); archivedReceiptEditId = null; archivedReceiptDraft = [];
+            renderArchivedReceiptsModal();
+            document.getElementById('modal-archived-receipts').classList.remove('hidden');
+        }
+        function closeArchivedReceipts() {
+            document.getElementById('modal-archived-receipts')?.classList.add('hidden');
+            archivedReceiptArchiveId = null; archivedReceiptEditId = null; archivedReceiptDraft = [];
+        }
+        function renderArchivedReceiptsModal() {
+            const host = document.getElementById('archived-receipts-content');
+            const archive = getArchivedReceiptArchive(archivedReceiptArchiveId);
+            if (!host || !archive) return;
+            const batches = Array.isArray(archive.receiptBatches) ? archive.receiptBatches : [];
+            host.innerHTML = `<div class="flex items-center justify-between gap-2 mb-3"><div><h3 class="font-extrabold text-sm">Daftar Struk Arsip</h3><p class="text-[10px] text-slate-500">${escapeHtml(archive.name || 'Arsip Modal')} · ${batches.length} struk</p></div><button onclick="closeArchivedReceipts()" class="px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold">Tutup</button></div>` +
+                (batches.length ? batches.map((b,i)=>`<div class="border border-slate-200 rounded-xl p-3 mb-2"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="text-xs font-extrabold">${escapeHtml(b.label || ('Struk '+(i+1)))}</div><div class="text-[10px] text-slate-500">${(b.itemsSnapshot||[]).length} jenis produk · ${escapeHtml(b.time || '')}</div><div class="text-sm font-extrabold text-emerald-700 mt-1">${formatRupiah(b.amount || 0)}</div></div><div class="flex flex-wrap justify-end gap-1"><button onclick="viewArchivedReceipt('${escapeHtml(String(b.id))}')" class="px-2 py-1.5 rounded-lg bg-violet-100 text-violet-800 text-[10px] font-bold">Lihat</button><button onclick="editArchivedReceipt('${escapeHtml(String(b.id))}')" class="px-2 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-bold">Edit</button><button onclick="printArchivedReceipt('${escapeHtml(String(b.id))}')" class="px-2 py-1.5 rounded-lg bg-sky-100 text-sky-800 text-[10px] font-bold">Cetak</button></div></div></div>`).join('') : '<p class="text-xs text-amber-700 bg-amber-50 rounded-xl p-3">Arsip ini belum memiliki rincian struk. Arsip lama tetap aman.</p>');
+        }
+        function findArchivedReceipt(id) {
+            const a=getArchivedReceiptArchive(archivedReceiptArchiveId);
+            return a && (a.receiptBatches||[]).find(b=>String(b.id)===String(id));
+        }
+        function viewArchivedReceipt(id) {
+            const b=findArchivedReceipt(id); if(!b) return showToast('Struk tidak ditemukan.');
+            const rows=(b.itemsSnapshot||[]).map(it=>`<div class="flex justify-between gap-2 border-b border-slate-100 py-2 text-[11px]"><div class="min-w-0"><b>${escapeHtml(it.name||'Produk')}</b><div class="text-slate-500">${it.qty} ${escapeHtml(it.unit||'pcs')} × ${formatRupiah(it.costPrice||0)}</div></div><b class="shrink-0">${formatRupiah(it.subtotal ?? ((Number(it.qty)||0)*(Number(it.costPrice)||0)))}</b></div>`).join('');
+            const host=document.getElementById('archived-receipts-content');
+            host.innerHTML=`<div class="flex justify-between items-center mb-3"><div><h3 class="font-extrabold text-sm">${escapeHtml(b.label||'Rincian Struk')}</h3><p class="text-[10px] text-slate-500">Rincian tersimpan di arsip</p></div><button onclick="renderArchivedReceiptsModal()" class="px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold">Kembali</button></div>${rows||'<p class="text-xs text-amber-700">Struk ini tidak menyimpan rincian produk.</p>'}<div class="mt-3 rounded-xl bg-slate-900 text-white p-3 flex justify-between"><b class="text-xs">TOTAL STRUK</b><b class="text-amber-300">${formatRupiah(b.amount||0)}</b></div><div class="flex gap-2 mt-3"><button onclick="editArchivedReceipt('${escapeHtml(String(b.id))}')" class="flex-1 py-2 rounded-lg bg-amber-500 text-xs font-extrabold">Edit Struk</button><button onclick="printArchivedReceipt('${escapeHtml(String(b.id))}')" class="flex-1 py-2 rounded-lg bg-sky-700 text-white text-xs font-extrabold">Cetak Struk</button></div>`;
+        }
+        function editArchivedReceipt(id) {
+            const b=findArchivedReceipt(id); if(!b) return showToast('Struk tidak ditemukan.');
+            if(!Array.isArray(b.itemsSnapshot) || !b.itemsSnapshot.length) return showToast('Struk ini tidak memiliki rincian produk untuk diedit.');
+            archivedReceiptEditId=String(id); archivedReceiptDraft=JSON.parse(JSON.stringify(b.itemsSnapshot));
+            renderArchivedReceiptEditor();
+        }
+        function renderArchivedReceiptEditor() {
+            const host=document.getElementById('archived-receipts-content'); if(!host) return;
+            const b=findArchivedReceipt(archivedReceiptEditId); if(!b) return;
+            const rows=archivedReceiptDraft.map((it,i)=>`<div class="border rounded-lg p-2 mb-2"><div class="flex justify-between gap-2"><b class="text-[11px]">${escapeHtml(it.name||'Produk')}</b><button onclick="removeArchivedReceiptItem(${i})" class="text-rose-600 text-[10px] font-bold">Hapus</button></div><div class="grid grid-cols-2 gap-2 mt-2"><label class="text-[9px]">Jumlah<input type="number" min="0" step="any" value="${Number(it.qty)||0}" onchange="updateArchivedReceiptItem(${i},'qty',this.value)" class="w-full border rounded p-2 text-xs"></label><label class="text-[9px]">Harga satuan<input type="number" min="0" step="1" value="${Number(it.costPrice)||0}" onchange="updateArchivedReceiptItem(${i},'costPrice',this.value)" class="w-full border rounded p-2 text-xs"></label></div><div class="text-right text-[10px] font-extrabold mt-1">Subtotal: ${formatRupiah((Number(it.qty)||0)*(Number(it.costPrice)||0))}</div></div>`).join('');
+            const total=archivedReceiptDraft.reduce((s,it)=>s+(Number(it.qty)||0)*(Number(it.costPrice)||0),0);
+            host.innerHTML=`<div class="flex justify-between items-center mb-3"><div><h3 class="font-extrabold text-sm">Edit Struk Arsip</h3><p class="text-[10px] text-slate-500">${escapeHtml(b.label||'Struk')} · hanya arsip ini yang berubah</p></div><button onclick="viewArchivedReceipt('${escapeHtml(String(b.id))}')" class="px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold">Batal</button></div>${rows}<div class="border border-emerald-200 bg-emerald-50 rounded-xl p-3 mt-2"><b class="text-xs text-emerald-900">Tambah Produk</b><input id="archived-add-search" oninput="searchArchivedAddProducts(this.value)" placeholder="Cari produk..." class="w-full border rounded-lg p-2 text-xs mt-2"><div id="archived-add-results" class="max-h-28 overflow-y-auto"></div><div class="grid grid-cols-2 gap-2 mt-2"><input id="archived-add-qty" type="number" min="0.01" step="any" value="1" class="border rounded-lg p-2 text-xs" placeholder="Jumlah"><button onclick="addArchivedReceiptProduct()" class="rounded-lg bg-emerald-700 text-white text-xs font-bold">Tambah</button></div></div><div class="rounded-xl bg-slate-900 text-white p-3 mt-3 flex justify-between"><b class="text-xs">TOTAL BARU</b><b class="text-amber-300">${formatRupiah(total)}</b></div><button onclick="saveArchivedReceiptEdit()" class="w-full mt-3 py-3 rounded-lg bg-emerald-700 text-white text-xs font-extrabold">Simpan Perubahan Struk</button>`;
+        }
+        function updateArchivedReceiptItem(i,f,v){ if(!archivedReceiptDraft[i])return; archivedReceiptDraft[i][f]=Math.max(0,Number(v)||0); archivedReceiptDraft[i].subtotal=Math.round((Number(archivedReceiptDraft[i].qty)||0)*(Number(archivedReceiptDraft[i].costPrice)||0)); renderArchivedReceiptEditor(); }
+        function removeArchivedReceiptItem(i){ archivedReceiptDraft.splice(i,1); renderArchivedReceiptEditor(); }
+        function searchArchivedAddProducts(q){ const box=document.getElementById('archived-add-results'); if(!box)return; const term=String(q||'').toLowerCase().trim(); const found=(appState.items||[]).filter(x=>term && String(x.name||'').toLowerCase().includes(term)).slice(0,8); box.innerHTML=found.map(x=>`<button onclick="selectArchivedAddProduct('${escapeHtml(String(x.id))}')" class="block w-full text-left p-2 border-b text-[10px]">${escapeHtml(x.name)} · ${formatRupiah(x.costPrice||0)}</button>`).join(''); }
+        function selectArchivedAddProduct(id){ archivedReceiptSelectedProductId=id; const x=(appState.items||[]).find(i=>String(i.id)===String(id)); const box=document.getElementById('archived-add-search'); if(box)box.value=x?x.name:''; const r=document.getElementById('archived-add-results');if(r)r.innerHTML='<p class="text-[10px] text-emerald-700 p-1">Produk dipilih.</p>'; }
+        function addArchivedReceiptProduct(){ const x=(appState.items||[]).find(i=>String(i.id)===String(archivedReceiptSelectedProductId)); if(!x)return showToast('Pilih produk dari hasil pencarian.'); const qty=Math.max(0,Number(document.getElementById('archived-add-qty')?.value)||1); archivedReceiptDraft.push({productId:x.id||'',productCode:x.kode||'',name:x.name,category:x.category||'Lainnya',unit:x.unit||'pcs',qty,costPrice:Number(x.costPrice)||0,subtotal:Math.round(qty*(Number(x.costPrice)||0))}); archivedReceiptSelectedProductId=null; renderArchivedReceiptEditor(); }
+        function saveArchivedReceiptEdit(){ const a=getArchivedReceiptArchive(archivedReceiptArchiveId); const b=findArchivedReceipt(archivedReceiptEditId); if(!a||!b)return; const old=Number(b.amount)||0; b.itemsSnapshot=JSON.parse(JSON.stringify(archivedReceiptDraft)); b.itemsSnapshot.forEach(it=>it.subtotal=Math.round((Number(it.qty)||0)*(Number(it.costPrice)||0))); b.itemCount=b.itemsSnapshot.length; b.amount=b.itemsSnapshot.reduce((s,it)=>s+(Number(it.subtotal)||0),0); a.receiptTotal=(a.receiptBatches||[]).reduce((s,x)=>s+(Number(x.amount)||0),0); a.receiptCount=(a.receiptBatches||[]).length; a.receiptEditedAt=new Date().toISOString(); a.receiptEditDelta=(Number(a.receiptEditDelta)||0)+(b.amount-old); saveState(); archivedReceiptEditId=null; archivedReceiptDraft=[]; renderArchivedReceiptsModal(); renderModalArchivesList(); showToast('Rincian struk arsip berhasil diperbarui. Struk aktif tidak berubah.'); }
+        function printArchivedReceipt(id){
+            const b=findArchivedReceipt(id);
+            if(!b)return showToast('Struk tidak ditemukan.');
+            // Sembunyikan detail struk arsip dahulu supaya layar cetak tampil sendiri.
+            document.getElementById('modal-archived-receipts')?.classList.add('hidden');
+            archivedPrintBatchOverride=JSON.parse(JSON.stringify(b));
+            reprintBatchId='archive-'+String(b.id);
+            openPrintModal('batch');
+            const rackInput=document.getElementById('print-rack-name');
+            if(rackInput) rackInput.value=b.label||'Struk Arsip';
+            refreshReceiptPreview();
+        }
+        // Modal ditambahkan terpisah agar tidak mengganggu modal transaksi aktif.
+        if(!document.getElementById('modal-archived-receipts')){ const el=document.createElement('div'); el.id='modal-archived-receipts'; el.className='hidden fixed inset-0 z-[150] bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4'; el.innerHTML='<div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-4 shadow-2xl"><div id="archived-receipts-content"></div></div>'; document.body.appendChild(el); }
 
 </script>
 </body>
