@@ -1680,6 +1680,7 @@
         let receiptHistoryBrowserPending = false;
         let archivedReceiptArchiveId = null;
         let archivedReceiptEditId = null;
+        let archivedReceiptEditVersion = 'old';
         let archivedReceiptDraft = [];
         let archivedReceiptSelectedProductId = null;
         let editingBatchItemsId = null;
@@ -6013,6 +6014,13 @@
                     changed: matched && latestPrice !== oldPrice
                 };
             });
+            // Prioritaskan produk yang berubah harga agar langsung terlihat di bagian paling atas.
+            // Produk yang tidak cocok dengan katalog diletakkan paling bawah.
+            rows.sort((a, b) => {
+                if (a.changed !== b.changed) return a.changed ? -1 : 1;
+                if (a.matched !== b.matched) return a.matched ? -1 : 1;
+                return 0;
+            });
 
             const fixedTotal = (Array.isArray(archive.fixedEntries) ? archive.fixedEntries : [])
                 .reduce((sum, entry) => sum + (Number(entry.amount) || 0), 0);
@@ -6043,12 +6051,23 @@
             if (!box) return;
             const result = calculateArchiveReprice(archive);
             const deltaClass = result.difference > 0 ? 'text-emerald-700' : (result.difference < 0 ? 'text-rose-700' : 'text-slate-800');
-            const rowsHtml = result.rows.map(row => `
-                <div class="grid grid-cols-[1.2fr_0.8fr_0.8fr] gap-1.5 py-2 border-b border-slate-100 text-[10px]">
-                    <div class="min-w-0"><p class="font-extrabold text-slate-800 break-words">${escapeHtml(row.name)}</p><p class="text-slate-500">${escapeHtml(row.qty)} ${escapeHtml(row.unit)}${row.matched ? '' : ' · belum cocok'}</p></div>
+            const rowsHtml = result.rows.map(row => {
+                const priceUp = row.changed && row.latestPrice > row.oldPrice;
+                const priceDown = row.changed && row.latestPrice < row.oldPrice;
+                const changeRowClass = priceUp
+                    ? 'border-emerald-200 bg-emerald-50 rounded-lg'
+                    : (priceDown ? 'border-rose-200 bg-rose-50 rounded-lg' : 'border-slate-100');
+                const changeBadge = priceUp
+                    ? ' <span class="ml-1 inline-block rounded-full bg-emerald-100 px-1.5 py-0.5 text-[8px] font-extrabold text-emerald-800">HARGA NAIK</span>'
+                    : (priceDown ? ' <span class="ml-1 inline-block rounded-full bg-rose-100 px-1.5 py-0.5 text-[8px] font-extrabold text-rose-800">HARGA TURUN</span>' : '');
+                const latestPriceClass = priceUp ? 'text-emerald-700 font-extrabold' : (priceDown ? 'text-rose-700 font-extrabold' : 'text-slate-500');
+                return `
+                <div class="grid grid-cols-[1.2fr_0.8fr_0.8fr] gap-1.5 py-2 px-1.5 border-b ${changeRowClass} text-[10px]">
+                    <div class="min-w-0"><p class="font-extrabold text-slate-800 break-words">${escapeHtml(row.name)}${changeBadge}</p><p class="text-slate-500">${escapeHtml(row.qty)} ${escapeHtml(row.unit)}${row.matched ? '' : ' · belum cocok'}</p></div>
                     <div class="text-right"><p class="text-slate-500">${formatRupiah(row.oldPrice)}</p><p class="font-bold text-slate-700">${formatRupiah(row.oldSubtotal)}</p></div>
-                    <div class="text-right"><p class="${row.changed ? 'text-emerald-700' : 'text-slate-500'}">${formatRupiah(row.latestPrice)}</p><p class="font-extrabold text-slate-900">${formatRupiah(row.latestSubtotal)}</p></div>
-                </div>`).join('');
+                    <div class="text-right"><p class="${latestPriceClass}">${formatRupiah(row.latestPrice)}</p><p class="font-extrabold text-slate-900">${formatRupiah(row.latestSubtotal)}</p></div>
+                </div>`;
+            }).join('');
             const fixedHtml = result.fixedTotal ? `<p class="text-[10px] text-amber-800 bg-amber-50 rounded-lg p-2">Ada ${formatRupiah(result.fixedTotal)} dari struk gabungan/manual yang tidak memiliki rincian produk. Nominal ini dipertahankan, tidak dihitung ulang.</p>` : '';
             const warningHtml = result.unmatchedCount ? `<p class="text-[10px] text-rose-700 bg-rose-50 rounded-lg p-2">${result.unmatchedCount} baris produk tidak ditemukan di katalog. Harga lama dipertahankan untuk baris tersebut sampai produk dicocokkan.</p>` : '';
             const archivedReceipts = Array.isArray(archive.receiptBatches) ? archive.receiptBatches : [];
@@ -6708,53 +6727,77 @@
             document.getElementById('modal-archived-receipts')?.classList.add('hidden');
             archivedReceiptArchiveId = null; archivedReceiptEditId = null; archivedReceiptDraft = [];
         }
+        function getArchivedReceiptVersion(batch, version) {
+            if (version === 'new') {
+                if (Array.isArray(batch.latestItemsSnapshot)) {
+                    return { ...batch, itemsSnapshot: JSON.parse(JSON.stringify(batch.latestItemsSnapshot)), amount: Number(batch.latestAmount) || 0 };
+                }
+                const oldItems = Array.isArray(batch.itemsSnapshot) ? batch.itemsSnapshot : [];
+                const items = oldItems.map(it => {
+                    const current = findCurrentCatalogItem(it);
+                    const price = current ? (Number(current.costPrice) || 0) : (Number(it.costPrice) || 0);
+                    const qty = Number(it.qty) || 0;
+                    return { ...it, costPrice: price, subtotal: Math.round(qty * price), latestMatched: !!current };
+                });
+                return { ...batch, itemsSnapshot: items, amount: items.reduce((sum, it) => sum + (Number(it.subtotal) || 0), 0) };
+            }
+            return { ...batch, itemsSnapshot: JSON.parse(JSON.stringify(batch.itemsSnapshot || [])), amount: Number(batch.amount) || 0 };
+        }
         function renderArchivedReceiptsModal() {
             const host = document.getElementById('archived-receipts-content');
             const archive = getArchivedReceiptArchive(archivedReceiptArchiveId);
             if (!host || !archive) return;
             const batches = Array.isArray(archive.receiptBatches) ? archive.receiptBatches : [];
-            host.innerHTML = `<div class="flex items-center justify-between gap-2 mb-3"><div><h3 class="font-extrabold text-sm">Daftar Struk Arsip</h3><p class="text-[10px] text-slate-500">${escapeHtml(archive.name || 'Arsip Modal')} · ${batches.length} struk</p></div><button onclick="closeArchivedReceipts()" class="px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold">Tutup</button></div>` +
-                (batches.length ? batches.map((b,i)=>`<div class="border border-slate-200 rounded-xl p-3 mb-2"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="text-xs font-extrabold">${escapeHtml(b.label || ('Struk '+(i+1)))}</div><div class="text-[10px] text-slate-500">${(b.itemsSnapshot||[]).length} jenis produk · ${escapeHtml(b.time || '')}</div><div class="text-sm font-extrabold text-emerald-700 mt-1">${formatRupiah(b.amount || 0)}</div></div><div class="flex flex-wrap justify-end gap-1"><button onclick="viewArchivedReceipt('${escapeHtml(String(b.id))}')" class="px-2 py-1.5 rounded-lg bg-violet-100 text-violet-800 text-[10px] font-bold">Lihat</button><button onclick="editArchivedReceipt('${escapeHtml(String(b.id))}')" class="px-2 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-bold">Edit</button><button onclick="printArchivedReceipt('${escapeHtml(String(b.id))}')" class="px-2 py-1.5 rounded-lg bg-sky-100 text-sky-800 text-[10px] font-bold">Cetak</button></div></div></div>`).join('') : '<p class="text-xs text-amber-700 bg-amber-50 rounded-xl p-3">Arsip ini belum memiliki rincian struk. Arsip lama tetap aman.</p>');
+            host.innerHTML = `<div class="flex items-center justify-between gap-2 mb-3"><div><h3 class="font-extrabold text-sm">Perbandingan Struk Lama & Baru</h3><p class="text-[10px] text-slate-500">${escapeHtml(archive.name || 'Arsip Modal')} · ${batches.length} struk</p></div><button onclick="closeArchivedReceipts()" class="px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold">Tutup</button></div>` +
+                (batches.length ? batches.map((b,i)=>{
+                    const oldVersion=getArchivedReceiptVersion(b,'old');
+                    const newVersion=getArchivedReceiptVersion(b,'new');
+                    const delta=(Number(newVersion.amount)||0)-(Number(oldVersion.amount)||0);
+                    const deltaClass=delta>0?'text-emerald-700':(delta<0?'text-rose-700':'text-slate-500');
+                    return `<div class="border border-slate-200 rounded-xl p-3 mb-3"><div class="flex justify-between gap-2 mb-2"><div><b class="text-xs">${escapeHtml(b.label || ('Struk '+(i+1)))}</b><p class="text-[10px] text-slate-500">${escapeHtml(b.time || '')} · ${(b.itemsSnapshot||[]).length} jenis produk</p></div><span class="text-[9px] font-bold text-slate-500">#${i+1}</span></div><div class="grid grid-cols-2 gap-2"><div class="rounded-lg border border-slate-200 bg-slate-50 p-2"><p class="text-[10px] font-extrabold text-slate-700">STRUK LAMA</p><p class="text-xs font-extrabold text-slate-900 mt-1">${formatRupiah(oldVersion.amount)}</p><div class="grid grid-cols-2 gap-1 mt-2"><button onclick="viewArchivedReceipt('${escapeHtml(String(b.id))}','old')" class="rounded-lg bg-slate-200 py-2 text-[10px] font-bold">Lihat</button><button onclick="editArchivedReceipt('${escapeHtml(String(b.id))}','old')" class="rounded-lg bg-amber-100 text-amber-900 py-2 text-[10px] font-bold">Edit</button><button onclick="printArchivedReceipt('${escapeHtml(String(b.id))}','old')" class="col-span-2 rounded-lg bg-sky-700 text-white py-2 text-[10px] font-bold">Cetak ulang</button></div></div><div class="rounded-lg border border-violet-200 bg-violet-50 p-2"><p class="text-[10px] font-extrabold text-violet-800">STRUK BARU</p><p class="text-xs font-extrabold text-violet-950 mt-1">${formatRupiah(newVersion.amount)}</p><div class="grid grid-cols-2 gap-1 mt-2"><button onclick="viewArchivedReceipt('${escapeHtml(String(b.id))}','new')" class="rounded-lg bg-violet-100 text-violet-900 py-2 text-[10px] font-bold">Lihat</button><button onclick="editArchivedReceipt('${escapeHtml(String(b.id))}','new')" class="rounded-lg bg-amber-100 text-amber-900 py-2 text-[10px] font-bold">Edit</button><button onclick="printArchivedReceipt('${escapeHtml(String(b.id))}','new')" class="col-span-2 rounded-lg bg-violet-700 text-white py-2 text-[10px] font-bold">Cetak ulang</button></div></div></div><p class="text-[10px] font-bold ${deltaClass} mt-2">Selisih harga: ${delta>0?'+':''}${formatRupiah(delta)}</p></div>`;
+                }).join('') : '<p class="text-xs text-amber-700 bg-amber-50 rounded-xl p-3">Arsip ini belum memiliki rincian struk. Arsip lama tetap aman.</p>');
         }
         function findArchivedReceipt(id) {
             const a=getArchivedReceiptArchive(archivedReceiptArchiveId);
             return a && (a.receiptBatches||[]).find(b=>String(b.id)===String(id));
         }
-        function viewArchivedReceipt(id) {
-            const b=findArchivedReceipt(id); if(!b) return showToast('Struk tidak ditemukan.');
+        function viewArchivedReceipt(id, version='old') {
+            const original=findArchivedReceipt(id); if(!original) return showToast('Struk tidak ditemukan.');
+            const b=getArchivedReceiptVersion(original,version);
             const rows=(b.itemsSnapshot||[]).map(it=>`<div class="flex justify-between gap-2 border-b border-slate-100 py-2 text-[11px]"><div class="min-w-0"><b>${escapeHtml(it.name||'Produk')}</b><div class="text-slate-500">${it.qty} ${escapeHtml(it.unit||'pcs')} × ${formatRupiah(it.costPrice||0)}</div></div><b class="shrink-0">${formatRupiah(it.subtotal ?? ((Number(it.qty)||0)*(Number(it.costPrice)||0)))}</b></div>`).join('');
             const host=document.getElementById('archived-receipts-content');
-            host.innerHTML=`<div class="flex justify-between items-center mb-3"><div><h3 class="font-extrabold text-sm">${escapeHtml(b.label||'Rincian Struk')}</h3><p class="text-[10px] text-slate-500">Rincian tersimpan di arsip</p></div><button onclick="renderArchivedReceiptsModal()" class="px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold">Kembali</button></div>${rows||'<p class="text-xs text-amber-700">Struk ini tidak menyimpan rincian produk.</p>'}<div class="mt-3 rounded-xl bg-slate-900 text-white p-3 flex justify-between"><b class="text-xs">TOTAL STRUK</b><b class="text-amber-300">${formatRupiah(b.amount||0)}</b></div><div class="flex gap-2 mt-3"><button onclick="editArchivedReceipt('${escapeHtml(String(b.id))}')" class="flex-1 py-2 rounded-lg bg-amber-500 text-xs font-extrabold">Edit Struk</button><button onclick="printArchivedReceipt('${escapeHtml(String(b.id))}')" class="flex-1 py-2 rounded-lg bg-sky-700 text-white text-xs font-extrabold">Cetak Struk</button></div>`;
+            host.innerHTML=`<div class="flex justify-between items-center mb-3"><div><h3 class="font-extrabold text-sm">${version==='new'?'Struk Baru · Harga Terbaru':'Struk Lama · Harga Saat Disimpan'}</h3><p class="text-[10px] text-slate-500">${escapeHtml(b.label||'Rincian Struk')}</p></div><button onclick="renderArchivedReceiptsModal()" class="px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold">Kembali</button></div>${rows||'<p class="text-xs text-amber-700">Struk ini tidak menyimpan rincian produk.</p>'}<div class="mt-3 rounded-xl bg-slate-900 text-white p-3 flex justify-between"><b class="text-xs">TOTAL STRUK</b><b class="text-amber-300">${formatRupiah(b.amount||0)}</b></div><div class="flex gap-2 mt-3"><button onclick="editArchivedReceipt('${escapeHtml(String(b.id))}','${version}')" class="flex-1 py-2 rounded-lg bg-amber-500 text-xs font-extrabold">Edit Struk</button><button onclick="printArchivedReceipt('${escapeHtml(String(b.id))}','${version}')" class="flex-1 py-2 rounded-lg bg-sky-700 text-white text-xs font-extrabold">Cetak Ulang</button></div>`;
         }
-        function editArchivedReceipt(id) {
-            const b=findArchivedReceipt(id); if(!b) return showToast('Struk tidak ditemukan.');
+        function editArchivedReceipt(id, version='old') {
+            const original=findArchivedReceipt(id); if(!original) return showToast('Struk tidak ditemukan.');
+            const b=getArchivedReceiptVersion(original,version);
             if(!Array.isArray(b.itemsSnapshot) || !b.itemsSnapshot.length) return showToast('Struk ini tidak memiliki rincian produk untuk diedit.');
-            archivedReceiptEditId=String(id); archivedReceiptDraft=JSON.parse(JSON.stringify(b.itemsSnapshot));
+            archivedReceiptEditId=String(id); archivedReceiptEditVersion=version; archivedReceiptDraft=JSON.parse(JSON.stringify(b.itemsSnapshot));
             renderArchivedReceiptEditor();
         }
         function renderArchivedReceiptEditor() {
             const host=document.getElementById('archived-receipts-content'); if(!host) return;
             const b=findArchivedReceipt(archivedReceiptEditId); if(!b) return;
+            const version=archivedReceiptEditVersion;
             const rows=archivedReceiptDraft.map((it,i)=>`<div class="border rounded-lg p-2 mb-2"><div class="flex justify-between gap-2"><b class="text-[11px]">${escapeHtml(it.name||'Produk')}</b><button onclick="removeArchivedReceiptItem(${i})" class="text-rose-600 text-[10px] font-bold">Hapus</button></div><div class="grid grid-cols-2 gap-2 mt-2"><label class="text-[9px]">Jumlah<input type="number" min="0" step="any" value="${Number(it.qty)||0}" onchange="updateArchivedReceiptItem(${i},'qty',this.value)" class="w-full border rounded p-2 text-xs"></label><label class="text-[9px]">Harga satuan<input type="number" min="0" step="1" value="${Number(it.costPrice)||0}" onchange="updateArchivedReceiptItem(${i},'costPrice',this.value)" class="w-full border rounded p-2 text-xs"></label></div><div class="text-right text-[10px] font-extrabold mt-1">Subtotal: ${formatRupiah((Number(it.qty)||0)*(Number(it.costPrice)||0))}</div></div>`).join('');
             const total=archivedReceiptDraft.reduce((s,it)=>s+(Number(it.qty)||0)*(Number(it.costPrice)||0),0);
-            host.innerHTML=`<div class="flex justify-between items-center mb-3"><div><h3 class="font-extrabold text-sm">Edit Struk Arsip</h3><p class="text-[10px] text-slate-500">${escapeHtml(b.label||'Struk')} · hanya arsip ini yang berubah</p></div><button onclick="viewArchivedReceipt('${escapeHtml(String(b.id))}')" class="px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold">Batal</button></div>${rows}<div class="border border-emerald-200 bg-emerald-50 rounded-xl p-3 mt-2"><b class="text-xs text-emerald-900">Tambah Produk</b><input id="archived-add-search" oninput="searchArchivedAddProducts(this.value)" placeholder="Cari produk..." class="w-full border rounded-lg p-2 text-xs mt-2"><div id="archived-add-results" class="max-h-28 overflow-y-auto"></div><div class="grid grid-cols-2 gap-2 mt-2"><input id="archived-add-qty" type="number" min="0.01" step="any" value="1" class="border rounded-lg p-2 text-xs" placeholder="Jumlah"><button onclick="addArchivedReceiptProduct()" class="rounded-lg bg-emerald-700 text-white text-xs font-bold">Tambah</button></div></div><div class="rounded-xl bg-slate-900 text-white p-3 mt-3 flex justify-between"><b class="text-xs">TOTAL BARU</b><b class="text-amber-300">${formatRupiah(total)}</b></div><button onclick="saveArchivedReceiptEdit()" class="w-full mt-3 py-3 rounded-lg bg-emerald-700 text-white text-xs font-extrabold">Simpan Perubahan Struk</button>`;
+            host.innerHTML=`<div class="flex justify-between items-center mb-3"><div><h3 class="font-extrabold text-sm">Edit ${version==='new'?'Struk Baru':'Struk Lama'}</h3><p class="text-[10px] text-slate-500">${escapeHtml(b.label||'Struk')} · versi ${version==='new'?'harga terbaru':'harga asli'}</p></div><button onclick="viewArchivedReceipt('${escapeHtml(String(b.id))}','${version}')" class="px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold">Batal</button></div>${rows}<div class="border border-emerald-200 bg-emerald-50 rounded-xl p-3 mt-2"><b class="text-xs text-emerald-900">Tambah Produk</b><input id="archived-add-search" oninput="searchArchivedAddProducts(this.value)" placeholder="Cari produk..." class="w-full border rounded-lg p-2 text-xs mt-2"><div id="archived-add-results" class="max-h-28 overflow-y-auto"></div><div class="grid grid-cols-2 gap-2 mt-2"><input id="archived-add-qty" type="number" min="0.01" step="any" value="1" class="border rounded-lg p-2 text-xs" placeholder="Jumlah"><button onclick="addArchivedReceiptProduct()" class="rounded-lg bg-emerald-700 text-white text-xs font-bold">Tambah</button></div></div><div class="rounded-xl bg-slate-900 text-white p-3 mt-3 flex justify-between"><b class="text-xs">TOTAL BARU</b><b class="text-amber-300">${formatRupiah(total)}</b></div><button onclick="saveArchivedReceiptEdit()" class="w-full mt-3 py-3 rounded-lg bg-emerald-700 text-white text-xs font-extrabold">Simpan Perubahan ${version==='new'?'Struk Baru':'Struk Lama'}</button>`;
         }
         function updateArchivedReceiptItem(i,f,v){ if(!archivedReceiptDraft[i])return; archivedReceiptDraft[i][f]=Math.max(0,Number(v)||0); archivedReceiptDraft[i].subtotal=Math.round((Number(archivedReceiptDraft[i].qty)||0)*(Number(archivedReceiptDraft[i].costPrice)||0)); renderArchivedReceiptEditor(); }
         function removeArchivedReceiptItem(i){ archivedReceiptDraft.splice(i,1); renderArchivedReceiptEditor(); }
         function searchArchivedAddProducts(q){ const box=document.getElementById('archived-add-results'); if(!box)return; const term=String(q||'').toLowerCase().trim(); const found=(appState.items||[]).filter(x=>term && String(x.name||'').toLowerCase().includes(term)).slice(0,8); box.innerHTML=found.map(x=>`<button onclick="selectArchivedAddProduct('${escapeHtml(String(x.id))}')" class="block w-full text-left p-2 border-b text-[10px]">${escapeHtml(x.name)} · ${formatRupiah(x.costPrice||0)}</button>`).join(''); }
         function selectArchivedAddProduct(id){ archivedReceiptSelectedProductId=id; const x=(appState.items||[]).find(i=>String(i.id)===String(id)); const box=document.getElementById('archived-add-search'); if(box)box.value=x?x.name:''; const r=document.getElementById('archived-add-results');if(r)r.innerHTML='<p class="text-[10px] text-emerald-700 p-1">Produk dipilih.</p>'; }
         function addArchivedReceiptProduct(){ const x=(appState.items||[]).find(i=>String(i.id)===String(archivedReceiptSelectedProductId)); if(!x)return showToast('Pilih produk dari hasil pencarian.'); const qty=Math.max(0,Number(document.getElementById('archived-add-qty')?.value)||1); archivedReceiptDraft.push({productId:x.id||'',productCode:x.kode||'',name:x.name,category:x.category||'Lainnya',unit:x.unit||'pcs',qty,costPrice:Number(x.costPrice)||0,subtotal:Math.round(qty*(Number(x.costPrice)||0))}); archivedReceiptSelectedProductId=null; renderArchivedReceiptEditor(); }
-        function saveArchivedReceiptEdit(){ const a=getArchivedReceiptArchive(archivedReceiptArchiveId); const b=findArchivedReceipt(archivedReceiptEditId); if(!a||!b)return; const old=Number(b.amount)||0; b.itemsSnapshot=JSON.parse(JSON.stringify(archivedReceiptDraft)); b.itemsSnapshot.forEach(it=>it.subtotal=Math.round((Number(it.qty)||0)*(Number(it.costPrice)||0))); b.itemCount=b.itemsSnapshot.length; b.amount=b.itemsSnapshot.reduce((s,it)=>s+(Number(it.subtotal)||0),0); a.receiptTotal=(a.receiptBatches||[]).reduce((s,x)=>s+(Number(x.amount)||0),0); a.receiptCount=(a.receiptBatches||[]).length; a.receiptEditedAt=new Date().toISOString(); a.receiptEditDelta=(Number(a.receiptEditDelta)||0)+(b.amount-old); saveState(); archivedReceiptEditId=null; archivedReceiptDraft=[]; renderArchivedReceiptsModal(); renderModalArchivesList(); showToast('Rincian struk arsip berhasil diperbarui. Struk aktif tidak berubah.'); }
-        function printArchivedReceipt(id){
-            const b=findArchivedReceipt(id);
-            if(!b)return showToast('Struk tidak ditemukan.');
-            // Sembunyikan detail struk arsip dahulu supaya layar cetak tampil sendiri.
+        function saveArchivedReceiptEdit(){ const a=getArchivedReceiptArchive(archivedReceiptArchiveId); const original=findArchivedReceipt(archivedReceiptEditId); if(!a||!original)return; const items=JSON.parse(JSON.stringify(archivedReceiptDraft)); items.forEach(it=>it.subtotal=Math.round((Number(it.qty)||0)*(Number(it.costPrice)||0))); const amount=items.reduce((s,it)=>s+(Number(it.subtotal)||0),0); if(archivedReceiptEditVersion==='new'){ original.latestItemsSnapshot=items; original.latestAmount=amount; } else { original.itemsSnapshot=items; original.amount=amount; } a.receiptTotal=(a.receiptBatches||[]).reduce((s,x)=>s+(Number(x.amount)||0),0); a.receiptCount=(a.receiptBatches||[]).length; a.receiptEditedAt=new Date().toISOString(); saveState(); archivedReceiptEditId=null; archivedReceiptDraft=[]; renderArchivedReceiptsModal(); renderModalArchivesList(); showToast(`Struk ${archivedReceiptEditVersion==='new'?'baru':'lama'} berhasil diperbarui. Versi lainnya tetap aman.`); }
+        function printArchivedReceipt(id, version='old'){
+            const original=findArchivedReceipt(id); if(!original)return showToast('Struk tidak ditemukan.');
+            const b=getArchivedReceiptVersion(original,version);
             document.getElementById('modal-archived-receipts')?.classList.add('hidden');
             archivedPrintBatchOverride=JSON.parse(JSON.stringify(b));
-            reprintBatchId='archive-'+String(b.id);
+            reprintBatchId='archive-'+version+'-'+String(b.id);
             openPrintModal('batch');
             const rackInput=document.getElementById('print-rack-name');
-            if(rackInput) rackInput.value=b.label||'Struk Arsip';
+            if(rackInput) rackInput.value=(b.label||'Struk Arsip')+(version==='new'?' · HARGA TERBARU':' · HARGA LAMA');
             refreshReceiptPreview();
         }
         // Modal ditambahkan terpisah agar tidak mengganggu modal transaksi aktif.
@@ -6776,5 +6819,5 @@ function backToProfileMenu() {
   openProfileSection('profile-shortcut-menu');
 }
 </script>
-\n</body>
+</body>
 </html>
